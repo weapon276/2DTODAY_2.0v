@@ -1,0 +1,268 @@
+[
+  {
+    "id": "CIRCUITOINVIERNO20261213",
+    "name": "Circuito de las Estaciones — Invierno Guadalajara 2026",
+    "start_date": "2026-12-13",
+    "start_time": "06:30",
+    "end_date": "2026-12-13",
+    "end_time": "09:00",
+    "latitude": "20.68184",
+    "longitude": "-103.4631",
+    "venue_name": "Estadio Akron",
+    "venue_city": "Zapopan",
+    "summary": "Carrera Circuito de las Estaciones Invierno, salida y meta en Estadio Akron, Cto. J.V.C. 2800, El Bajío. 15 km 06:30, 10 km 06:40, 5 km 06:50. Ramas varonil y femenil.",
+    "image_url": "https://images.unsplash.com/photo-1552674605-db6ffd4facb5?auto=format&fit=crop&w=800&q=80",
+    "url": "https://www.asdeporte.com:443/evento/invierno-guadalajara-2026-07h/datos-del-evento",
+    "category": "stadium",
+    "categoryLabel": "Carrera",
+    "color": "#DC2626",
+    "audience": {
+      "adults": true,
+      "teens": true,
+      "kids": false,
+      "bebes": false
+    },
+    "accessibility": {
+      "wheelchair": false,
+      "pet": false,
+      "smokeFree": false
+    },
+    "is_sponsored": false,
+    "sponsor_level": "",
+    "sponsor_name": "",
+    "route_status": "por confirmar",
+    "route": {
+      "type": "LineString",
+      "coordinates": []
+    },
+    "streets": [],
+    "start_street": "por confirmar",
+    "end_street": "por confirmar",
+    "start_point_name": "Estadio Akron (salida)",
+    "end_point_name": "Estadio Akron (meta)",
+    "nota": "Recorrido por calles NO publicado por la fuente (Asdeporte). No se inventó ninguna calle ni cierre: la ruta se pinta solo cuando el organizador la publique y se capture en este archivo."
+  },
+  {
+    "id": "CARRERA-EJEMPLO-CHAPULTEPEC-2026-12-13",
+    "name": "Carrera ejemplo 2K — Av. Chapultepec (demo)",
+    "start_date": "2026-12-13",
+    "start_time": "07:00",
+    "end_date": "2026-12-13",
+    "end_time": "10:00",
+    "latitude": "20.6695",
+    "longitude": "-103.3615",
+    "venue_name": "Av. Chapultepec Sur",
+    "venue_city": "Guadalajara",
+    "summary": "EJEMPLO de la demo de 2DTODAY, no una carrera publicada: recorrido calle por calle por Av. Chapultepec Sur, Av. Hidalgo, C. Marsella y Av. La Paz, en la zona de Chapultepec, Guadalajara. Sirve para probar el resaltado de calles, los tramos y los estados Próxima / En curso / Terminada.",
+    "image_url": "",
+    "url": "",
+    "category": "stadium",
+    "categoryLabel": "Carrera",
+    "color": "#DC2626",
+    "audience": {
+      "adults": true,
+      "teens": true,
+      "kids": false,
+      "bebes": false
+    },
+    "accessibility": {
+      "wheelchair": false,
+      "pet": false,
+      "smokeFree": false
+    },
+    "is_sponsored": false,
+    "sponsor_level": "",
+    "sponsor_name": "",
+    "route_status": "ejemplo de la demo",
+    "route": {
+      "type": "LineString",
+      "coordinates": [
+        [
+          -103.3615,
+          20.6695
+        ],
+        [
+          -103.3612,
+          20.671
+        ],
+        [
+          -103.3608,
+          20.6725
+        ],
+        [
+          -103.3602,
+          20.6745
+        ],
+        [
+          -103.3595,
+          20.676
+        ],
+        [
+          -103.3588,
+          20.6778
+        ],
+        [
+          -103.3605,
+          20.678
+        ],
+        [
+          -103.3625,
+          20.678
+        ],
+        [
+          -103.3632,
+          20.6778
+        ],
+        [
+          -103.3633,
+          20.676
+        ],
+        [
+          -103.3633,
+          20.6748
+        ],
+        [
+          -103.362,
+          20.6745
+        ],
+        [
+          -103.361,
+          20.674
+        ],
+        [
+          -103.3608,
+          20.6725
+        ]
+      ]
+    },
+    "streets": [
+      {
+        "name": "Av. Chapultepec Sur",
+        "from": "Av. Niños Héroes",
+        "to": "Av. La Paz",
+        "distance_km": 0.34,
+        "closure_start": "07:00",
+        "closure_end": "10:00",
+        "coordinates": [
+          [
+            -103.3615,
+            20.6695
+          ],
+          [
+            -103.3612,
+            20.671
+          ],
+          [
+            -103.3608,
+            20.6725
+          ]
+        ]
+      },
+      {
+        "name": "Av. Chapultepec Sur",
+        "from": "Av. La Paz",
+        "to": "Av. Hidalgo",
+        "distance_km": 0.63,
+        "closure_start": "07:00",
+        "closure_end": "10:00",
+        "coordinates": [
+          [
+            -103.3608,
+            20.6725
+          ],
+          [
+            -103.3602,
+            20.6745
+          ],
+          [
+            -103.3595,
+            20.676
+          ],
+          [
+            -103.3588,
+            20.6778
+          ]
+        ]
+      },
+      {
+        "name": "Av. Hidalgo",
+        "from": "Av. Chapultepec Sur",
+        "to": "C. Marsella",
+        "distance_km": 0.46,
+        "closure_start": "07:00",
+        "closure_end": "10:00",
+        "coordinates": [
+          [
+            -103.3588,
+            20.6778
+          ],
+          [
+            -103.3605,
+            20.678
+          ],
+          [
+            -103.3625,
+            20.678
+          ],
+          [
+            -103.3632,
+            20.6778
+          ]
+        ]
+      },
+      {
+        "name": "C. Marsella",
+        "from": "Av. Hidalgo",
+        "to": "Av. La Paz",
+        "distance_km": 0.33,
+        "closure_start": "07:00",
+        "closure_end": "10:00",
+        "coordinates": [
+          [
+            -103.3632,
+            20.6778
+          ],
+          [
+            -103.3633,
+            20.676
+          ],
+          [
+            -103.3633,
+            20.6748
+          ]
+        ]
+      },
+      {
+        "name": "Av. La Paz",
+        "from": "C. Marsella",
+        "to": "Av. Chapultepec Sur",
+        "distance_km": 0.43,
+        "closure_start": "07:00",
+        "closure_end": "10:00",
+        "coordinates": [
+          [
+            -103.3633,
+            20.6748
+          ],
+          [
+            -103.362,
+            20.6745
+          ],
+          [
+            -103.361,
+            20.674
+          ],
+          [
+            -103.3608,
+            20.6725
+          ]
+        ]
+      }
+    ],
+    "start_street": "Av. Chapultepec Sur, entre Av. Niños Héroes y Av. La Paz",
+    "end_street": "Av. Chapultepec Sur, entre Av. La Paz y Av. Hidalgo",
+    "start_point_name": "Av. Chapultepec Sur y Av. Niños Héroes (salida, pin A)",
+    "end_point_name": "Av. Chapultepec Sur y Av. La Paz (meta)",
+    "nota": "Geometría de ejemplo de la demo v1 (14 puntos, giro por giro en las esquinas). Las distancias por tramo son las calculadas de esa geometría y suman 2.19 km."
+  }
+]

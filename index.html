@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es-MX" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>2DTODAY — Eventos, museos y lugares en Guadalajara y Jalisco</title>
+<meta name="description" content="2DTODAY: descubre qué hacer hoy en Guadalajara y Jalisco. Eventos, conciertos, teatro, museos, bazares, carreras y lugares, con mapa propio, filtros por fecha y categoría.">
+<link rel="canonical" href="https://www.2dtoday.com.mx/">
+<meta name="theme-color" content="#1D6A5E">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="2DTODAY">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="logo.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="2DTODAY">
+<meta property="og:title" content="2DTODAY — Eventos, museos y lugares en Guadalajara y Jalisco">
+<meta property="og:description" content="Descubre qué hacer hoy en Guadalajara y Jalisco: eventos, conciertos, teatro, museos, bazares y carreras, en un mapa propio.">
+<meta property="og:url" content="https://www.2dtoday.com.mx/">
+<meta property="og:image" content="https://www.2dtoday.com.mx/logo.png">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="2DTODAY — Eventos en Guadalajara y Jalisco">
+<meta name="twitter:description" content="Descubre qué hacer hoy en Guadalajara y Jalisco: eventos, museos, bazares y carreras, en un mapa propio.">
+<meta name="twitter:image" content="https://www.2dtoday.com.mx/logo.png">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebSite","name":"2DTODAY","url":"https://www.2dtoday.com.mx/","inLanguage":"es-MX","description":"Directorio de eventos, museos y lugares en Guadalajara y Jalisco."}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.css" rel="stylesheet">
+<link rel="stylesheet" href="styles/styles.css">
+</head>
+<body>
+<div id="splash"><div><img src="logo.png" alt="2DTODAY"><p>Eventos en Guadalajara</p></div></div>
+<div id="app">
+  <div id="map" aria-label="Mapa de eventos en Jalisco"></div>
+  <header>
+    <div class="brand"><img src="logo.png" alt="2DTODAY"><div><b>2DTODAY</b><span>Eventos en Guadalajara</span></div></div>
+    <div class="header-actions">
+      <button class="icon-btn" id="btn-avisos" title="Activar avisos" aria-label="Activar avisos"><span class="ms">notifications</span></button>
+      <button class="icon-btn" id="btn-tema" title="Modo oscuro" aria-label="Modo oscuro"><span class="ms">dark_mode</span></button>
+      <button class="icon-btn" id="btn-ayuda" title="Ayuda e instalar" aria-label="Ayuda"><span class="ms">help</span></button>
+      <button class="icon-btn" id="btn-cuenta" title="Mi cuenta" aria-label="Mi cuenta"><span class="ms">account_circle</span></button>
+    </div>
+  </header>
+  <div class="searchbar">
+    <div class="searchbox"><span class="ms">search</span><input id="buscador" type="search" placeholder="Buscar museos, eventos..." aria-label="Buscar evento o lugar"></div>
+    <button class="btn-gps" id="btn-gps"><span class="ms">my_location</span><span>Buscar cerca de mí</span></button>
+  </div>
+  <div class="date-chips" role="group" aria-label="Filtrar por fecha">
+    <button class="chip active" data-fecha="hoy">Hoy</button>
+    <button class="chip" data-fecha="manana">Mañana</button>
+    <button class="chip" data-fecha="finde">Fin de semana</button>
+    <button class="chip" data-fecha="7dias">Próximos 7 días</button>
+    <button class="chip" data-fecha="mes">Este mes</button>
+  </div>
+  <div class="map-tools">
+    <button class="icon-btn" id="btn-prueba-push" title="Probar notificación push" aria-label="Probar notificación"><span class="ms">notification_add</span></button>
+  </div>
+  <div class="view-btns">
+    <button id="btn-jalisco"><span class="ms">map</span>Ver Jalisco</button>
+    <button id="btn-gdl" class="active"><span class="ms">location_city</span>Ver Guadalajara</button>
+  </div>
+  <aside id="panel" aria-label="Lista de eventos">
+    <div class="panel-head" id="panel-head"><h2>Qué hacer</h2><span class="count" id="count"></span></div>
+    <div class="cat-groups" id="cat-groups"></div>
+    <div id="list"></div>
+  </aside>
+</div>
+<div class="modal-backdrop" id="modal-backdrop"><div class="modal" role="dialog" aria-modal="true"></div></div>
+<div id="toast" role="status"></div>
+<script>
+if (location.protocol === "file:") {
+  document.addEventListener("DOMContentLoaded", function () {
+    var s = document.getElementById("splash"); if (s) s.style.display = "none";
+    document.body.insertAdjacentHTML("afterbegin", '<div style="position:fixed;inset:0;z-index:9999;background:#FDFBF7;color:#18181B;font-family:sans-serif;padding:24px;overflow:auto"><h1 style="color:#1D6A5E">2DTODAY no se abre con doble clic</h1><p>Lo abriste como <b>file:///C:/...</b> y el navegador bloquea por seguridad los módulos, el manifest y los JSON. No es un error de tu código.</p><p><b>Solución en 10 segundos:</b></p><ol><li>En esa carpeta, haz doble clic en <b>iniciar.bat</b> (Windows) o corre <b>python server.py</b></li><li>Se abrirá <b>http://localhost:8000</b> — ahí sí carga el mapa, los eventos y el manifest.</li><li>En Vercel no pasa esto: ahí ya es http/https.</li></ol><p>Si no quieres servidor local, súbelo a Vercel/GitHub y ábrelo desde su URL.</p></div>');
+  });
+}
+</script>
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.js"></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

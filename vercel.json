@@ -1,0 +1,91 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "cleanUrls": true,
+  "output": ".",
+  "headers": [
+    {
+      "source": "/sw.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        },
+        {
+          "key": "Service-Worker-Allowed",
+          "value": "/"
+        }
+      ]
+    },
+    {
+      "source": "/manifest.json",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600, must-revalidate"
+        }
+      ]
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/hoy",
+      "destination": "/dist-seo/hoy/index.html"
+    },
+    {
+      "source": "/fin-de-semana",
+      "destination": "/dist-seo/fin-de-semana/index.html"
+    },
+    {
+      "source": "/conciertos",
+      "destination": "/dist-seo/conciertos/index.html"
+    },
+    {
+      "source": "/bazares",
+      "destination": "/dist-seo/bazares/index.html"
+    },
+    {
+      "source": "/eventos/:id",
+      "destination": "/dist-seo/eventos/:id/index.html"
+    },
+    {
+      "source": "/lugares/:slug",
+      "destination": "/dist-seo/lugares/:slug/index.html"
+    },
+    {
+      "source": "/acerca-de",
+      "destination": "/legal/acerca-de.html"
+    },
+    {
+      "source": "/contacto",
+      "destination": "/legal/contacto.html"
+    },
+    {
+      "source": "/aviso-de-privacidad",
+      "destination": "/legal/aviso-de-privacidad.html"
+    },
+    {
+      "source": "/terminos-y-condiciones",
+      "destination": "/legal/terminos-y-condiciones.html"
+    },
+    {
+      "source": "/aviso-legal",
+      "destination": "/legal/aviso-legal.html"
+    },
+    {
+      "source": "/politica-de-cookies",
+      "destination": "/legal/politica-de-cookies.html"
+    }
+  ],
+  "crons": [
+    {
+      "path": "/api/cron/push",
+      "schedule": "*/15 * * * *"
+    }
+  ],
+  "functions": {
+    "api/cron/push.js": {
+      "includeFiles": "eventos.json"
+    }
+  }
+}

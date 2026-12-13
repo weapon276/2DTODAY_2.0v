@@ -1,0 +1,5 @@
+# Esta carpeta guarda SOLO en desarrollo local las suscripciones push
+# (data/subscriptions.json) y el registro de avisos ya enviados
+# (data/notified.json). En producción (Vercel) SIEMPRE se usa Vercel KV:
+# el filesystem de una Function es efímero y un archivo no serviría.
+# Ambos JSON están en .gitignore: nunca se suben al repo.

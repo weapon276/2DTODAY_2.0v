@@ -1,0 +1,34 @@
+name: Limpiar datos y generar SEO
+# Cada día: limpia eventos/lugares, valida carreras y regenera las
+# páginas SEO + sitemap. Si algo cambia, hace commit y Vercel redespliega.
+on:
+  schedule:
+    - cron: "0 13 * * *" # 07:00 CDMX
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  limpiar-seo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Limpiar datos
+        run: python3 scripts/limpiar-datos.py --origen . --salida .
+        # Nota: en el repo el origen son dataset_eventbrite.json y
+        # lugares.json en la raíz; si el scraper los actualiza, este
+        # paso los limpia antes de publicar.
+      - name: Validar carreras
+        run: python3 scripts/validar-carreras.py
+      - name: Generar páginas SEO
+        run: python3 scripts/generar-paginas-seo.py
+      - name: Commit y push si hay cambios
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add eventos.json lugares.json carreras.json dist-seo public/sitemap.xml scripts/informe-limpieza.json || true
+          git diff --cached --quiet || git commit -m "chore: datos limpios y SEO regenerado"
+          git push || true
