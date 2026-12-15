@@ -290,3 +290,45 @@ cat-groups, servido en `/2d2.0/` con 200. Pendientes honestos: no
 probado aún en el navegador real de Alan (Ctrl+Shift+R por sw v11);
 ads.txt sigue sin pub-ID confirmado; escapadas/rutas de comida sin
 datos pagados reales (páginas se generan solas cuando haya datos).
+
+
+## 404 de páginas de eventos en Laragon y GitHub Pages (15 dic 2026)
+
+Error real de Alan: `GET https://weapon276.github.io/DeepPurpleenGuadalajara/ 404`.
+Causa: `eventoPageUrl()` en `js/app.js` solo usaba `dist-seo/<id>/` desde
+`APP_ROOT` si el host era localhost; en cualquier otro host devolvía
+`${location.origin}/<id>/`. En GitHub Pages la app vive en subruta
+(`weapon276.github.io/<repo>/`), así que `/DeepPurpleenGuadalajara/` caía
+fuera del repo. La página sí existía en `dist-seo/DeepPurpleenGuadalajara/index.html`.
+
+Arreglo:
+- `eventoPageUrl()`: URL bonita `/<id>/` solo si el host es
+  `www.2dtoday.com.mx` o `2dtoday.com.mx` (producción Vercel, rewrite
+  `/:id`); en cualquier otro host/subruta, `dist-seo/<path>` desde
+  `APP_ROOT` (`import.meta.url`). Aplica a eventos, lugares, carreras,
+  publicidad, escapadas y rutas de comida.
+- `shareEvent()`: comparte un link que abre donde está alojada la app
+  (misma regla); el canonical SEO dentro de la página generada sigue
+  siendo `https://www.2dtoday.com.mx/<id>/`.
+- Enlaces internos de páginas SEO (`scripts/generar-paginas-seo.py`) y de
+  `legal/*.html`: relativos según profundidad (`dist-seo/<id>/` →
+  `../../`, `dist-seo/lugares/<slug>/` y copia `dist-seo/eventos/<slug>/`
+  → `../../../`, hubs `dist-seo/hoy/` → `../../`, `legal/` → `../`),
+  p. ej. `../../dist-seo/hoy/`, `../../perfectday/`,
+  `../../legal/acerca-de.html`, `../../?openEvent=<id>`. Funcionan en
+  subruta y en Vercel raíz. Canonical/og:url/JSON-LD sin cambio.
+- Resto revisado: sin `href="/..."` ni `fetch('/...')` que asuman raíz;
+  los JSON de datos, `api/push/*` y el registro del service worker se
+  resuelven desde la raíz real de la app. `perfectday/` ya era relativo.
+- SEO regenerado: 662 URLs en sitemap, canonicals sin cambio;
+  `scripts/validar-enlaces-mas-detalles.py`: 650 enlaces verificados.
+- Prueba servida simulando GitHub Pages en `/cintia/` y Laragon en
+  `/2d2.0/`: 200 en index, `js/app.js`, Más Detalles de
+  DeepPurpleenGuadalajara (`<subruta>/dist-seo/DeepPurpleenGuadalajara/`),
+  un lugar, una carrera, perfectday, legal, JSON, manifest, sw, y en
+  todos los enlaces internos de esa página de evento.
+- Service worker **v12** (Ctrl+Shift+R la primera vez en
+  Laragon/GitHub Pages). No se publicó nada: la URL bonita
+  `www.2dtoday.com.mx/<id>/` funcionará al publicar en Vercel con el
+  dominio; mientras tanto, en GitHub Pages/Laragon el link abre
+  `dist-seo/<id>/` dentro de la subruta.

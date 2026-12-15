@@ -7,7 +7,7 @@ const WORKER_URL = "sw.js"; /* relativo: Laragon subcarpeta y Vercel raíz */
 
 export async function vapidPublicKey() {
   let r;
-  try { r = await fetch("api/push/subscribe", { method: "GET" }); } catch { return null; }
+  try { r = await fetch(new URL("../api/push/subscribe", import.meta.url), { method: "GET" }); } catch { return null; }
   if (!r.ok) return null;
   const d = await r.json();
   return d.vapidPublicKey || null;
@@ -43,7 +43,7 @@ export async function activarAvisos(eventId = null) {
     userVisibleOnly: true,
     applicationServerKey: urlBase64ToUint8Array(vapid),
   });
-  const r = await fetch("api/push/subscribe", {
+  const r = await fetch(new URL("../api/push/subscribe", import.meta.url), {
     method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ subscription: sub.toJSON(), eventId }),
   });
@@ -56,7 +56,7 @@ export async function desactivarAvisos() {
   if (!reg) return { ok: true };
   const sub = await reg.pushManager.getSubscription();
   if (sub) {
-    await fetch("api/push/unsubscribe", {
+    await fetch(new URL("../api/push/unsubscribe", import.meta.url), {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ endpoint: sub.endpoint }),
     });
@@ -66,7 +66,7 @@ export async function desactivarAvisos() {
 }
 
 export async function enviarPrueba() {
-  const r = await fetch("api/push/send", {
+  const r = await fetch(new URL("../api/push/send", import.meta.url), {
     method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ title: "2DTODAY — Prueba", body: "Si ves esto, el push funciona.", url: "./" }),
   });

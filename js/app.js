@@ -57,12 +57,12 @@ let deferredInstallPrompt = null;
 
 async function cargarDatos() {
   const [ev, lu, ca, pu, es, rc] = await Promise.all([
-    fetch("eventos.json").then((r) => r.json()),
-    fetch("lugares.json").then((r) => r.json()),
-    fetch("carreras.json").then((r) => r.json()).catch(() => []),
-    fetch("publicidad.json").then((r) => r.json()).catch(() => []),
-    fetch("escapadas.json").then((r) => r.json()).catch(() => []),
-    fetch("rutas-de-comida.json").then((r) => r.json()).catch(() => []),
+    fetch(new URL("eventos.json", APP_ROOT)).then((r) => r.json()),
+    fetch(new URL("lugares.json", APP_ROOT)).then((r) => r.json()),
+    fetch(new URL("carreras.json", APP_ROOT)).then((r) => r.json()).catch(() => []),
+    fetch(new URL("publicidad.json", APP_ROOT)).then((r) => r.json()).catch(() => []),
+    fetch(new URL("escapadas.json", APP_ROOT)).then((r) => r.json()).catch(() => []),
+    fetch(new URL("rutas-de-comida.json", APP_ROOT)).then((r) => r.json()).catch(() => []),
   ]);
   eventos = ev; lugares = lu; carreras = ca; publicidad = pu;
   escapadas = Array.isArray(es) ? es : []; rutasComida = Array.isArray(rc) ? rc : [];
@@ -159,15 +159,21 @@ function urlIdDe(item) {
   const pagina = paginaDe(item);
   return pagina && pagina.tipo === 'evento' ? pagina.path.replace(/\/$/, '') : null;
 }
-const esLocal = () => ['localhost','127.0.0.1',''].includes(location.hostname);
-/* En producción: /<id>/, /lugares/<slug>/, /carreras/<id>/... (rewrites
-   Vercel). En Laragon/local subcarpeta: dist-seo/<...> desde APP_ROOT,
-   que es el archivo estático generado, exista o no barra final. */
+/* URL bonita /<id>/ SOLO en el dominio de producción (Vercel + dominio,
+   donde el rewrite /:id -> dist-seo/:id/index.html existe). En cualquier
+   otro host la app puede vivir en subruta (Laragon localhost/2d2.0/,
+   GitHub Pages weapon276.github.io/<repo>/): ahí /<id>/ cae fuera de la
+   subruta y da 404 (DeepPurpleenGuadalajara, 15 dic 2026). En esos casos
+   se enlaza al archivo estático real dist-seo/<...> desde APP_ROOT, que
+   existe dentro de la subruta. Aplica a eventos, lugares, carreras,
+   publicidad, escapadas y rutas de comida. */
+const esProduccion = () =>
+  ['www.2dtoday.com.mx', '2dtoday.com.mx'].includes(location.hostname);
 function eventoPageUrl(item) {
   const pagina = paginaDe(item);
   if (!pagina) return null;
-  if (esLocal()) return new URL(`dist-seo/${pagina.path}`, APP_ROOT).href;
-  return `${location.origin}/${pagina.path}`;
+  if (esProduccion()) return `${location.origin}/${pagina.path}`;
+  return new URL(`dist-seo/${pagina.path}`, APP_ROOT).href;
 }
 function eventoCanonicalUrl(item) {
   const pagina = paginaDe(item);
@@ -789,8 +795,11 @@ function executeRoute(app) {
 }
 async function shareEvent(id, title) {
   const item = buscarItem(id);
-  const url = (item && eventoCanonicalUrl(item)) ||
-    `${location.origin}${location.pathname}?openEvent=${encodeURIComponent(id)}`;
+  // Compartir da un link que ABRE donde está alojada la app: en producción
+  // la URL bonita /<id>/; en Laragon/GitHub Pages dist-seo/<id>/ dentro de
+  // la subruta. El canonical SEO de la página sigue siendo www.2dtoday.com.mx.
+  const url = (item && eventoPageUrl(item)) ||
+    new URL(`?openEvent=${encodeURIComponent(id)}`, APP_ROOT).href;
   try {
     if (navigator.share) await navigator.share({ title: title || '2DTODAY', text: title || '', url });
     else { await navigator.clipboard.writeText(url); toast('Enlace copiado'); }
@@ -1141,7 +1150,7 @@ async function init() {
   });
   renderLista();
   if (openId) setTimeout(() => openEventDetailById(openId), 800);
-  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register(new URL("sw.js", APP_ROOT).href).catch(() => {});
   setTimeout(() => {
     const s = document.getElementById("splash");
     s?.classList.add("hide"); setTimeout(() => { if (s) s.style.display = 'none'; }, 600);

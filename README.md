@@ -396,10 +396,9 @@ línea punteada; paradas patrocinadas van en dorado con etiqueta Patrocinado.
   `/dist-seo/:id/index.html` va al final, tras hubs, /perfectday, legales
   y /eventos//lugares/ (los archivos estáticos se sirven antes que los
   rewrites en Vercel, así que manifest/sw/api no se tapan).
-  En la app, Compartir usa la URL canónica `/<id>/` y “Más Detalles” y
-  “Página del evento” enlazan a ella; en Laragon/localhost enlazan a la
-  ruta relativa `dist-seo/<id>/` dentro de la subcarpeta para poder
-  probar sin Vercel. La fuente oficial sigue enlazada en el modal.
+  En la app, “Más Detalles”, “Página del evento” y Compartir enlazan a
+  la página donde está alojada la app (ver 404 en subruta, abajo). La
+  fuente oficial sigue enlazada en el modal.
 - **Modales (15 dic 2026):** todos se cierran tocando cualquier parte
   del mapa o fuera de su tarjeta, no solo con la X (overlay + listener
   global en captura + clic en el mapa). Única excepción: el calendario,
@@ -415,4 +414,19 @@ línea punteada; paradas patrocinadas van en dorado con etiqueta Patrocinado.
   + chips de fecha + lista de eventos. Sin fila de píldoras de
   categorías (`cat-groups` eliminado); las categorías se eligen con el
   botón flotante y su submenú.
-- Service worker **v11**: en Laragon haz Ctrl+Shift+R la primera vez.
+- **404 en GitHub Pages/Laragon (corregido 15 dic 2026):** la URL bonita
+  `/<id>/` solo se usa en el dominio de producción
+  (`www.2dtoday.com.mx` / `2dtoday.com.mx`, Vercel con rewrite). En
+  cualquier otro host la app vive en subruta (Laragon
+  `https://localhost/2d2.0/`, GitHub Pages
+  `https://weapon276.github.io/<repo>/`), así que “Más Detalles”,
+  “Página del evento” y Compartir enlazan al archivo estático real
+  `dist-seo/<id>/` dentro de la subruta, resuelto desde la raíz de la
+  app (`APP_ROOT`); igual lugares/carreras/publicidad/escapadas/rutas.
+  Los enlaces internos de las páginas SEO y de `legal/*.html` también
+  son relativos según profundidad (`../../`, `../../../`, `../`), así
+  que funcionan en subruta y en Vercel raíz. El canonical/og/JSON-LD
+  de cada página sigue siendo `https://www.2dtoday.com.mx/<id>/`: esa
+  URL bonita funcionará al publicar en Vercel con el dominio.
+- Service worker **v12**: en Laragon/GitHub Pages haz Ctrl+Shift+R la
+  primera vez para salir del caché anterior.
