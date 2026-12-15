@@ -1,0 +1,56 @@
+name: Actualizar eventos (validar + limpiar, diario)
+# Borrador, no se activa solo con copiarlo: hay que subirlo al repo
+# de GitHub y que el repo tenga estos archivos en la raíz del proyecto.
+#
+# Qué hace, solo:
+#   1. Corre validar_eventos_v2.py sobre eventos.json
+#   2. Quita pasados, cancelados, duplicados reales y fuera de Jalisco
+#   3. Intenta recuperar fecha y coordenadas desde el link
+#   4. Si eventos.json cambió, hace commit automático
+#
+# Qué NO hace:
+#   - No busca eventos nuevos en Ticketmaster, Instagram, etc.
+#     Eso lo hace Muse con su tarea programada (busca, verifica
+#     y luego empuja el JSON a GitHub), porque esas páginas
+#     bloquean bots y cambian de estructura.
+#   - No publica sin que el commit quede en el historial de GitHub.
+#
+# Para activarlo: subir este archivo a .github/workflows/ en el repo,
+# y en GitHub ir a Actions y permitirlo. El cron de GitHub puede
+# tardar hasta una hora en su primera ejecución programada.
+on:
+  schedule:
+    - cron: "0 13 * * *"  # diario 07:00 CDMX (13:00 UTC)
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  validar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Instalar dependencias
+        run: pip install requests
+      - name: Validar eventos
+        run: |
+          python3 scripts/validar_eventos_v2.py \
+            --entrada eventos.json \
+            --salida eventos.json
+      - name: Commit si hubo cambios
+        run: |
+          if git diff --quiet -- eventos.json; then
+            echo "Sin cambios en eventos.json"
+          else
+            git config user.name "2dtoday-bot"
+            git config user.email "bot@2dtoday.com.mx"
+            git add eventos.json validacion_detalle.json resumen_validacion.txt \
+              eventos_eliminados.json eventos_duplicados.json \
+              eventos_sin_fecha.json eventos_sin_coordenadas.json \
+              eventos_fuera_jalisco.json historial_validaciones.json || true
+            git commit -m "chore: validar eventos (pasados/cancelados/duplicados/fuera de Jalisco)"
+            git push
+          fi

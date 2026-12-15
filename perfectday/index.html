@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es-MX" data-theme="light">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Armar mi Perfect Day en Guadalajara y Jalisco | 2DTODAY</title>
+<meta name="description" content="Arma tu Perfect Day en Guadalajara y Jalisco con eventos, museos, lugares, carreras y rutas reales de 2DTODAY. Elige con quién vas, tus gustos, presupuesto y cuánto caminar.">
+<link rel="canonical" href="https://www.2dtoday.com.mx/perfectday">
+<meta name="theme-color" content="#1D6A5E">
+<link rel="manifest" href="../manifest.json"><link rel="icon" type="image/png" href="../logo.png">
+<meta property="og:type" content="website"><meta property="og:site_name" content="2DTODAY">
+<meta property="og:title" content="Armar mi Perfect Day | 2DTODAY">
+<meta property="og:description" content="Un día bonito para compartir y pasarla excelente en Guadalajara y Jalisco, con planes reales de 2DTODAY.">
+<meta property="og:url" content="https://www.2dtoday.com.mx/perfectday"><meta property="og:image" content="https://www.2dtoday.com.mx/logo.png">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Armar mi Perfect Day | 2DTODAY">
+<meta name="twitter:description" content="Planes reales en Guadalajara y Jalisco según tus gustos, presupuesto y compañía.">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Armar mi Perfect Day","url":"https://www.2dtoday.com.mx/perfectday","inLanguage":"es-MX","isPartOf":{"@type":"WebSite","name":"2DTODAY","url":"https://www.2dtoday.com.mx/"}}</script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.css" rel="stylesheet">
+<link rel="stylesheet" href="../styles/perfectday.css">
+</head>
+<body>
+<header class="pd-header"><a href="../" class="brand"><img src="../logo.png" alt="2DTODAY"><span><b>2DTODAY</b><small>Eventos en Guadalajara</small></span></a><a class="back" href="../">← Volver al mapa</a></header>
+<main>
+<section class="hero"><p class="eyebrow">💛 Para compartir y pasarla excelente</p><h1>Armar mi Perfect Day</h1><p>Cuéntanos con quién vas y qué se te antoja. Te armamos varias combinaciones con eventos, lugares, carreras y patrocinados reales de 2DTODAY.</p></section>
+
+<form id="pdForm" novalidate>
+<div class="progress" aria-label="Progreso"><span id="progressBar"></span></div>
+<section class="step active" data-step="1">
+<h2>¿Con quién vas?</h2><p class="sub">Marca tus gustos y te armamos varias combinaciones de día para elegir</p>
+<div class="options grid2" id="companionOptions">
+<button type="button" data-value="solo"><b>Solo yo</b><span>Un día para mí</span></button>
+<button type="button" data-value="pareja"><b>En pareja</b><span>Romántico y especial</span></button>
+<button type="button" data-value="amigos"><b>Con amigos</b><span>Diversión en grupo</span></button>
+<button type="button" data-value="familia" class="selected"><b>En familia</b><span>Todas las edades</span></button>
+</div>
+<h3>¿Cuántas personas?</h3><div class="counter"><button type="button" data-counter="people" data-delta="-1">−</button><output id="peopleOut">4</output><button type="button" data-counter="people" data-delta="1">+</button></div>
+<div class="nav"><span></span><button type="button" class="primary" data-next>Continuar</button></div>
+</section>
+
+<section class="step" data-step="2">
+<h2>¿Dónde será?</h2><p class="sub">Detectamos tu ubicación o elige tu destino</p>
+<button type="button" class="wide" id="useLocation">◎ Usar mi ubicación exacta</button><p id="locationMsg" class="note"></p>
+<div class="options" id="destinationOptions">
+<button type="button" data-value="Ciudad de México"><b>Ciudad de México</b><span>MX</span></button>
+<button type="button" data-value="Monterrey"><b>Monterrey</b><span>MX</span></button>
+<button type="button" data-value="Guadalajara" class="selected"><b>Guadalajara</b><span>MX</span></button>
+<button type="button" data-value="Medellín"><b>Medellín</b><span>CO</span></button>
+</div>
+<div class="nav"><button type="button" data-back>Atrás</button><button type="button" class="primary" data-next>Continuar</button></div>
+</section>
+
+<section class="step" data-step="3">
+<h2>¿Cuándo y cuánto?</h2><p class="sub">Elige duración y cantidad de actividades</p>
+<div class="options grid2" id="durationOptions"><button type="button" data-value="1" class="selected"><b>Un solo día</b></button><button type="button" data-value="varios"><b>Varios días</b></button></div>
+<label id="daysWrap" hidden>¿Cuántos días?<span class="counter small"><button type="button" data-counter="days" data-delta="-1">−</button><output id="daysOut">2</output><button type="button" data-counter="days" data-delta="1">+</button></span></label>
+<label>¿Qué día?<input type="date" id="planDate" required></label>
+<h3>¿Cuántas actividades?</h3><div class="counter"><button type="button" data-counter="activities" data-delta="-1">−</button><output id="activitiesOut">4</output><button type="button" data-counter="activities" data-delta="1">+</button></div>
+<h3>Tu presupuesto <small>Por persona</small></h3>
+<div class="options grid3" id="budgetMode"><button type="button" data-value="gratis"><b>Gratis</b></button><button type="button" data-value="rango" class="selected"><b>Rango</b></button><button type="button" data-value="exacto"><b>Exacto</b></button></div>
+<div class="options grid2" id="budgetOptions">
+<button type="button" data-value="300"><b>Económico</b><span>Hasta $300</span></button>
+<button type="button" data-value="700" class="selected"><b>Moderado</b><span>Hasta $700</span></button>
+<button type="button" data-value="1500"><b>Premium</b><span>Hasta $1,500</span></button>
+<button type="button" data-value="sin-limite"><b>Sin límite</b><span>Sin tope</span></button>
+</div>
+<label id="exactWrap" hidden>Presupuesto exacto por persona (MXN)<input type="number" id="exactBudget" min="0" step="50" placeholder="Ej. 500"></label>
+<div class="nav"><button type="button" data-back>Atrás</button><button type="button" class="primary" data-next>Continuar</button></div>
+</section>
+
+<section class="step" data-step="4">
+<h2>¿Qué se te antoja?</h2><p class="sub">Cuanto más elijas, mejores rutas</p>
+<div class="tastes" id="tasteOptions"></div>
+<button type="button" class="link" id="selectAllTastes">Seleccionar todo</button>
+<h3>¿Cuánto caminar?</h3>
+<div class="options grid3" id="walkOptions">
+<button type="button" data-value="poco"><b>Poco</b><span>Transporte</span></button>
+<button type="button" data-value="normal" class="selected"><b>Normal</b><span>Equilibrado</span></button>
+<button type="button" data-value="mucho"><b>Mucho</b><span>A pie</span></button>
+</div>
+<div class="nav"><button type="button" data-back>Atrás</button><button type="submit" class="primary big">Ver mis planes</button></div>
+</section>
+</form>
+
+<section id="results" hidden aria-live="polite"></section>
+</main>
+<footer><a href="../">Mapa</a> · <a href="../legal/acerca-de.html">Acerca de</a> · <a href="../legal/contacto.html">Contacto</a> · <a href="../legal/aviso-de-privacidad.html">Aviso de privacidad</a><p>© 2026 2DTODAY — No compres un ticket, arma tu Perfect Day.</p></footer>
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.js"></script>
+<script type="module" src="../js/perfectday.js"></script>
+</body></html>

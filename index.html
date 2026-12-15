@@ -35,50 +35,459 @@
 <link href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.css" rel="stylesheet">
 <link rel="stylesheet" href="styles/styles.css">
 </head>
-<body>
-<div id="splash"><div><img src="logo.png" alt="2DTODAY"><p>Eventos en Guadalajara</p></div></div>
-<div id="app">
-  <div id="map" aria-label="Mapa de eventos en Jalisco"></div>
-  <header>
-    <div class="brand"><img src="logo.png" alt="2DTODAY"><div><b>2DTODAY</b><span>Eventos en Guadalajara</span></div></div>
-    <div class="header-actions">
-      <button class="icon-btn" id="btn-avisos" title="Activar avisos" aria-label="Activar avisos"><span class="ms">notifications</span></button>
-      <button class="icon-btn" id="btn-tema" title="Modo oscuro" aria-label="Modo oscuro"><span class="ms">dark_mode</span></button>
-      <button class="icon-btn" id="btn-ayuda" title="Ayuda e instalar" aria-label="Ayuda"><span class="ms">help</span></button>
-      <button class="icon-btn" id="btn-cuenta" title="Mi cuenta" aria-label="Mi cuenta"><span class="ms">account_circle</span></button>
+<body class="escapaditas-closed">
+<div class="splash" id="splash">
+  <div class="splash-logo-container">
+    <!-- VIDEO DEL LOGO CON FALLBACK A IMAGEN -->
+    <video autoplay loop muted playsinline poster="logo.png" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+      <source src="logo.mp4" type="video/mp4">
+    </video>
+    <img src="logo.png" alt="2DTODAY Logo" style="display:none;" onerror="this.style.display='none'; this.parentElement.innerHTML='<span class=\'ms fill\' style=\'font-size:80px;color:var(--primary);\'>location_city</span>';">
+  </div>
+  <div class="splash-greeting" id="splashGreeting">Buenos días</div>
+  <div class="splash-subtitle" id="splashSubtitle">Descubre eventos en Guadalajara</div>
+  <div class="splash-festive-badge" id="splashFestiveBadge" style="display: none;">
+    <span class="ms fill" id="splashFestiveIcon">celebration</span>
+    <span id="splashFestiveLabel">Temporada festiva</span>
+  </div>
+  <div class="splash-loader">
+    <div class="splash-loader-bar"></div>
+  </div>
+  <div class="splash-brand">2DTODAY</div>
+</div>
+
+<div class="festive-confetti" id="festiveConfetti"></div>
+<div class="overlay" id="overlay" onclick="handleOverlayClick()"></div>
+
+<aside class="sidebar" id="sidebar" aria-label="Panel de resultados">
+  <div class="sidebar-top">
+    <div class="brand">
+      <!-- FONDO AZUL ELIMINADO -->
+      <div class="brand-logo"><img src="logo.png" alt="2DTODAY" onerror="this.style.display='none'; this.parentElement.innerHTML='<span class=\'ms fill\' style=\'font-size:24px;color:var(--primary);\'>location_city</span>';"></div>
+      <div class="brand-text">
+        <h1 id="brandTitle">2DTODAY</h1>
+        <p id="brandSubtitle">Eventos en Guadalajara</p>
+      </div>
+      <button class="close-btn" onclick="closeSidebar()" aria-label="Cerrar panel"><span class="ms">close</span></button>
     </div>
-  </header>
-  <div class="searchbar">
-    <div class="searchbox"><span class="ms">search</span><input id="buscador" type="search" placeholder="Buscar museos, eventos..." aria-label="Buscar evento o lugar"></div>
-    <button class="btn-gps" id="btn-gps"><span class="ms">my_location</span><span>Buscar cerca de mí</span></button>
+    
+    <div class="lang-badge" onclick="toggleLanguageModal()">
+      <span class="ms">language</span>
+      <span id="langBadgeLabel">AUTO · ES</span>
+    </div>
+    <div class="city-selector" onclick="openCitySelector()" id="cityBtn">
+      <span class="ms">location_on</span>
+      <span id="cityLabel">Guadalajara</span>
+    </div>
+    
+    <div class="search-field">
+      <span class="ms">search</span>
+      <input type="text" id="searchInput" placeholder="Buscar evento, lugar..." oninput="onSearchInput()" autocomplete="off">
+    </div>
+    
+    <button class="gps-button" onclick="searchNearMe()" id="gpsButtonSidebar" style="margin-bottom: 12px;">
+      <span class="ms fill">my_location</span>
+      <span id="gpsLabel">Buscar cerca de mí</span>
+    </button>
+
+    <a class="perfectday-button" href="perfectday/" aria-label="Armar mi Perfect Day">
+      <span class="ms fill">favorite</span>
+      <span><b>Armar mi Perfect Day</b><small>Un día bonito para compartir y pasarla excelente</small></span>
+      <span class="ms">arrow_forward</span>
+    </a>
+
+    <!-- NUEVO BOTÓN DE PUBLICIDAD -->
+    <button class="ads-button" onclick="openAdsModal()">
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <div style="width: 32px; height: 32px; border-radius: 50%; background: rgba(255,255,255,0.2); display: grid; place-items: center;">
+          <span class="ms fill" style="font-size: 18px;">campaign</span>
+        </div>
+        <div style="text-align: left;">
+          <div style="font-size: 14px; font-weight: 700;">Anúnciate aquí</div>
+          <div style="font-size: 11px; font-weight: 500; opacity: 0.9;">Llega a miles de personas</div>
+        </div>
+      </div>
+      <span class="ms">chevron_right</span>
+    </button>
   </div>
-  <div class="date-chips" role="group" aria-label="Filtrar por fecha">
-    <button class="chip active" data-fecha="hoy">Hoy</button>
-    <button class="chip" data-fecha="manana">Mañana</button>
-    <button class="chip" data-fecha="finde">Fin de semana</button>
-    <button class="chip" data-fecha="7dias">Próximos 7 días</button>
-    <button class="chip" data-fecha="mes">Este mes</button>
-  </div>
-  <div class="map-tools">
-    <button class="icon-btn" id="btn-prueba-push" title="Probar notificación push" aria-label="Probar notificación"><span class="ms">notification_add</span></button>
-  </div>
-  <div class="view-btns">
-    <button id="btn-jalisco"><span class="ms">map</span>Ver Jalisco</button>
-    <button id="btn-gdl" class="active"><span class="ms">location_city</span>Ver Guadalajara</button>
-  </div>
-  <aside id="panel" aria-label="Lista de eventos">
+  
+  <div class="events-scroll" id="sidebarEvents">
     <div class="panel-head" id="panel-head"><h2>Qué hacer</h2><span class="count" id="count"></span></div>
+    <div class="date-chips" role="group" aria-label="Filtrar por fecha">
+      <button class="chip" data-fecha="all">Cualquier fecha</button>
+      <button class="chip active" data-fecha="hoy">Hoy</button>
+      <button class="chip" data-fecha="manana">Mañana</button>
+      <button class="chip" data-fecha="finde">Fin de semana</button>
+      <button class="chip" data-fecha="7dias">Próximos 7 días</button>
+      <button class="chip" data-fecha="mes">Este mes</button>
+    </div>
     <div class="cat-groups" id="cat-groups"></div>
     <div id="list"></div>
-  </aside>
+  </div>
+  
+  <!-- NUEVO FOOTER LEGAL -->
+    <!-- NUEVO FOOTER LEGAL CON LOGOS OFICIALES -->
+ <!-- FOOTER TRANSLÚCIDO -->
+<footer class="app-footer">
+  <div class="footer-ads" id="footerAds" aria-label="Publicidad patrocinada"></div>
+  <!-- Redes Sociales -->
+  <div class="footer-socials">
+    <a href="https://www.instagram.com/2d.today?vrfl=MXdidHR0OGloazBnNQ==" class="footer-social-icon" aria-label="Instagram">
+      <svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
+    </a>
+    <a href="#" class="footer-social-icon" aria-label="TikTok">
+      <svg viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-5.2 1.74 2.89 2.89 0 012.31-4.64 2.93 2.93 0 01.88.13V9.4a6.84 6.84 0 00-1-.05A6.33 6.33 0 005 20.1a6.34 6.34 0 0010.86-4.43v-7a8.16 8.16 0 004.77 1.52v-3.4a4.85 4.85 0 01-1-.1z"/></svg>
+    </a>
+    <a href="#" class="footer-social-icon" aria-label="Facebook">
+      <svg viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.469h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.469h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+    </a>
+  </div>
+
+  <div class="footer-divider"></div>
+
+  <!-- Enlaces -->
+  <div class="footer-links">
+    <a href="legal/terminos-y-condiciones.html" class="footer-link">Términos y Condiciones</a>
+    <span style="color:var(--text-3); font-size:10px;">•</span>
+    <a href="legal/aviso-de-privacidad.html" class="footer-link">Aviso de Privacidad</a>
+    <span style="color:var(--text-3); font-size:10px;">•</span>
+    <a href="legal/aviso-legal.html" class="footer-link">Aviso Legal</a>
+    <span style="color:var(--text-3); font-size:10px;">•</span>
+    <a href="legal/politica-de-cookies.html" class="footer-link">Política de Cookies</a>
+    
+  <a href="mailto:contacto@2dtoday.com.mx?subject=Ayuda%20-%20Soporte&body=Hola%2C%20necesito%20ayuda%20con..."
+   class="footer-help" style="margin-left: 8px;">
+  <span class="ms fill">help</span> Ayuda
+</a>
+  </div>
+
+  <div class="footer-copyright">
+    © 2026 2DToday
+  </div>
+</footer>
+  
+</aside>
+
+<aside class="sidebar-right" id="sidebarRight" aria-label="Panel de Escapaditas">
+  <div class="sidebar-top">
+    <div class="brand">
+      <div class="brand-logo" style="background: linear-gradient(135deg, var(--tertiary), var(--secondary));"><span class="ms fill">luggage</span></div>
+      <div class="brand-text">
+        <h1>Escapadas</h1>
+        <p id="escapaditasSubtitle">Tours</p>
+      </div>
+      <button class="close-btn" onclick="closeEscapaditas()" aria-label="Cerrar panel"><span class="ms">close</span></button>
+    </div>
+  </div>
+  <div style="padding:12px 16px;border-bottom:1px solid var(--outline)">
+      <label class="escapadas-field">Vengo de
+        <select id="escapadasOrigin"><option>Ciudad de México</option><option>Monterrey</option><option>Guadalajara</option><option>Otro estado</option></select>
+      </label>
+      <label class="escapadas-field">Quiero escaparme a
+        <select id="escapadasDestination"><option value="Jalisco" selected>Jalisco</option><option value="Guadalajara">Guadalajara</option><option value="Zapopan">Zapopan</option><option value="Tlaquepaque">Tlaquepaque</option><option value="Tlajomulco de Zúñiga">Tlajomulco</option></select>
+      </label>
+      <p class="escapadas-note"><span class="ms">campaign</span> Solo tours patrocinados de <code>escapadas.json</code>.</p>
+      <div class="search-field"><span class="ms">search</span><input type="text" id="escapaditasLocationInput" placeholder="Buscar tour patrocinado..." autocomplete="off"></div>
+      <button class="gps-button" onclick="updateEscapaditasLocation()" id="gpsButtonEscapaditas"><span class="ms fill">my_location</span><span>Usar mi ubicación</span></button>
+      <p id="escapaditasDateFilterIndicator" style="font-size:12px;color:var(--text-2);margin:8px 0 0"><span id="escapaditasDateLabel">Escapadas cerca de Guadalajara · 3 h / 250 km</span></p>
+    </div>
+    <div class="events-scroll" id="sidebarEscapaditasEvents" style="padding: 0;"></div>
+</aside>
+
+<div id="map" role="application" aria-label="Mapa de lugares"></div>
+
+<header class="header" id="header">
+  <button class="icon-btn" onclick="toggleSidebar()" aria-label="Abrir/cerrar panel" id="menuBtn"><span class="ms" id="menuIcon">menu</span></button>
+  <div class="header-actions">
+    <button class="icon-btn" onclick="toggleTheme()" aria-label="Cambiar tema" id="themeBtn"><span class="ms" id="themeIcon">dark_mode</span></button>
+<button class="icon-btn" onclick="toggleFavoritesView()" aria-label="Ver mis favoritos" id="favViewBtn" title="Mis Favoritos"><span class="ms">favorite</span></button>    <button class="icon-btn" onclick="toggleDateFilterPanel(event)" aria-label="Filtrar por fecha" id="optionsBtn"><span class="ms">tune</span></button>
+    <button class="icon-btn" id="btn-avisos" title="Activar avisos" aria-label="Activar avisos"><span class="ms">notifications</span></button>
+    <button class="icon-btn" id="btn-prueba-push" title="Probar notificación push" aria-label="Probar notificación"><span class="ms">notification_add</span></button>
+    <button class="icon-btn" id="btn-cuenta" title="Mi cuenta" aria-label="Mi cuenta"><span class="ms">account_circle</span></button>
+  </div>
+</header>
+
+<div class="festive-banner" id="festiveBanner">
+  <span class="ms fill" id="festiveBannerIcon">celebration</span>
+  <span class="festive-banner-text" id="festiveBannerText">Temporada festiva</span>
+</div>
+
+<div class="date-filter-panel" id="dateFilterPanel">
+  <div class="date-filter-title">
+    <span class="ms fill">calendar_month</span>
+    <span id="dateFilterTitleLabel">Filtrar por fecha</span>
+  </div>
+  <!-- BOTONES RÁPIDOS -->
+  <div class="quick-date-options">
+    <button class="date-option" data-date="all" onclick="setDateFilter('all')">
+      <span class="ms">event_available</span><span>Cualquier fecha</span><span class="ms check">check</span>
+    </button>
+    <button class="date-option" data-date="today" onclick="setDateFilter('today')">
+      <span class="ms">today</span><span>Hoy</span><span class="ms check">check</span>
+    </button>
+    <button class="date-option" data-date="tomorrow" onclick="setDateFilter('tomorrow')">
+      <span class="ms">event</span><span>Mañana</span><span class="ms check">check</span>
+    </button>
+    <button class="date-option" data-date="this_weekend" onclick="setDateFilter('this_weekend')">
+      <span class="ms">weekend</span><span>Este fin de semana</span><span class="ms check">check</span>
+    </button>
+  </div>
+  <!-- CALENDARIO ÚNICO PARA RANGO -->
+  <!-- CALENDARIO ÚNICO PARA RANGO -->
+  <div class="single-range-calendar" id="singleRangeCalendar">
+    <div class="calendar-header">
+      <button class="calendar-nav" type="button" onclick="changeCalendarMonth(-1)" aria-label="Mes anterior">
+        <span class="ms">chevron_left</span>
+      </button>
+      <div class="calendar-month-label" id="calendarMonthLabel">—</div>
+      <button class="calendar-nav" type="button" onclick="changeCalendarMonth(1)" aria-label="Mes siguiente">
+        <span class="ms">chevron_right</span>
+      </button>
+    </div>
+    <div class="calendar-weekdays">
+      <span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span>
+    </div>
+    <div class="calendar-days" id="calendarDays"></div>
+    <div class="calendar-hint" id="calendarHint">
+      Selecciona la fecha de inicio
+    </div>
+    <!-- BOTÓN DONE -->
+    <button class="calendar-done-btn" type="button" onclick="closeDateFilterPanel()">
+      Done
+    </button>
+  </div>
+
+  <!-- FECHAS SELECCIONADAS -->
+  <div class="selected-range-display" id="selectedRangeDisplay" style="display:none;">
+    <div class="selected-range-item">
+      <span class="selected-range-label">Desde</span>
+      <span class="selected-range-value" id="rangeFromDisplay">—</span>
+    </div>
+    <span class="ms selected-range-arrow">arrow_forward</span>
+    <div class="selected-range-item">
+      <span class="selected-range-label">Hasta</span>
+      <span class="selected-range-value" id="rangeToDisplay">—</span>
+    </div>
+  </div>
+
+  <button class="date-clear-btn" onclick="clearDateFilter()">Limpiar filtro</button>
+</div>
+
+<div class="main-categories" id="mainCategories">
+  <button class="cat-btn" data-type="category" onclick="event.stopPropagation(); openSubmenu('category')" aria-label="Categorías"><span class="ms fill" id="categoryIcon">explore</span></button>
+  <button class="cat-btn" onclick="toggleEscapaditas()" aria-label="Escapaditas" style="background:var(--tertiary);color:#fff;border-color:var(--tertiary)"><span class="ms fill">luggage</span></button>
+</div>
+<!-- BOTÓN DE AYUDA (debajo de Escapadas) -->
+<button class="help-fab" onclick="toggleHelpPanel()" aria-label="Ayuda" id="helpFab">
+  <span class="ms fill">help</span>
+</button>
+
+<!-- PANEL TRANSLÚCIDO DE AYUDA -->
+<div class="help-panel" id="helpPanel">
+  <div class="help-panel-header">
+    <div class="help-panel-title"><span class="ms fill">help</span><span>Ayuda y consejos</span></div>
+    <button class="help-panel-close" onclick="toggleHelpPanel()" aria-label="Cerrar"><span class="ms">close</span></button>
+  </div>
+
+  <div class="help-section-title"><span class="ms">map</span>Colores del mapa</div>
+  <div class="help-item">
+    <div class="help-color-dot" style="background:#cca300;"></div>
+    <div><strong>Amarrillo</strong> — Eventos culturales, museos y galerías.</div>
+  </div>
+  <div class="help-item">
+    <div class="help-color-dot" style="background:#114711;"></div>
+    <div><strong>Verde</strong> — Bibliotecas.</div>
+  </div>
+  <div class="help-item">
+    <div class="help-color-dot" style="background:#ca2c92;"></div>
+    <div><strong>Rosa</strong> — Galerias.</div>
+  </div>
+  <div class="help-item">
+    <div class="help-color-dot" style="background:#e69138;"></div>
+    <div><strong>Naranja</strong> — Monumentos.</div>
+  </div>
+  <div class="help-item">
+    <div class="help-color-dot" style="background:#004040;"></div>
+    <div><strong>Azul</strong> — Bibliotecas.</div>
+  </div>
+
+  <div class="help-section-title"><span class="ms">tips_and_updates</span>Consejos rápidos</div>
+  <div class="help-item">
+    <span class="ms" style="color:var(--primary);">touch_app</span>
+    <div>Toca una tarjeta para ver <strong>todos los detalles</strong> del evento.</div>
+  </div>
+  <div class="help-item">
+    <span class="ms" style="color:var(--primary);">route</span>
+    <div>Usa el botón <strong>Ruta</strong> para abrir Google Maps o Waze.</div>
+  </div>
+  <div class="help-item">
+    <span class="ms" style="color:var(--primary);">tune</span>
+    <div>Filtra por <strong>fecha</strong> con el botón de ajustes arriba a la derecha.</div>
+  </div>
+  <div class="help-item">
+    <span class="ms" style="color:var(--primary);">my_location</span>
+    <div>Activa el GPS para ver <strong>qué hay cerca de ti</strong>.</div>
+  </div>
+  <div class="help-item">
+    <span class="ms" style="color:var(--primary);">dark_mode</span>
+    <div>Cambia entre <strong>modo claro y oscuro</strong> desde el header.</div>
+  </div>
+  <div class="help-item">
+    <span class="ms" style="color:var(--primary);">install_mobile</span>
+    <div>Instala la app desde tu navegador para <strong>acceso rápido</strong>.</div>
+  </div>
+</div>
+     
+<div class="submenu" id="submenu">
+  <div class="submenu-header">
+    <div class="submenu-title"><span class="ms" id="submenuIcon">category</span><span id="submenuTitle">Categorías</span></div>
+    <button class="submenu-close" onclick="closeSubmenu()"><span class="ms">close</span></button>
+  </div>
+  <div class="submenu-search" id="submenuSearchBox">
+    <span class="ms">search</span>
+    <input type="text" id="submenuSearchInput" placeholder="Buscar categoría..." oninput="filterSubmenuOptions()" autocomplete="off">
+  </div>
+  <div class="submenu-options" id="submenuOptions"></div>
+</div>
+
+<div class="install-banner" id="installBanner">
+  <span class="ms fill install-icon">install_mobile</span>
+  <div class="install-banner-text">
+    <strong id="installBannerTitle">Instala 2DTODAY</strong>
+    <span id="installBannerSubtitle">Accede rápido desde tu pantalla de inicio</span>
+  </div>
+  <button class="install-banner-btn" onclick="installPWA()" id="installBannerBtn">Instalar</button>
+  <button class="install-banner-close" onclick="dismissInstallBanner()" aria-label="Cerrar"><span class="ms">close</span></button>
+</div>
+
+<!-- MODAL DE DETALLE DEL EVENTO -->
+<div class="event-detail-modal" id="eventDetailModal" role="dialog" aria-modal="true">
+  <div class="event-detail-overlay" onclick="closeEventDetail()"></div>
+  <div class="event-detail-card" id="eventDetailCard">
+    <div class="event-detail-hero" id="eventDetailHero"></div>
+    <button class="event-detail-close" onclick="closeEventDetail()" aria-label="Cerrar"><span class="ms">close</span></button>
+    <div class="event-detail-body" id="eventDetailBody"></div>
+    <div class="event-detail-footer" id="eventDetailFooter"></div>
+  </div>
+</div>
+
+<!-- MODAL SELECTOR DE APP DE RUTA (GOOGLE MAPS / WAZE / APPLE MAPS) -->
+<div class="route-picker-modal" id="routePickerModal" role="dialog" aria-modal="true">
+  <div class="route-picker-overlay" onclick="closeRoutePicker()"></div>
+  <div class="route-picker-card">
+    <div class="route-picker-grabber"></div>
+    <div class="route-picker-title">¿Cómo quieres llegar?</div>
+    <div class="route-picker-subtitle" id="routePickerSubtitle">Elige tu app de navegación</div>
+    <div class="route-picker-options">
+      <button class="route-picker-option" onclick="executeRoute('google')">
+        <div class="route-picker-option-icon google"><span class="ms fill">map</span></div>
+        <div class="route-picker-option-info">
+          <h4>Google Maps</h4>
+          <p>Ruta con tráfico en tiempo real</p>
+        </div>
+        <span class="ms chevron">chevron_right</span>
+      </button>
+      <button class="route-picker-option" onclick="executeRoute('waze')">
+        <div class="route-picker-option-icon waze"><span class="ms fill">navigation</span></div>
+        <div class="route-picker-option-info">
+          <h4>Waze</h4>
+          <p>Ruta comunitaria y alertas</p>
+        </div>
+        <span class="ms chevron">chevron_right</span>
+      </button>
+      <button class="route-picker-option" id="appleMapsOption" onclick="executeRoute('apple')" style="display:none;">
+        <div class="route-picker-option-icon apple"><span class="ms fill">map</span></div>
+        <div class="route-picker-option-info">
+          <h4>Apple Maps</h4>
+          <p>Navegación nativa de iOS</p>
+        </div>
+        <span class="ms chevron">chevron_right</span>
+      </button>
+    </div>
+    <button class="route-picker-cancel" onclick="closeRoutePicker()">Cancelar</button>
+  </div>
+</div>
+
+<!-- MODAL DE PUBLICIDAD -->
+<div class="ads-modal" id="adsModal" role="dialog" aria-modal="true">
+  <div class="ads-modal-overlay" onclick="closeAdsModal()"></div>
+  <div class="ads-modal-card">
+    <button class="ads-modal-close" onclick="closeAdsModal()"><span class="ms">close</span></button>
+    <div class="ads-modal-title">Anúnciate en 2DTODAY</div>
+    <div class="ads-modal-subtitle">Llega a miles de personas que buscan qué hacer en Guadalajara. Elige el plan que mejor se adapte a tu negocio.</div>
+    
+  <div class="ads-plans">
+  <div class="ads-plan">
+    <div class="ads-plan-icon"><span class="ms fill">event</span></div>
+    <div class="ads-plan-info">
+      <h4>Plan por Evento</h4>
+      <p>Publica un solo evento puntual</p>
+    </div>
+    <div class="ads-plan-price">$199 <span>/evento</span></div>
+  </div>
+
+  <div class="ads-plan">
+    <div class="ads-plan-icon"><span class="ms fill">calendar_view_week</span></div>
+    <div class="ads-plan-info">
+      <h4>Plan Semanal</h4>
+      <p>Ideal para eventos de corta duración</p>
+    </div>
+    <div class="ads-plan-price">$499 <span>/semana</span></div>
+  </div>
+
+  <div class="ads-plan">
+    <div class="ads-plan-icon"><span class="ms fill">calendar_month</span></div>
+    <div class="ads-plan-info">
+      <h4>Plan Mensual</h4>
+      <p>Mayor visibilidad y alcance</p>
+    </div>
+    <div class="ads-plan-price">$1,499 <span>/mes</span></div>
+  </div>
+</div>
+    
+    <button class="ads-cta" onclick="window.open('mailto:contacto@2dtoday.com.mx?subject=Quiero%20anunciarme%20en%202DTODAY', '_blank')">Solicitar informes</button>
+  </div>
+</div>
+
+<!-- MODAL DE CIUDADES -->
+<div class="ads-modal" id="cityModal" role="dialog" aria-modal="true">
+  <div class="ads-modal-overlay" onclick="closeCityModal()"></div>
+  <div class="ads-modal-card" style="max-width: 340px;">
+    <button class="ads-modal-close" onclick="closeCityModal()"><span class="ms">close</span></button>
+    <div class="ads-modal-title">Selecciona tu ciudad</div>
+    <div class="ads-modal-subtitle">Próximamente más ciudades disponibles.</div>
+    <div class="ads-plans" id="cityList"></div>
+  </div>
+</div>
+
+<div class="toast-container" id="toastContainer" role="status" aria-live="polite"></div>
+
+<div class="view-btns" id="viewMenu">
+  <button id="btn-view-menu" aria-haspopup="menu" aria-expanded="false">
+    <span class="ms">map</span><span id="viewMenuLabel">Ver Guadalajara</span><span class="ms view-chevron">expand_less</span>
+  </button>
+  <div class="view-menu-options" role="menu" aria-label="Cambiar vista del mapa">
+    <button id="btn-gdl" class="active" role="menuitem"><span class="ms">location_city</span>Ver Guadalajara</button>
+    <button id="btn-jalisco" role="menuitem"><span class="ms">map</span>Ver Jalisco</button>
+  </div>
+</div>
+<div class="ads-modal" id="languageModal" role="dialog" aria-modal="true">
+  <div class="ads-modal-overlay" onclick="closeLanguageModal()"></div>
+  <div class="ads-modal-card" style="max-width:340px">
+    <button class="ads-modal-close" onclick="closeLanguageModal()"><span class="ms">close</span></button>
+    <div class="ads-modal-title">Idioma / Language</div>
+    <div class="ads-modal-subtitle">Elige el idioma de la interfaz. AUTO usa el de tu navegador.</div>
+    <div class="ads-plans" id="languageList"></div>
+  </div>
 </div>
 <div class="modal-backdrop" id="modal-backdrop"><div class="modal" role="dialog" aria-modal="true"></div></div>
 <div id="toast" role="status"></div>
+
 <script>
 if (location.protocol === "file:") {
   document.addEventListener("DOMContentLoaded", function () {
     var s = document.getElementById("splash"); if (s) s.style.display = "none";
-    document.body.insertAdjacentHTML("afterbegin", '<div style="position:fixed;inset:0;z-index:9999;background:#FDFBF7;color:#18181B;font-family:sans-serif;padding:24px;overflow:auto"><h1 style="color:#1D6A5E">2DTODAY no se abre con doble clic</h1><p>Lo abriste como <b>file:///C:/...</b> y el navegador bloquea por seguridad los módulos, el manifest y los JSON. No es un error de tu código.</p><p><b>Solución en 10 segundos:</b></p><ol><li>En esa carpeta, haz doble clic en <b>iniciar.bat</b> (Windows) o corre <b>python server.py</b></li><li>Se abrirá <b>http://localhost:8000</b> — ahí sí carga el mapa, los eventos y el manifest.</li><li>En Vercel no pasa esto: ahí ya es http/https.</li></ol><p>Si no quieres servidor local, súbelo a Vercel/GitHub y ábrelo desde su URL.</p></div>');
+    document.body.insertAdjacentHTML("afterbegin", '<div style="position:fixed;inset:0;z-index:9999;background:#FDFBF7;color:#18181B;font-family:sans-serif;padding:24px;overflow:auto"><h1 style="color:#1D6A5E">2DTODAY no se abre con doble clic</h1><p>Lo abriste como <b>file:///C:/...</b> y el navegador bloquea por seguridad los módulos, el manifest y los JSON. No es un error de tu código.</p><p><b>Solución:</b> en Laragon ábrelo en <b>https://localhost/2d2.0/</b>, o haz doble clic en <b>iniciar.bat</b> y entra a <b>http://localhost:8000</b>.</p></div>');
   });
 }
 </script>

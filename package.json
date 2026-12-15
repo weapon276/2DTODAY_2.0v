@@ -8,7 +8,7 @@
     "dev": "npx serve . -l 3000",
     "limpiar": "python3 scripts/limpiar-datos.py",
     "seo": "python3 scripts/generar-paginas-seo.py",
-    "test": "node --check api/_helpers.js && node --check api/push/subscribe.js && node --check api/push/unsubscribe.js && node --check api/push/send.js && node --check api/cron/push.js && node --check api/ticketmaster.js && node --check sw.js"
+    "test": "for f in js/*.js api/*.js api/*/*.js sw.js; do node --check \"$f\" || exit 1; done"
   },
   "type": "module",
   "version": "2.0.0"

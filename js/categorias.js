@@ -31,6 +31,7 @@ export const CATEGORIES = {
   /* Filtro de carreras (js/carreras.js, carreras.json): no es una categoría
      de lugar, es un tipo de evento con ruta calle por calle. */
   carreras:       { color: "#DC2626", bg: "#FEE2E2", icon: "directions_run",  label: "Carreras",             group: "Entretenimiento" },
+  rutas_comida:   { color: "#EA580C", bg: "#FFEDD5", icon: "restaurant",      label: "Rutas de comida",      group: "Entretenimiento" },
 };
 export const GROUPS = ["General", "Cultura", "Aire libre", "Entretenimiento"];
 export function catOf(key) { return CATEGORIES[key] || CATEGORIES.events; }

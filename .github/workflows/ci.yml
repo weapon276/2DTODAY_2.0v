@@ -1,0 +1,29 @@
+name: CI — Verificar código
+# En cada push y PR: verifica que el JS no tenga errores de sintaxis,
+# que los scripts de Python compilen y que los JSON sean válidos.
+# No despliega nada: Vercel despliega solo al hacer merge a main.
+on:
+  push:
+  pull_request:
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Instalar dependencias
+        run: npm install --no-audit --no-fund || npm install web-push
+      - name: Verificar JS
+        run: npm test
+      - name: Verificar JS del frontend
+        run: node --check js/app.js && node --check js/carreras.js && node --check js/categorias.js && node --check js/map-style.js && node --check js/push-client.js
+      - name: Verificar Python y JSON
+        run: |
+          python3 -m py_compile scripts/*.py
+          python3 scripts/validar-carreras.py
+          python3 -c "import json; [json.load(open(f)) for f in ['eventos.json','lugares.json','carreras.json','publicidad.json','manifest.json','vercel.json']]; print('JSON válidos')"

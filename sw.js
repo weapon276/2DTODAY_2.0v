@@ -18,7 +18,7 @@
 //    ?openEvent=<id>; si ya hay una pestaña abierta, le manda un
 //    postMessage { type: 'OPEN_EVENT', eventId } en vez de recargar.
 
-const CACHE_VERSION = "v7";
+const CACHE_VERSION = "v9";
 const CACHE_NAME = `2dtoday-${CACHE_VERSION}`;
 
 // Shell de la app: lo mínimo para abrir 2DTODAY sin conexión.
@@ -29,12 +29,24 @@ const SHELL = [
   "manifest.json",
   "styles/styles.css",
   "js/app.js",
+  "js/festivos.js",
+  "js/audiencia.js",
+  "js/categorias.js",
+  "js/carreras.js",
+  "js/map-style.js",
+  "js/push-client.js",
+  "styles/styles.css",
   "logo.png",
   "icon-192.png",
   "eventos.json",
   "lugares.json",
   "carreras.json",
   "publicidad.json",
+  "escapadas.json",
+  "rutas-de-comida.json",
+  "perfectday/index.html",
+  "styles/perfectday.css",
+  "js/perfectday.js",
 ];
 
 // Orígenes que NUNCA se cachean (tiles y APIs externas).

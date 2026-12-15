@@ -3,10 +3,11 @@
    La clave VAPID pública se pide al servidor (/api/push/subscribe con GET
    devuelve solo la pública); nunca hay claves en el frontend.
    Si el permiso está denegado, se explica cómo reactivarlo, no se insiste. */
-const WORKER_URL = "/sw.js";
+const WORKER_URL = "sw.js"; /* relativo: Laragon subcarpeta y Vercel raíz */
 
 export async function vapidPublicKey() {
-  const r = await fetch("/api/push/subscribe", { method: "GET" });
+  let r;
+  try { r = await fetch("api/push/subscribe", { method: "GET" }); } catch { return null; }
   if (!r.ok) return null;
   const d = await r.json();
   return d.vapidPublicKey || null;
@@ -37,12 +38,12 @@ export async function activarAvisos(eventId = null) {
   const permiso = await Notification.requestPermission();
   if (permiso !== "granted") return { ok: false, error: "Permiso no concedido." };
   const vapid = await vapidPublicKey();
-  if (!vapid) return { ok: false, error: "Falta configurar VAPID_PUBLIC_KEY en Vercel. Ver README." };
+  if (!vapid) return { ok: false, error: "Push no disponible aquí (Laragon/local sin VAPID). En Vercel configura VAPID_PUBLIC_KEY. Tu favorito sí se guardó." };
   const sub = await reg.pushManager.subscribe({
     userVisibleOnly: true,
     applicationServerKey: urlBase64ToUint8Array(vapid),
   });
-  const r = await fetch("/api/push/subscribe", {
+  const r = await fetch("api/push/subscribe", {
     method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ subscription: sub.toJSON(), eventId }),
   });
@@ -55,7 +56,7 @@ export async function desactivarAvisos() {
   if (!reg) return { ok: true };
   const sub = await reg.pushManager.getSubscription();
   if (sub) {
-    await fetch("/api/push/unsubscribe", {
+    await fetch("api/push/unsubscribe", {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ endpoint: sub.endpoint }),
     });
@@ -65,9 +66,9 @@ export async function desactivarAvisos() {
 }
 
 export async function enviarPrueba() {
-  const r = await fetch("/api/push/send", {
+  const r = await fetch("api/push/send", {
     method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ title: "2DTODAY — Prueba", body: "Si ves esto, el push funciona.", url: "/" }),
+    body: JSON.stringify({ title: "2DTODAY — Prueba", body: "Si ves esto, el push funciona.", url: "./" }),
   });
   return r.ok;
 }
