@@ -2647,3 +2647,89 @@ body.sidebar-open .view-btns{left:calc(50% + 200px)!important}
   .search-field{height:46px!important}.gps-button{height:46px!important}.ads-button{height:50px!important}
 }
 @media(min-width:768px) and (max-width:1199px){.cat-btn{width:50px;height:50px}.cat-pill{font-size:12px}}
+
+/* ===== 15 dic 2026 (2): cierre submenu/sidebar + sidebar-top compacta =====
+   Causas corregidas:
+   - El header (menú) quedaba DEBAJO de la sidebar (z 1000 < 2000): con la
+     sidebar abierta el botón toggleSidebar() no se podía ni tocar.
+   - app-footer era position:absolute en el CSS original y la sidebar no
+     ocultaba su contenido con visibility: el footer quedaba flotando.
+   Ahora sidebar+sidebar-top+events-scroll+app-footer son UN bloque flex
+   que se oculta entero; el menú queda siempre accesible encima. */
+.header{z-index:2600!important;pointer-events:none}
+.header .icon-btn{pointer-events:auto}
+.sidebar,.sidebar-right{display:flex!important;flex-direction:column;height:100dvh;max-height:100dvh}
+.sidebar{transform:translateX(-105%)!important;visibility:hidden;pointer-events:none;transition:transform .35s var(--ease-emphasized),visibility 0s .35s}
+.sidebar.open{transform:translateX(0)!important;visibility:visible;pointer-events:auto;transition:transform .35s var(--ease-emphasized),visibility 0s 0s}
+body.sidebar-closed .sidebar{transform:translateX(-105%)!important;visibility:hidden;pointer-events:none}
+.sidebar:not(.open) .sidebar-top,.sidebar:not(.open) .events-scroll,.sidebar:not(.open) .app-footer{visibility:hidden}
+.sidebar-right{transform:translateX(105%)!important;visibility:hidden;pointer-events:none;transition:transform .35s var(--ease-emphasized),visibility 0s .35s}
+.sidebar-right.open{transform:translateX(0)!important;visibility:visible;pointer-events:auto;transition:transform .35s var(--ease-emphasized),visibility 0s 0s}
+body.escapaditas-closed .sidebar-right{transform:translateX(105%)!important;visibility:hidden;pointer-events:none}
+/* sidebar-top compacta: encaja todo y events-scroll se queda el espacio */
+.sidebar-top{flex:0 0 auto;padding:12px 14px 10px!important}
+.sidebar-top .brand{margin-bottom:8px!important;gap:9px}
+.sidebar-top .brand-logo{width:36px!important;height:36px!important;padding:2px}
+.sidebar-top .brand-text h1{font-size:16px!important}
+.sidebar-top .brand-text p{font-size:11px!important}
+.sidebar-top .close-btn{width:34px!important;height:34px!important}
+.sidebar-meta-row{display:flex;gap:6px;align-items:center;margin-bottom:8px}
+.sidebar-meta-row .lang-badge,.sidebar-meta-row .city-selector{margin:0!important;padding:4px 9px!important;font-size:10px!important}
+.sidebar-top .search-field{height:40px!important;margin-bottom:8px!important;padding:0 12px!important;gap:8px}
+.sidebar-top .search-field input{font-size:14px!important}
+.sidebar-top .gps-button{height:44px!important;margin-bottom:8px!important;font-size:14px!important}
+.sidebar-top .perfectday-button{padding:7px 12px!important;margin-bottom:8px!important;min-height:44px}
+.sidebar-top .perfectday-button b{font-size:14px!important}
+.sidebar-top .perfectday-button small{font-size:10px!important}
+.sidebar-top .ads-button{height:46px!important;margin-bottom:0!important;padding:0 12px!important}
+.sidebar-top .ads-button>div>div:first-child{width:26px!important;height:26px!important}
+.events-scroll{flex:1 1 auto!important;min-height:0!important;overflow-y:auto}
+#sidebarEvents .panel-head{padding:8px 12px 2px!important}
+#sidebarEvents .panel-head h2{font-size:16px}
+#sidebarEvents .date-chips{padding:6px 10px 2px!important}
+#sidebarEvents .cat-groups{padding:2px 10px 6px!important}
+/* Patrocinado sticky bajo "Qué hacer": visible sin scroll, no se pierde */
+.sponsored-sticky{position:sticky;top:0;z-index:6;padding:4px 12px 6px;background:var(--surface)}
+.sponsored-sticky:empty{display:none}
+.sponsored-sticky-ad{display:flex;align-items:center;gap:7px;width:100%;border:1px dashed var(--secondary);background:var(--secondary-container);color:var(--text);border-radius:999px;padding:7px 11px;font:inherit;font-size:11.5px;cursor:pointer;text-align:left}
+.sponsored-sticky-ad span:nth-child(2){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sponsored-sticky-ad .ms{font-size:16px;color:#B45309;flex:0 0 auto}
+.event-page-link{text-decoration:none}
+/* Footer compacto dentro de la sidebar: solo social/legal/ayuda */
+.app-footer{position:relative!important;bottom:auto!important;left:auto!important;width:100%;flex:0 0 auto;max-height:78px;overflow:hidden;padding:6px 10px!important;gap:4px 10px!important;font-size:10.5px!important}
+.footer-social-icon{width:22px!important;height:22px!important}
+.footer-social-icon svg{width:13px;height:13px}
+@media(max-width:1199px){
+  /* Con la sidebar abierta, las acciones del header se esconden para no
+     tapar la X de sidebar-top; el menú (toggle) queda visible y la
+     marca se corre a la derecha del botón menú. */
+  body.sidebar-open .header-actions{opacity:0;visibility:hidden;pointer-events:none}
+  body.sidebar-open .sidebar-top .brand{margin-left:50px}
+  .header{top:10px}
+}
+@media(max-width:767px){
+  .sidebar-top{padding:10px 12px 8px!important}
+  .sidebar-top .gps-button,.sidebar-top .perfectday-button{height:44px!important}
+  .sidebar-top .ads-button{height:44px!important}
+  .app-footer{max-height:66px;padding:5px 8px!important}
+  .footer-links{font-size:9.5px!important;gap:5px!important}
+  .footer-copyright{font-size:9.5px!important;width:auto!important}
+}
+
+/* ===== 15 dic 2026 (3): modales cierran tocando el mapa + sin cat-groups =====
+   - events-scroll: solo "Qué hacer" + patrocinado + chips de fecha + lista
+     de eventos/publicidad. La fila .cat-groups ya no existe en el HTML;
+     esta regla es cinturón extra por si una caché vieja la trajera.
+   - Cada modal: contenedor a pantalla completa, overlay que cubre todo
+     y recibe el clic para cerrar, tarjeta encima. Sin X como única salida. */
+#sidebarEvents .cat-groups,.cat-groups{display:none!important}
+.event-detail-modal,.ads-modal,.route-picker-modal{pointer-events:none}
+.event-detail-modal.open,.ads-modal.open,.route-picker-modal.open{pointer-events:auto}
+.event-detail-overlay,.ads-modal-overlay,.route-picker-overlay{position:absolute;inset:0;pointer-events:auto;cursor:pointer}
+.event-detail-card,.ads-modal-card,.route-picker-card{position:relative;z-index:2}
+.modal-backdrop{pointer-events:none}
+.modal-backdrop.open{pointer-events:auto;cursor:pointer}
+.modal-backdrop .modal{cursor:auto}
+#submenu,#helpPanel,#sidebarRight{pointer-events:none}
+#submenu.open,#helpPanel.open,#sidebarRight.open{pointer-events:auto}
+/* #viewMenu NO: su botón Ver Guadalajara/Jalisco debe ser tocable siempre */

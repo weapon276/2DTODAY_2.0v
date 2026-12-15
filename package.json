@@ -8,7 +8,8 @@
     "dev": "npx serve . -l 3000",
     "limpiar": "python3 scripts/limpiar-datos.py",
     "seo": "python3 scripts/generar-paginas-seo.py",
-    "test": "for f in js/*.js api/*.js api/*/*.js sw.js; do node --check \"$f\" || exit 1; done"
+    "test": "for f in js/*.js api/*.js api/*/*.js sw.js; do node --check \"$f\" || exit 1; done",
+    "validar": "python3 scripts/validar-enlaces-mas-detalles.py"
   },
   "type": "module",
   "version": "2.0.0"

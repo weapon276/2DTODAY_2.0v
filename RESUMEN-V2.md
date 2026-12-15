@@ -171,3 +171,122 @@ lugares/eventos no publicados (“Precio sin publicar”); destinos Perfect Day
 fuera de Guadalajara/Jalisco sin datos completos; ads.txt falta pub-ID
 confirmado; rotar claves y responsable legal siguen pendientes; no probado
 en el navegador real de Alan (Ctrl+Shift+R por sw v9).
+
+## Actualización 15 dic 2026 (2)
+
+Corregido: submenú de categorías se cierra con X, al elegir, ESC, clic
+fuera (captura) y al abrir cualquier otro modal/panel, vía
+`closeAllPanels(excepto)` desde todos los `open*`/`toggle*`; sidebar se
+oculta entera con sidebar-top/events-scroll/app-footer (causa: header
+bajo la sidebar z 1000<2000 y footer absolute), menú siempre accesible,
+cierra con menú/X/ESC/overlay/mapa en móvil y también en escritorio;
+sidebar-top compacta (botones 44-46px, buscador 40px, idioma+ciudad en
+una fila), events-scroll con la mayor altura y patrocinado sticky bajo
+“Qué hacer” (fuera del footer).
+
+SEO por ID: 533 eventos con URL canónica `www.2dtoday.com.mx/<id>/`
+(ej. /KidZaniaGuadalajara1/), copia en /eventos/<slug>/ con canonical a
+/<id>/, sitemap 659 URLs solo con /<id>/ para eventos, rewrite final
+/:id en vercel.json tras rutas reservadas. IDs sanitizados, 11 duplicados
+con sufijo de fecha. Compartir/Más Detalles usan /<id>/ (en Laragon,
+dist-seo/<id>/ relativo). sw v10.
+
+Verificación: node --check y npm test OK, py_compile OK, JSON válidos,
+ids JS = ids Python (533 únicos, todos en sitemap y disco), servido en
+/2d2.0/ con 200 en index, manifest, icon, app.js, CSS, perfectday,
+eventos.json, página de evento por id y duplicado, hub hoy y sw.js.
+Pendientes honestos: no probado en navegador real de Alan
+(Ctrl+Shift+R por sw v10); ads.txt sigue sin pub-ID confirmado;
+escapadas/rutas de comida sin datos pagados reales.
+
+## Actualización 15 dic 2026 (3): modales, Más Detalles y cat-groups
+
+Tres fallos que Alan seguía viendo, corregidos sin quitar nada anterior.
+Service worker **v11** (en Laragon, Ctrl+Shift+R la primera vez).
+
+### 1. Todos los modales se cierran tocando el mapa / fuera, no solo con la X
+
+Causa: el handler global de clic fuera solo cerraba submenú/vista/ayuda/
+sidebar; los demás modales dependían de su overlay, y los paneles
+flotantes (ayuda, escapaditas, vista) ni siquiera cubren el mapa, así
+que tocar el mapa no los cerraba en el navegador real.
+
+Ahora es redundante, tres vías: (a) overlay a pantalla completa de cada
+modal con clic para cerrar, (b) listener global en captura
+(`cerrarAlTocarFuera` + registro `PANELES_CIERRE_FUERA` en `js/app.js`)
+que cierra cualquier modal/panel abierto si el clic cae fuera de su
+tarjeta y fuera del botón que lo abre, con orden de pila (clic dentro
+de la ruta no cierra el detalle de debajo; clic en el detalle con la
+ruta abierta cierra solo la ruta), y (c) `map.on('click')` que cierra
+todos los modales/paneles (salvo si el toque fue sobre un pin, que abre
+su detalle). No se cierra al clic DENTRO de la tarjeta (favorito,
+compartir, Cómo llegar, Más Detalles) ni con el clic que lo abre (los
+botones toggle están exentos). ESC sigue cerrando. Única excepción, como
+pidió Alan antes: el calendario solo se cierra con **Done** (ESC cancela).
+
+Cómo se cierra cada uno (verificado uno por uno en código y en prueba
+DOM automatizada, 50/50):
+
+| Modal/panel | X | Overlay/backdrop | Clic fuera (captura) | Clic en el mapa | ESC |
+|---|---|---|---|---|---|
+| Detalle evento `eventDetailModal` | sí | sí | sí | sí | sí |
+| Ruta `routePickerModal` | Cancelar | sí | sí (solo la ruta si el clic es en el detalle) | sí (ruta+detalle) | sí |
+| Publicidad `adsModal` | sí | sí | sí | sí | sí |
+| Ciudad `cityModal` | sí | sí | sí | sí | sí |
+| Idioma `languageModal` | sí | sí | sí | sí | sí |
+| Genérico/cuenta `modal-backdrop` | sí | sí (backdrop) | sí | sí | sí |
+| Ayuda `helpPanel` | — | — | sí | sí | sí |
+| Categorías `submenu` | sí | — | sí | sí | sí |
+| Escapaditas `sidebarRight` | sí | — | sí | sí | sí |
+| Vista Guadalajara/Jalisco `viewMenu` | — | — | sí | sí | sí |
+| Calendario | — | — | **no** | **no** | cancela; cierra con Done |
+
+### 2. "Más Detalles" llevaba a una página que no existe
+
+Causa: en local se resolvía `new URL('dist-seo/<id>/', location.href)`;
+abriendo la app sin barra final (`https://localhost/2d2.0`) eso caía en
+`https://localhost/dist-seo/<id>/`, fuera de la subcarpeta → 404.
+Además lugares/carreras/publicidad no tenían página propia enlazable
+(botón deshabilitado o fuente externa).
+
+Arreglo: la raíz de la app se deriva del módulo
+(`APP_ROOT = new URL('../', import.meta.url)`, porque `js/app.js` vive en
+`<raíz>/js/`), así que `dist-seo/...` resuelve dentro de la subcarpeta
+con o sin barra final, con o sin `index.html`. En Vercel enlaza a
+`/<id>/` (eventos), `/lugares/<slug>/`, `/carreras/<id>/`,
+`/publicidad/<id>/`, `/escapadas/<id>/`, `/rutas-de-comida/<id>/`
+(rewrites nuevos en `vercel.json` antes del `/:id` final).
+
+El generador SEO ahora también genera páginas de carreras (2),
+publicidad (1, etiquetada Patrocinado), escapadas (0 hoy) y rutas de
+comida (0 hoy) con su información existente, sin inventar datos, y las
+suma al sitemap: **662 URLs**. Cada página trae nombre, fecha/hora,
+sede, ciudad, resumen, imagen válida (sin dicts JSON-LD ni URLs firmadas
+de Instagram), audiencia, accesibilidad, categoría, fuente oficial,
+canonical, JSON-LD y enlaces internos.
+
+Verificación contra disco (`scripts/validar-enlaces-mas-detalles.py`,
+también `npm run validar`): **650 enlaces Más Detalles verificados** =
+533 eventos + 114 lugares + 2 carreras + 1 publicidad + 0 escapadas +
+0 rutas, todos con archivo existente y canonical correcto. Servido en
+subcarpeta `/2d2.0/`: 200 en index, app.js, perfectday y páginas de
+evento normal, con id duplicado (`SamsonetDaliladeSaintSans-2026-12-12`),
+con espacios (`El-misterio-de-navidad-Dic-12`), lugar, carrera y
+publicidad.
+
+### 3. cat-groups: en events-scroll solo eventos y publicidad
+
+Se quitó `<div class="cat-groups" id="cat-groups">` de la sidebar (la
+fila de píldoras con scroll horizontal que ocupaba espacio).
+`renderCategorias()` ya no depende de ese elemento: sincroniza el botón
+flotante de categorías y su submenú, que siguen funcionando perfecto
+(`setCategory` intacto). En `events-scroll` queda: "Qué hacer" +
+patrocinado sticky de `publicidad.json` visible + chips de fecha +
+lista de eventos. El patrocinado no se duplica en el footer.
+
+Verificación: `node --check` y `npm test` OK, `py_compile` OK, JSON
+válidos, prueba DOM (jsdom) 50/50 de cierre de modales/Más Detalles/
+cat-groups, servido en `/2d2.0/` con 200. Pendientes honestos: no
+probado aún en el navegador real de Alan (Ctrl+Shift+R por sw v11);
+ads.txt sigue sin pub-ID confirmado; escapadas/rutas de comida sin
+datos pagados reales (páginas se generan solas cuando haya datos).

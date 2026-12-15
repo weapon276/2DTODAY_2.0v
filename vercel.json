@@ -85,8 +85,24 @@
       "destination": "/perfectday/index.html"
     },
     {
-      "source": "/:slug",
-      "destination": "/dist-seo/eventos/:slug/index.html"
+      "source": "/carreras/:id",
+      "destination": "/dist-seo/carreras/:id/index.html"
+    },
+    {
+      "source": "/publicidad/:id",
+      "destination": "/dist-seo/publicidad/:id/index.html"
+    },
+    {
+      "source": "/escapadas/:id",
+      "destination": "/dist-seo/escapadas/:id/index.html"
+    },
+    {
+      "source": "/rutas-de-comida/:id",
+      "destination": "/dist-seo/rutas-de-comida/:id/index.html"
+    },
+    {
+      "source": "/:id",
+      "destination": "/dist-seo/:id/index.html"
     }
   ],
   "crons": [

@@ -66,6 +66,207 @@ async function cargarDatos() {
   ]);
   eventos = ev; lugares = lu; carreras = ca; publicidad = pu;
   escapadas = Array.isArray(es) ? es : []; rutasComida = Array.isArray(rc) ? rc : [];
+  construirUrlIds();
+}
+
+/* ---------- URL independiente por evento: www.2dtoday.com.mx/<id>/ ----------
+   Misma sanitización que scripts/generar-paginas-seo.py: sin acentos ni
+   espacios; duplicados se desambiguan con sufijo de fecha (orden fecha/hora/
+   nombre, igual que el generador); ids reservados llevan prefijo evento-. */
+const RESERVED_IDS = new Set(['hoy','fin-de-semana','conciertos','bazares','perfectday','eventos','lugares','api','legal','acerca-de','contacto','aviso-de-privacidad','terminos-y-condiciones','aviso-legal','politica-de-cookies','index','manifest','sw','robots','sitemap','ads','carreras','publicidad','escapadas','rutas-de-comida']);
+function sanitizarId(id) {
+  const s = String(id ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^A-Za-z0-9_-]+/g, '-').replace(/-{2,}/g, '-').replace(/^-+|-+$/g, '') || 'evento';
+  return RESERVED_IDS.has(s.toLowerCase()) ? `evento-${s}` : s;
+}
+let urlIdPorEvento = new Map();
+let paginaPorObjeto = new Map();
+/* Raíz real de la app: js/app.js vive en <raíz>/js/, así que ../ desde este
+   módulo es la raíz con o sin barra final, con o sin index.html, en
+   https://localhost/2d2.0, https://localhost/2d2.0/ y en Vercel /.
+   Antes se resolvía contra location.href: sin barra final,
+   dist-seo/<id>/ caía en https://localhost/dist-seo/<id>/ -> 404. */
+const APP_ROOT = new URL('../', import.meta.url);
+function slugify(texto) {
+  const t = String(texto ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  return t || 'evento';
+}
+function slugUnico(base, usados) {
+  let slug = base, n = 2;
+  while (usados.has(slug)) slug = `${base}-${n++}`;
+  usados.add(slug); return slug;
+}
+function construirUrlIds() {
+  urlIdPorEvento = new Map(); paginaPorObjeto = new Map();
+  const usados = new Set();
+  const ordenados = eventos.filter(e => e.start_date && e.name).slice()
+    .sort((a,b) => (a.start_date + (a.start_time||'') + a.name).localeCompare(b.start_date + (b.start_time||'') + b.name));
+  for (const e of ordenados) {
+    const base = sanitizarId(e.id);
+    let urlId = base;
+    if (usados.has(urlId)) urlId = `${base}-${e.start_date}`;
+    let n = 2;
+    while (usados.has(urlId)) urlId = `${base}-${e.start_date}-${n++}`;
+    usados.add(urlId); urlIdPorEvento.set(e, urlId);
+    paginaPorObjeto.set(e, { path: `${urlId}/`, tipo: 'evento', etiqueta: 'Página del evento' });
+  }
+  // Lugares: misma slugificación que el generador SEO (nombre, único).
+  const usadosLugares = new Set();
+  for (const l of lugares) {
+    if (!l.name) continue;
+    const slug = slugUnico(slugify(l.name), usadosLugares);
+    paginaPorObjeto.set(l, { path: `lugares/${slug}/`, tipo: 'lugar', etiqueta: 'Página del lugar' });
+  }
+  // Carreras / publicidad / escapadas / rutas: prefijo propio, sin chocar
+  // con los ids de eventos en la raíz.
+  const registrar = (lista, prefijo, tipo, etiqueta) => {
+    const usadosTipo = new Set();
+    for (const item of lista) {
+      if (!item.name) continue;
+      let id = sanitizarId(item.id), base = id, n = 2;
+      while (usadosTipo.has(id)) id = `${base}-${n++}`;
+      usadosTipo.add(id);
+      paginaPorObjeto.set(item, { path: `${prefijo}/${id}/`, tipo, etiqueta });
+    }
+  };
+  registrar(carreras, 'carreras', 'carrera', 'Página de la carrera');
+  registrar(publicidad, 'publicidad', 'publicidad', 'Página del anuncio');
+  registrar(escapadas, 'escapadas', 'escapada', 'Página de la escapada');
+  registrar(rutasComida, 'rutas-de-comida', 'ruta', 'Página de la ruta');
+}
+function paginaDe(item) {
+  if (!item) return null;
+  if (paginaPorObjeto.has(item)) return paginaPorObjeto.get(item);
+  const mismo = (x) => String(x.id) === String(item.id) &&
+    (!item.name || x.name === item.name || x.title === item.name);
+  let real = null;
+  if (item._rutaId) real = rutasComida.find(x => String(x.id) === String(item._rutaId));
+  if (!real && (item._esCarrera || item.route || item.streets)) real = carreras.find(mismo);
+  if (!real && item._esRutaComida) real = rutasComida.find(mismo);
+  // Copia sin identidad (favoritos, spread): desempatar ids duplicados
+  // con fecha+hora+sede, no solo id+nombre (11 ids se repiten).
+  if (!real) real = eventos.find(e => String(e.id) === String(item.id) &&
+    e.start_date === item.start_date && e.name === (item.name || item.title) &&
+    (item.start_time === undefined || (e.start_time || '') === (item.start_time || '')) &&
+    (item.venue_name === undefined || (e.venue_name || '') === (item.venue_name || '')));
+  if (!real) real = eventos.find(e => String(e.id) === String(item.id) && e.start_date === item.start_date && e.name === (item.name || item.title));
+  if (!real) real = lugares.find(mismo) || carreras.find(mismo) || publicidad.find(mismo) ||
+    escapadas.find(mismo) || rutasComida.find(mismo) || eventos.find(mismo);
+  return real ? (paginaPorObjeto.get(real) || null) : null;
+}
+function urlIdDe(item) {
+  const pagina = paginaDe(item);
+  return pagina && pagina.tipo === 'evento' ? pagina.path.replace(/\/$/, '') : null;
+}
+const esLocal = () => ['localhost','127.0.0.1',''].includes(location.hostname);
+/* En producción: /<id>/, /lugares/<slug>/, /carreras/<id>/... (rewrites
+   Vercel). En Laragon/local subcarpeta: dist-seo/<...> desde APP_ROOT,
+   que es el archivo estático generado, exista o no barra final. */
+function eventoPageUrl(item) {
+  const pagina = paginaDe(item);
+  if (!pagina) return null;
+  if (esLocal()) return new URL(`dist-seo/${pagina.path}`, APP_ROOT).href;
+  return `${location.origin}/${pagina.path}`;
+}
+function eventoCanonicalUrl(item) {
+  const pagina = paginaDe(item);
+  return pagina ? `https://www.2dtoday.com.mx/${pagina.path}` : null;
+}
+function paginaEtiqueta(item) { return paginaDe(item)?.etiqueta || 'Página del evento'; }
+
+/* ---------- Cierre central de paneles/modales ----------
+   Abrir cualquier modal/panel cierra el submenú de categorías y los demás.
+   Excepciones: el calendario SOLO se cierra con Done/ESC (no se cancela al
+   abrir otra cosa, pero abrir el calendario sí cierra el submenú), y la
+   sidebar principal no se cierra al abrir modales (es el panel base). */
+function closeAllPanels(excepto = '') {
+  if (excepto !== 'submenu') closeSubmenu();
+  if (excepto !== 'help') document.getElementById('helpPanel')?.classList.remove('open');
+  if (excepto !== 'view') {
+    document.getElementById('viewMenu')?.classList.remove('open');
+    document.getElementById('btn-view-menu')?.setAttribute('aria-expanded', 'false');
+  }
+  if (excepto !== 'event' && excepto !== 'route') closeEventDetail(); // ruta se abre sobre el detalle
+  if (excepto !== 'route') closeRoutePicker();
+  if (excepto !== 'ads') closeAdsModal();
+  if (excepto !== 'city') closeCityModal();
+  if (excepto !== 'language') closeLanguageModal();
+  if (excepto !== 'modal') cerrarModal();
+  if (excepto !== 'escapaditas') closeEscapaditas();
+}
+
+/* ---------- Cierre tocando el mapa / cualquier parte fuera ----------
+   TODOS los modales/paneles se cierran tocando fuera de su tarjeta, no
+   solo con la X. Única excepción: el calendario, que solo se cierra con
+   Done (ESC cancela), como pidió Alan.
+   Redundante a propósito (en el navegador real no cerraba):
+   1) overlay a pantalla completa de cada modal (onclick en el HTML),
+   2) listener global en captura que cierra cualquier panel abierto si el
+      clic cae fuera de su tarjeta y fuera del botón que lo abre,
+   3) map.on('click') en iniciarMapa()/init().
+   No se cierra al clic DENTRO de la tarjeta (favorito, compartir,
+   Cómo llegar, Más Detalles...) ni con el clic que lo abre: los botones
+   que alternan (categorías, ayuda, escapaditas, vista) están exentos
+   para que su propio toggle no lo reabra al instante. */
+const PANELES_CIERRE_FUERA = [
+  { nombre:'route',       id:'routePickerModal',  tarjeta:'.route-picker-card',  abre:'[data-route],[data-detail-route]', cierra:() => closeRoutePicker() },
+  { nombre:'event',       id:'eventDetailModal',  tarjeta:'.event-detail-card',  abre:'.pin,.event-card,.food-stop-pin', cierra:() => closeEventDetail() },
+  { nombre:'ads',         id:'adsModal',          tarjeta:'.ads-modal-card',     abre:'.ads-button,#btn-anunciate',      cierra:() => closeAdsModal() },
+  { nombre:'city',        id:'cityModal',         tarjeta:'.ads-modal-card',     abre:'#cityBtn,.city-selector',         cierra:() => closeCityModal() },
+  { nombre:'language',    id:'languageModal',     tarjeta:'.ads-modal-card',     abre:'.lang-badge',                     cierra:() => closeLanguageModal() },
+  { nombre:'modal',       id:'modal-backdrop',    tarjeta:'.modal',              abre:'#btn-cuenta,[data-sponsored-ad],.pin.sponsored-ad', cierra:() => cerrarModal() },
+  { nombre:'help',        id:'helpPanel',         tarjeta:null,                  abre:'#helpFab,.help-fab',              cierra:() => document.getElementById('helpPanel')?.classList.remove('open') },
+  { nombre:'submenu',     id:'submenu',           tarjeta:null,                  abre:'[data-type="category"],.main-categories', cierra:() => closeSubmenu() },
+  { nombre:'escapaditas', id:'sidebarRight',      tarjeta:null,                  abre:'button[onclick*="toggleEscapaditas"]', cierra:() => closeEscapaditas() },
+  { nombre:'view',        id:'viewMenu',          tarjeta:null,                  abre:'#viewMenu',                       cierra:() => { document.getElementById('viewMenu')?.classList.remove('open'); document.getElementById('btn-view-menu')?.setAttribute('aria-expanded','false'); } },
+];
+function hayPanelAbierto() {
+  return PANELES_CIERRE_FUERA.some(p => document.getElementById(p.id)?.classList.contains('open'));
+}
+function cerrarTodosLosModales() {
+  // Clic en el mapa: cierra modales/paneles. El calendario NO (solo Done).
+  for (const p of PANELES_CIERRE_FUERA) {
+    if (document.getElementById(p.id)?.classList.contains('open')) p.cierra();
+  }
+}
+function cerrarAlTocarFuera(e) {
+  if (calendarOpen) return; // calendario: solo Done (ESC cancela)
+  const destino = e.target instanceof Element ? e.target : null;
+  if (!destino) return;
+  const dentroDe = (p) => {
+    const el = document.getElementById(p.id);
+    if (!el?.classList.contains('open')) return false;
+    return p.tarjeta
+      ? !!destino.closest(p.tarjeta) && el.contains(destino)
+      : el.contains(destino);
+  };
+  // Pila: el registro va de arriba (ruta) a abajo (vista). Si el clic cae
+  // dentro de un panel abierto, solo se cierran los que están ENCIMA de
+  // él (p. ej. clic en el detalle con la ruta abierta cierra la ruta y
+  // deja el detalle; clic dentro de la ruta no cierra el detalle).
+  const indiceTocada = PANELES_CIERRE_FUERA.findIndex(dentroDe);
+  PANELES_CIERRE_FUERA.forEach((p, i) => {
+    const el = document.getElementById(p.id);
+    if (!el?.classList.contains('open')) return;
+    if (indiceTocada >= 0 && i >= indiceTocada) return;
+    if (p.abre && destino.closest(p.abre)) return;
+    p.cierra();
+  });
+}
+function instalarCierreModales() {
+  document.addEventListener('click', cerrarAlTocarFuera, true);
+  // Overlays explícitos (además del onclick del HTML).
+  const overlays = [
+    ['.event-detail-overlay', () => closeEventDetail()],
+    ['.route-picker-overlay', () => closeRoutePicker()],
+    ['#adsModal .ads-modal-overlay', () => closeAdsModal()],
+    ['#cityModal .ads-modal-overlay', () => closeCityModal()],
+    ['#languageModal .ads-modal-overlay', () => closeLanguageModal()],
+  ];
+  for (const [sel, cierra] of overlays) {
+    document.querySelector(sel)?.addEventListener('click', (e) => { e.stopPropagation(); cierra(); });
+  }
 }
 
 /* ---------- Toast (original: toastContainer; v2: #toast) ---------- */
@@ -168,6 +369,7 @@ function toggleFavoriteById(id) {
   if (idx >= 0) { favorites.splice(idx, 1); saveFavorites(); updateFavoriteUI(id, false); if (showingOnlyFavorites) renderLista(); }
 }
 function toggleFavoritesView() {
+  closeAllPanels('favorites');
   showingOnlyFavorites = !showingOnlyFavorites;
   const btn = document.getElementById('favViewBtn');
   if (btn) btn.classList.toggle('active', showingOnlyFavorites);
@@ -241,8 +443,7 @@ function toggleDateFilterPanel(event) {
   pendingFiltroFecha = filtroFecha; pendingRangeStart = rangeStart; pendingRangeEnd = rangeEnd;
   panel.classList.add('open');
   calViewDate = pendingRangeStart ? new Date(pendingRangeStart) : new Date();
-  renderCalendar(); syncChips(); closeSubmenu();
-  document.getElementById('helpPanel')?.classList.remove('open');
+  renderCalendar(); syncChips(); closeAllPanels('calendar');
 }
 function closeDateFilterPanel() {
   // Botón Done: aplica lo elegido y recién entonces cierra.
@@ -363,12 +564,14 @@ function tarjeta(item) {
       <div class="event-action-buttons" style="display:flex;gap:8px;margin-top:10px">
         <button class="event-action-btn route-btn btn" data-route="${esc(item.id)}"><span class="ms">directions</span> Cómo llegar</button>
         <button class="event-action-btn share-btn btn" data-share="${esc(item.id)}"><span class="ms">share</span> Compartir</button>
+        ${eventoPageUrl(item) ? `<a class="event-action-btn btn event-page-link" href="${esc(eventoPageUrl(item))}"><span class="ms">open_in_new</span> ${esc(paginaEtiqueta(item))}</a>` : ''}
       </div>
     </div>`;
   el.addEventListener("click", () => openEventDetail(item));
   el.querySelector('.fav-btn').addEventListener('click', (e) => { e.stopPropagation(); toggleFavoriteById(item.id); });
   el.querySelector('[data-route]').addEventListener('click', (e) => { e.stopPropagation(); openRoute(+item.latitude, +item.longitude, item.name); });
   el.querySelector('[data-share]').addEventListener('click', (e) => { e.stopPropagation(); shareEvent(item.id, item.name); });
+  el.querySelector('.event-page-link')?.addEventListener('click', (e) => e.stopPropagation());
   return el;
 }
 function renderLista() {
@@ -378,16 +581,7 @@ function renderLista() {
   box.innerHTML = "";
   const count = document.getElementById("count");
   if (count) count.textContent = `${lista.length} ${lista.length === 1 ? "resultado" : "resultados"}`;
-  if (!showingOnlyFavorites) {
-    for (const ad of publicidad.filter((a) => a.active !== false && a.is_sponsored)) {
-      const b = document.createElement("button");
-      b.className = "ad-card";
-      b.innerHTML = `<b>Anúnciate aquí</b><span>${esc(ad.name)}</span>`;
-      b.addEventListener("click", () => abrirModalPublicidad(ad));
-      box.appendChild(b);
-    }
-  }
-  renderFooterAds();
+  renderSponsoredSticky();
   if (!lista.length) box.insertAdjacentHTML("beforeend",
     `<p style="color:var(--text-2)">${showingOnlyFavorites ? 'Aún no tienes favoritos. Toca el corazón en un evento.' : filtroCat==='rutas_comida' ? 'Todavía no hay rutas de comida publicadas. Cuando un restaurante, taquería o negocio de comida pague publicidad y se capture en rutas-de-comida.json, su ruta aparecerá aquí y en el mapa.' : 'No hay resultados con esos filtros. Prueba otra fecha o categoría.'}</p>`);
   for (const item of lista) box.appendChild(tarjeta(item));
@@ -439,14 +633,19 @@ function renderPines(lista) {
   pintarCarreras(map, carreras);
 }
 
-function renderFooterAds() {
-  const box = document.getElementById('footerAds'); if (!box) return;
-  const ads = publicidad.filter(a => a.active !== false && a.is_sponsored);
-  box.innerHTML = ads.map(ad => `<button type="button" class="footer-ad" data-footer-ad="${esc(ad.id)}"><span class="ms">campaign</span><span><b>Patrocinado</b> · ${esc(ad.name)}</span></button>`).join('');
-  box.querySelectorAll('[data-footer-ad]').forEach(b => b.addEventListener('click', () => {
-    const ad = publicidad.find(a => String(a.id) === b.dataset.footerAd); if (ad) abrirModalPublicidad(ad);
+/* Patrocinado fijo/sticky justo debajo de "Qué hacer", visible sin scroll.
+   Solo anuncios de publicidad.json; ya no se duplica en el footer. */
+function renderSponsoredSticky() {
+  const box = document.getElementById('sponsoredSticky'); if (!box) return;
+  const ads = showingOnlyFavorites ? [] : publicidad.filter(a => a.active !== false && a.is_sponsored);
+  box.innerHTML = ads.map(ad => `<button type="button" class="sponsored-sticky-ad" data-sponsored-ad="${esc(ad.id)}"><span class="ms">campaign</span><span><b>Patrocinado</b> · ${esc(ad.name)}</span><span class="ms">chevron_right</span></button>`).join('');
+  box.style.display = ads.length ? '' : 'none';
+  box.querySelectorAll('[data-sponsored-ad]').forEach(b => b.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const ad = publicidad.find(a => String(a.id) === b.dataset.sponsoredAd); if (ad) abrirModalPublicidad(ad);
   }));
 }
+const renderFooterAds = renderSponsoredSticky; // compatibilidad: ya no hay ads en el footer
 let foodRouteMarkers = [];
 function pintarRutasComida() {
   foodRouteMarkers.forEach(m => m.remove()); foodRouteMarkers = [];
@@ -461,7 +660,7 @@ function pintarRutasComida() {
     stops.forEach((stop,i) => {
       const el=document.createElement('div'); el.className='food-stop-pin'+(stop.is_sponsored?' sponsored':'');
       el.innerHTML=`<b>${i+1}</b>${stop.is_sponsored?'<span>Patrocinado</span>':''}`; el.title=stop.name||'';
-      el.addEventListener('click',()=>openEventDetail({...stop,id:stop.id||`${ruta.id}-${i}`,category:'rutas_comida',venue_city:stop.venue_city||ruta.venue_city||'Guadalajara'}));
+      el.addEventListener('click',()=>openEventDetail({...stop,id:stop.id||`${ruta.id}-${i}`,_rutaId:ruta.id,category:'rutas_comida',venue_city:stop.venue_city||ruta.venue_city||'Guadalajara'}));
       foodRouteMarkers.push(new maplibregl.Marker({element:el}).setLngLat([+stop.longitude,+stop.latitude]).addTo(map));
     });
   }
@@ -477,6 +676,7 @@ function pintarRutasComida() {
 
 /* ---------- Modal de detalle EXACTO como la imagen/original ---------- */
 function openEventDetail(item) {
+  closeAllPanels('event');
   currentOpenEvent = item;
   const modal = document.getElementById('eventDetailModal');
   const hero = document.getElementById('eventDetailHero');
@@ -537,9 +737,13 @@ function openEventDetail(item) {
     html += `<div class="event-detail-section-title">RECORRIDO</div>
       <p>Recorrido por calles <b>por confirmar</b>: el organizador no lo ha publicado. Salida y meta en ${esc(item.venue_name || '')}. En cuanto se publique, se captura en carreras.json y la ruta se pinta en el mapa.</p>`;
   }
+  if (item.url || eventoPageUrl(item)) html += `<p class="event-source-link">${item.url ? `<a href="${esc(item.url)}" target="_blank" rel="noopener">Más información en la fuente oficial</a>` : ''}${item.url && eventoPageUrl(item) ? ' · ' : ''}${eventoPageUrl(item) ? `<a href="${esc(eventoPageUrl(item))}">${esc(paginaEtiqueta(item))}</a>` : ''}</p>`;
   html += `<div class="modal-actions"><button class="btn" data-avisar="${esc(item.id)}"><span class="ms">notifications</span>Avísame</button></div>`;
   body.innerHTML = html;
-  footer.innerHTML = item.url
+  const paginaEvento = eventoPageUrl(item);
+  footer.innerHTML = paginaEvento
+    ? `<a href="${esc(paginaEvento)}" class="event-detail-cta"><span class="ms fill">confirmation_number</span><span>Más Detalles</span></a>`
+    : item.url
     ? `<a href="${esc(item.url)}" target="_blank" rel="noopener" class="event-detail-cta"><span class="ms fill">confirmation_number</span><span>Más Detalles</span></a>`
     : `<button class="event-detail-cta disabled" disabled><span class="ms">link_off</span><span>Más Detalles</span></button>`;
   body.querySelector('[data-detail-route]')?.addEventListener('click', (e) => { e.stopPropagation(); openRoute(+item.latitude, +item.longitude, item.name); });
@@ -563,6 +767,7 @@ function closeEventDetail() {
 
 /* ---------- Ruta / compartir (original) ---------- */
 function openRoute(lat, lng, title) {
+  closeAllPanels('route');
   routeTarget = { lat, lng, title };
   const sub = document.getElementById('routePickerSubtitle');
   if (sub) sub.textContent = title ? `Ruta a ${title}` : 'Elige tu app de navegación';
@@ -583,7 +788,9 @@ function executeRoute(app) {
   closeRoutePicker();
 }
 async function shareEvent(id, title) {
-  const url = `${location.origin}${location.pathname}?openEvent=${encodeURIComponent(id)}`;
+  const item = buscarItem(id);
+  const url = (item && eventoCanonicalUrl(item)) ||
+    `${location.origin}${location.pathname}?openEvent=${encodeURIComponent(id)}`;
   try {
     if (navigator.share) await navigator.share({ title: title || '2DTODAY', text: title || '', url });
     else { await navigator.clipboard.writeText(url); toast('Enlace copiado'); }
@@ -634,6 +841,7 @@ function renderEscapaditasPanel() {
   }
 }
 function openEscapaditas() {
+  closeAllPanels('escapaditas');
   document.getElementById('sidebarRight')?.classList.add('open');
   document.body.classList.remove('escapaditas-closed');
   renderEscapaditasPanel(); updateOverlay();
@@ -644,12 +852,8 @@ function closeEscapaditas() {
   document.body.classList.add('escapaditas-closed'); updateOverlay();
 }
 function toggleEscapaditas() {
-  if (isDesktop()) {
-    document.body.classList.toggle('escapaditas-closed');
-    const panel = document.getElementById('sidebarRight');
-    panel.classList.toggle('open');
-    if (panel.classList.contains('open')) renderEscapaditasPanel();
-  } else { isEscapaditasOpen() ? closeEscapaditas() : openEscapaditas(); }
+  if (isEscapaditasOpen()) closeEscapaditas();
+  else openEscapaditas();
   updateOverlay();
 }
 function updateEscapaditasLocation() {
@@ -664,10 +868,11 @@ function updateEscapaditasLocation() {
 function toggleHelpPanel() {
   const panel = document.getElementById('helpPanel');
   if (!panel) return;
-  panel.classList.toggle('open');
-  if (panel.classList.contains('open')) { closeSubmenu(); }
+  const abrir = !panel.classList.contains('open');
+  if (abrir) closeAllPanels('help');
+  panel.classList.toggle('open', abrir);
 }
-function handleOverlayClick() { closeSidebar(); closeEscapaditas(); closeSubmenu(); document.getElementById('helpPanel')?.classList.remove('open'); }
+function handleOverlayClick() { closeAllPanels(); closeSidebar(); }
 
 /* ---------- Categorías: píldoras v2 + botón/submenú original ---------- */
 function setCategory(key) {
@@ -676,18 +881,13 @@ function setCategory(key) {
   renderCategorias(); renderMainCategories(); renderLista(); closeSubmenu();
 }
 function renderCategorias() {
-  const box = document.getElementById("cat-groups");
-  if (!box) return;
-  box.innerHTML = "";
-  for (const g of GROUPS) {
-    for (const [key, c] of Object.entries(CATEGORIES).filter(([, c]) => c.group === g)) {
-      const b = document.createElement("button");
-      b.className = "cat-pill" + (filtroCat === key ? " active" : "");
-      b.style.background = filtroCat === key ? c.color : "";
-      b.innerHTML = `<span class="ms" style="color:${filtroCat === key ? "#fff" : c.color}">${c.icon}</span>${c.label}`;
-      b.addEventListener("click", () => setCategory(key));
-      box.appendChild(b);
-    }
+  // Ya NO hay fila de píldoras en events-scroll (Alan: ahí solo eventos y
+  // publicidad). Las categorías se eligen con el botón flotante y su
+  // submenú; aquí solo se sincroniza el icono activo y, si el submenú
+  // está abierto, sus opciones.
+  renderMainCategories();
+  if (document.getElementById('submenu')?.classList.contains('open')) {
+    renderSubmenuOptions(document.getElementById('submenuSearchInput')?.value || '');
   }
 }
 function renderMainCategories() {
@@ -703,12 +903,12 @@ function renderMainCategories() {
     </button>`;
 }
 function openSubmenu(type) {
+  closeAllPanels('submenu');
   const submenu = document.getElementById('submenu');
   document.getElementById('submenuSearchBox').style.display = type === 'category' ? 'flex' : 'none';
   if (type === 'category') document.getElementById('submenuSearchInput').value = '';
   renderSubmenuOptions('');
   submenu.classList.add('open');
-  document.getElementById('helpPanel')?.classList.remove('open');
 }
 function closeSubmenu() { document.getElementById('submenu')?.classList.remove('open'); }
 function renderSubmenuOptions(searchTerm) {
@@ -738,6 +938,7 @@ const LANGUAGES = [
   { id:'pt', label:'PT · Português' }, { id:'de', label:'DE · Deutsch' }
 ];
 function toggleLanguageModal() {
+  closeAllPanels('language');
   const list = document.getElementById('languageList');
   list.innerHTML = LANGUAGES.map(l => `
     <div class="ads-plan" style="cursor:pointer" onclick="selectLanguage('${l.id}')">
@@ -759,6 +960,7 @@ function selectLanguage(id) {
   toast(currentLang === 'es' ? 'Idioma actualizado' : 'Language updated');
 }
 function openCitySelector() {
+  closeAllPanels('city');
   const list = document.getElementById('cityList');
   list.innerHTML = CITIES.map(city => `
     <div class="ads-plan" style="opacity:${city.active ? 1 : .5};cursor:${city.active ? 'pointer' : 'default'}"
@@ -777,7 +979,7 @@ function selectCity(id) {
   if (map) map.flyTo({ center: [city.center.lng, city.center.lat], zoom: 12 });
   closeCityModal();
 }
-function openAdsModal() { document.getElementById('adsModal')?.classList.add('open'); }
+function openAdsModal() { closeAllPanels('ads'); document.getElementById('adsModal')?.classList.add('open'); }
 function closeAdsModal() { document.getElementById('adsModal')?.classList.remove('open'); }
 function onSearchInput() {
   textoBusca = document.getElementById('searchInput')?.value || '';
@@ -803,6 +1005,7 @@ function toggleTheme() {
   }
 }
 function mostrarModal(html) {
+  closeAllPanels('modal');
   const back = document.getElementById("modal-backdrop");
   back.querySelector(".modal").innerHTML = `<button class="icon-btn modal-close" id="modal-close" aria-label="Cerrar"><span class="ms">close</span></button>` + html;
   back.classList.add("open");
@@ -815,6 +1018,7 @@ function abrirModalPublicidad(ad) {
     <h2>${esc(ad.name)}</h2><p>${esc(ad.summary || "")}</p>
     <p><b>Contacto:</b> ${esc(ad.contact || "contacto@2dtoday.com.mx")}</p>
     <div class="modal-actions">
+      ${eventoPageUrl(ad) ? `<a class="btn primary" href="${esc(eventoPageUrl(ad))}"><span class="ms">open_in_new</span>Más Detalles</a>` : ''}
       <button class="btn gold" id="btn-anunciate"><span class="ms">campaign</span>Quiero anunciarme</button>
       <button class="btn" id="btn-cerrar-modal">Cerrar</button>
     </div></div>`);
@@ -859,7 +1063,6 @@ async function init() {
   if (greet && document.documentElement.dataset.festive === 'default') greet.textContent = greetingByHour();
   await cargarDatos();
   renderCategorias(); renderMainCategories(); renderCalendar(); syncChips();
-  if (isDesktop()) openSidebar();
   document.querySelectorAll("[data-fecha]").forEach((b) => b.addEventListener("click", () => setDateFilter(b.dataset.fecha)));
   document.getElementById('escapaditasLocationInput')?.addEventListener('input', renderEscapaditasPanel);
   document.getElementById('escapadasDestination')?.addEventListener('change', renderEscapaditasPanel);
@@ -867,7 +1070,7 @@ async function init() {
   const viewMenu = document.getElementById('viewMenu');
   const cerrarViewMenu = () => { viewMenu?.classList.remove('open'); document.getElementById('btn-view-menu')?.setAttribute('aria-expanded','false'); };
   document.getElementById('btn-view-menu')?.addEventListener('click', (e) => {
-    e.stopPropagation(); const abierto = viewMenu.classList.toggle('open');
+    e.stopPropagation(); if (!viewMenu.classList.contains('open')) closeAllPanels('view'); const abierto = viewMenu.classList.toggle('open');
     document.getElementById('btn-view-menu').setAttribute('aria-expanded', String(abierto));
   });
   const elegirVista = (jalisco) => {
@@ -895,15 +1098,21 @@ async function init() {
   document.getElementById("modal-backdrop")?.addEventListener("click", (e) => { if (e.target.id === "modal-backdrop") cerrarModal(); });
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape") return;
+    const habiaPanel = document.querySelector('#submenu.open,#helpPanel.open,#eventDetailModal.open,#routePickerModal.open,#adsModal.open,#cityModal.open,#languageModal.open,#modal-backdrop.open,#sidebarRight.open') || calendarOpen;
     cerrarModal(); closeEventDetail(); closeRoutePicker(); closeAdsModal(); closeCityModal();
     closeLanguageModal(); if (calendarOpen) cancelDateFilterPanel(); closeSubmenu();
     document.getElementById('helpPanel')?.classList.remove('open');
+    document.getElementById('viewMenu')?.classList.remove('open');
+    if (!habiaPanel) { closeEscapaditas(); closeSidebar(); }
   });
+  // Clic fuera / en el mapa: cierra TODOS los modales/paneles (captura,
+  // corre aunque el destino haga stopPropagation). Calendario exceptuado.
+  instalarCierreModales();
   document.addEventListener('click', (e) => {
-    // Calendario: NO se cierra al hacer clic fuera; solo Done o ESC.
-    if (!isDesktop() && isSidebarOpen() && !e.target.closest('#sidebar') && !e.target.closest('#menuBtn') && !e.target.closest('.header') && !e.target.closest('#dateFilterPanel')) closeSidebar();
-    const help = document.getElementById('helpPanel');
-    if (help?.classList.contains('open') && !help.contains(e.target) && !e.target.closest('#helpFab')) help.classList.remove('open');
+    // Sidebar en móvil: clic fuera la cierra, salvo dentro de un modal/
+    // panel abierto (ese clic cierra el modal, no la sidebar de detrás).
+    const enModal = e.target.closest('#eventDetailModal,#routePickerModal,#adsModal,#cityModal,#languageModal,#modal-backdrop,#helpPanel,#submenu,#sidebarRight,#viewMenu');
+    if (!isDesktop() && isSidebarOpen() && !enModal && !e.target.closest('#sidebar') && !e.target.closest('#menuBtn') && !e.target.closest('.header') && !e.target.closest('#dateFilterPanel') && !e.target.closest('.main-categories') && !e.target.closest('#helpFab')) closeSidebar();
   });
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault(); deferredInstallPrompt = e;
@@ -921,7 +1130,15 @@ async function init() {
   if (icon) icon.textContent = 'dark_mode';
   if (!isDesktop()) closeSidebar(); else openSidebar();
   await iniciarMapa();
-  map?.on('click', () => { if (!isDesktop() && isSidebarOpen()) closeSidebar(); });
+  map?.on('click', (e) => {
+    // Tocar cualquier parte del mapa cierra los modales/paneles (no el
+    // calendario). Si el toque fue sobre un pin, ese pin abre su detalle:
+    // no cerrar lo que acaba de abrir.
+    const destino = e.originalEvent?.target;
+    if (destino instanceof Element && destino.closest('.pin,.food-stop-pin,.maplibregl-marker')) return;
+    cerrarTodosLosModales();
+    if (!isDesktop() && isSidebarOpen()) closeSidebar();
+  });
   renderLista();
   if (openId) setTimeout(() => openEventDetailById(openId), 800);
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
@@ -941,7 +1158,8 @@ Object.assign(window, {
   onSearchInput, onCalendarDayClick, clearDateFilter, closeEventDetail,
   openEventDetailById, openRoute, closeRoutePicker, executeRoute, shareEvent,
   toggleFavoriteById, handleOverlayClick, installPWA, dismissInstallBanner,
-  updateEscapaditasLocation, showToast, cancelDateFilterPanel, renderEscapaditasPanel
+  updateEscapaditasLocation, showToast, cancelDateFilterPanel, renderEscapaditasPanel, closeAllPanels,
+  cerrarTodosLosModales, hayPanelAbierto, eventoPageUrl, eventoCanonicalUrl
 });
 
 init();

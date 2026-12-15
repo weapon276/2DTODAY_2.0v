@@ -1,4 +1,4 @@
-// sw.js — Service Worker de 2DTODAY (v6).
+// sw.js — Service Worker de 2DTODAY (v11).
 //
 // Estrategias de caché:
 //  - Shell de la app (/, /index.html, /manifest.json, /styles.css, /js/app.js,
@@ -18,7 +18,7 @@
 //    ?openEvent=<id>; si ya hay una pestaña abierta, le manda un
 //    postMessage { type: 'OPEN_EVENT', eventId } en vez de recargar.
 
-const CACHE_VERSION = "v9";
+const CACHE_VERSION = "v11";
 const CACHE_NAME = `2dtoday-${CACHE_VERSION}`;
 
 // Shell de la app: lo mínimo para abrir 2DTODAY sin conexión.

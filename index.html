@@ -71,13 +71,15 @@
       <button class="close-btn" onclick="closeSidebar()" aria-label="Cerrar panel"><span class="ms">close</span></button>
     </div>
     
-    <div class="lang-badge" onclick="toggleLanguageModal()">
-      <span class="ms">language</span>
-      <span id="langBadgeLabel">AUTO · ES</span>
-    </div>
-    <div class="city-selector" onclick="openCitySelector()" id="cityBtn">
-      <span class="ms">location_on</span>
-      <span id="cityLabel">Guadalajara</span>
+    <div class="sidebar-meta-row">
+      <div class="lang-badge" onclick="toggleLanguageModal()">
+        <span class="ms">language</span>
+        <span id="langBadgeLabel">AUTO · ES</span>
+      </div>
+      <div class="city-selector" onclick="openCitySelector()" id="cityBtn">
+        <span class="ms">location_on</span>
+        <span id="cityLabel">Guadalajara</span>
+      </div>
     </div>
     
     <div class="search-field">
@@ -85,7 +87,7 @@
       <input type="text" id="searchInput" placeholder="Buscar evento, lugar..." oninput="onSearchInput()" autocomplete="off">
     </div>
     
-    <button class="gps-button" onclick="searchNearMe()" id="gpsButtonSidebar" style="margin-bottom: 12px;">
+    <button class="gps-button" onclick="searchNearMe()" id="gpsButtonSidebar">
       <span class="ms fill">my_location</span>
       <span id="gpsLabel">Buscar cerca de mí</span>
     </button>
@@ -113,6 +115,7 @@
   
   <div class="events-scroll" id="sidebarEvents">
     <div class="panel-head" id="panel-head"><h2>Qué hacer</h2><span class="count" id="count"></span></div>
+    <div id="sponsoredSticky" class="sponsored-sticky" aria-label="Publicidad patrocinada"></div>
     <div class="date-chips" role="group" aria-label="Filtrar por fecha">
       <button class="chip" data-fecha="all">Cualquier fecha</button>
       <button class="chip active" data-fecha="hoy">Hoy</button>
@@ -121,7 +124,9 @@
       <button class="chip" data-fecha="7dias">Próximos 7 días</button>
       <button class="chip" data-fecha="mes">Este mes</button>
     </div>
-    <div class="cat-groups" id="cat-groups"></div>
+    <!-- Sin píldoras de categorías aquí: en events-scroll solo salen
+         los eventos y la publicidad. Las categorías se eligen con el
+         botón flotante de categorías y su submenú. -->
     <div id="list"></div>
   </div>
   
@@ -129,7 +134,6 @@
     <!-- NUEVO FOOTER LEGAL CON LOGOS OFICIALES -->
  <!-- FOOTER TRANSLÚCIDO -->
 <footer class="app-footer">
-  <div class="footer-ads" id="footerAds" aria-label="Publicidad patrocinada"></div>
   <!-- Redes Sociales -->
   <div class="footer-socials">
     <a href="https://www.instagram.com/2d.today?vrfl=MXdidHR0OGloazBnNQ==" class="footer-social-icon" aria-label="Instagram">
@@ -197,7 +201,7 @@
 <div id="map" role="application" aria-label="Mapa de lugares"></div>
 
 <header class="header" id="header">
-  <button class="icon-btn" onclick="toggleSidebar()" aria-label="Abrir/cerrar panel" id="menuBtn"><span class="ms" id="menuIcon">menu</span></button>
+  <button class="icon-btn" onclick="toggleSidebar()" aria-label="Abrir/cerrar panel" aria-controls="sidebar" aria-expanded="false" id="menuBtn"><span class="ms" id="menuIcon">menu</span></button>
   <div class="header-actions">
     <button class="icon-btn" onclick="toggleTheme()" aria-label="Cambiar tema" id="themeBtn"><span class="ms" id="themeIcon">dark_mode</span></button>
 <button class="icon-btn" onclick="toggleFavoritesView()" aria-label="Ver mis favoritos" id="favViewBtn" title="Mis Favoritos"><span class="ms">favorite</span></button>    <button class="icon-btn" onclick="toggleDateFilterPanel(event)" aria-label="Filtrar por fecha" id="optionsBtn"><span class="ms">tune</span></button>
@@ -338,7 +342,7 @@
   </div>
 </div>
      
-<div class="submenu" id="submenu">
+<div class="submenu" id="submenu" onclick="event.stopPropagation()">
   <div class="submenu-header">
     <div class="submenu-title"><span class="ms" id="submenuIcon">category</span><span id="submenuTitle">Categorías</span></div>
     <button class="submenu-close" onclick="closeSubmenu()"><span class="ms">close</span></button>

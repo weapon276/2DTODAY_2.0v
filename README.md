@@ -298,7 +298,7 @@ En Laragon: proyecto en `C:/laragon/www/2d2.0/`, abrir
   ligeramente y siempre con etiqueta **Patrocinado**.
 - **SEO/AdSense:** cada evento tiene página propia canónica
   `https://www.2dtoday.com.mx/eventos/<slug>/` (533 eventos + 114 lugares +
-  hubs + `/perfectday` + legales = 659 URLs en `sitemap.xml` raíz y
+  hubs + `/perfectday` + legales = 662 URLs en `sitemap.xml` raíz y
   `public/sitemap.xml`). `https://www.2dtoday.com.mx/<slug>` también resuelve
   a la misma página por rewrite final en `vercel.json`, pero la **canónica es
   `/eventos/<slug>/`** para no duplicar contenido en Google. `robots.txt` y
@@ -351,3 +351,68 @@ honestamente en vez de inventar taquerías. Plantilla:
 
 Al capturar rutas reales se pintan parada por parada con pines numerados y
 línea punteada; paradas patrocinadas van en dorado con etiqueta Patrocinado.
+
+## Actualización 15 dic 2026 (2): cierre de paneles, sidebar compacta, URL por ID
+
+- **Submenú de categorías:** se cierra con la X, al elegir categoría, con ESC,
+  al hacer clic en cualquier otro lado (mapa, header, sidebar; listener
+  global en fase de captura, exentos el botón de categorías y el interior
+  del submenú para buscar) y al abrir cualquier otro modal/panel
+  (evento, idioma, ciudad, publicidad, ayuda, calendario, escapaditas,
+  favoritos, ruta, vista Guadalajara/Jalisco) vía `closeAllPanels(excepto)`,
+  llamado desde todas las funciones `open*`/`toggle*`. Abrir categorías
+  también cierra los demás. El calendario sigue cerrándose solo con Done
+  (ESC cancela): abrirlo cierra el submenú, pero nada lo cancela por ti.
+- **Sidebar:** causa del fallo: el header (menú) estaba debajo de la sidebar
+  (z-index 1000 < 2000) y no se podía tocar con ella abierta, y el
+  `app-footer` original era `position:absolute`. Ahora sidebar +
+  sidebar-top + events-scroll + app-footer son un solo bloque flex que se
+  oculta entero (`visibility` + `pointer-events`), el menú queda siempre
+  accesible encima, y cierra con menú, X, ESC, overlay o clic en mapa/fuera
+  en móvil. En escritorio también se cierra/reabre con el menú; ya no se
+  fuerza abierta tras cerrarla. `aria-expanded` e icono menu/close al día.
+- **sidebar-top compacta:** marca/logo más chicos, idioma+ciudad en una
+  fila, buscador 40px, botones Buscar cerca de mí / Armar mi Perfect Day /
+  Anúnciate aquí de 44-46px. `events-scroll` se queda la mayor parte de la
+  altura. El patrocinado de `publicidad.json` va fijo/sticky justo debajo
+  de “Qué hacer”, visible sin scroll; ya no se duplica en el footer
+  (footer compacto solo social/legal/ayuda).
+- **URL independiente por evento (SEO/AdSense):** cada evento tiene su
+  página en `https://www.2dtoday.com.mx/<id-del-evento>/`
+  (ej. `https://www.2dtoday.com.mx/KidZaniaGuadalajara1/`), generada por
+  `scripts/generar-paginas-seo.py` en `dist-seo/<id>/index.html` solo con
+  datos existentes de `eventos.json`, con canonical a esa URL, meta/OG/
+  JSON-LD Event, audiencia/accesibilidad, enlaces a /hoy, /conciertos,
+  /perfectday y espacio publicitario etiquetado (sin pub-ID inventado).
+  `/eventos/<slug>/` sigue resolviendo a la misma página con canonical a
+  `/<id>/`; el sitemap lista solo `/<id>/` (662 URLs: 533 eventos +
+  114 lugares + 2 carreras + 1 publicidad + 4 hubs + /perfectday +
+  6 legales + raíz).
+  IDs sanitizados sin acentos/espacios (`D2026.1` → `D2026-1`,
+  `El misterio de navidad - Dic 12` → `El-misterio-de-navidad-Dic-12`);
+  los 11 ids duplicados se desambiguan con sufijo de fecha
+  (`SamsonetDaliladeSaintSans-2026-12-12`); un id reservado llevaría
+  prefijo `evento-`. En `vercel.json` el rewrite `/:id` →
+  `/dist-seo/:id/index.html` va al final, tras hubs, /perfectday, legales
+  y /eventos//lugares/ (los archivos estáticos se sirven antes que los
+  rewrites en Vercel, así que manifest/sw/api no se tapan).
+  En la app, Compartir usa la URL canónica `/<id>/` y “Más Detalles” y
+  “Página del evento” enlazan a ella; en Laragon/localhost enlazan a la
+  ruta relativa `dist-seo/<id>/` dentro de la subcarpeta para poder
+  probar sin Vercel. La fuente oficial sigue enlazada en el modal.
+- **Modales (15 dic 2026):** todos se cierran tocando cualquier parte
+  del mapa o fuera de su tarjeta, no solo con la X (overlay + listener
+  global en captura + clic en el mapa). Única excepción: el calendario,
+  que solo se cierra con Done (ESC cancela).
+- **Más Detalles siempre existe:** eventos `/<id>/`, lugares
+  `/lugares/<slug>/`, carreras `/carreras/<id>/`, publicidad
+  `/publicidad/<id>/`, escapadas `/escapadas/<id>/` y rutas
+  `/rutas-de-comida/<id>/`, generadas en `dist-seo/` con la información
+  existente. En Laragon se resuelven desde la raíz de la app
+  (`import.meta.url`), con o sin barra final en la URL. Valida los 650
+  enlaces contra disco con `npm run validar`.
+- **events-scroll:** solo "Qué hacer" + patrocinado de `publicidad.json`
+  + chips de fecha + lista de eventos. Sin fila de píldoras de
+  categorías (`cat-groups` eliminado); las categorías se eligen con el
+  botón flotante y su submenú.
+- Service worker **v11**: en Laragon haz Ctrl+Shift+R la primera vez.
