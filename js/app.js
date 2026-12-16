@@ -1314,8 +1314,11 @@ const isEscapaditasOpen = () => document.getElementById('sidebarRight')?.classLi
 /* Inicio de updateOverlay */
 function updateOverlay() {
   const abierta = isSidebarOpen();
-  const show = (!isDesktop() && (abierta || isEscapaditasOpen()));
-  document.getElementById('overlay')?.classList.toggle('show', !!show);
+  // v17: el overlay ya NO se muestra ni captura toques. Antes, con la
+  // sidebar abierta en celular, cubría toda la pantalla y la mitad
+  // visible del mapa no se podía arrastrar ni acercar. El clic en el
+  // mapa sigue cerrando sidebar/modales por los handlers de init().
+  document.getElementById('overlay')?.classList.remove('show');
   document.body.classList.toggle('sidebar-open', !!abierta);
   document.body.classList.toggle('sidebar-closed', !abierta);
   document.getElementById('menuBtn')?.setAttribute('aria-expanded', String(!!abierta));
@@ -1709,10 +1712,17 @@ async function iniciarMapa() {
   map = new maplibregl.Map({
     container: "map",
     style: temaOscuro ? to2dtodayDarkStyle(baseStyle) : to2dtodayStyle(baseStyle),
-    center: [-103.3475, 20.6767], zoom: 12, minZoom: 7,
-    maxBounds: [[-105.7, 18.9], [-101.5, 22.8]],
-    attributionControl: true,
+    center: [-103.3475, 20.6767], zoom: 12, minZoom: 4, maxZoom: 19,
+    // v17: sin maxBounds que encierre el mapa y con todos los gestos
+    // activos, para mover/alejar/acercar a cualquier parte de Jalisco
+    // en celular y computadora.
+    dragPan: true, scrollZoom: true, touchZoomRotate: true,
+    doubleClickZoom: true, keyboard: true, boxZoom: true,
+    cooperativeGestures: false, attributionControl: true,
   });
+  map.dragPan?.enable(); map.scrollZoom?.enable();
+  map.touchZoomRotate?.enable(); map.doubleClickZoom?.enable();
+  map.keyboard?.enable(); map.boxZoom?.enable();
   map.addControl(new maplibregl.NavigationControl(), "bottom-right");
   map.addControl(new maplibregl.GeolocateControl({ positionOptions: { enableHighAccuracy: true }, trackUserLocation: true }), "bottom-right");
   map.on("load", () => renderLista());

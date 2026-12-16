@@ -2954,3 +2954,29 @@ html[data-theme="dark"] .sponsored-sticky-text small{color:#FEF3C7}
 .pin.ruta-comida{width:40px!important;height:40px!important}
 .pin.ruta-comida .ms{font-size:21px!important}
 /* Fin de pin principal de ruta de comida */
+
+/* ===== 16 dic 2026 (4) v17: el mapa se mueve en TODA su superficie =====
+   Inicio de capas que no bloquean el mapa
+   Causa del fallo: .overlay.show (sidebar/escapaditas abiertas en
+   celular) cubría TODA la pantalla con pointer-events:auto y blur,
+   así que la mitad visible del mapa no se podía arrastrar ni acercar.
+   Regla desde v17: solo controles reales capturan toque/clic; todo
+   contenedor transparente o cerrado es pointer-events:none y sus
+   hijos interactivos pointer-events:auto. Clic en el mapa sigue
+   cerrando sidebar/modales (handlers en js/app.js), pero arrastrar,
+   rueda, pellizcar, doble toque y alejar funcionan en todo el mapa,
+   en celular y computadora, con sidebar abierta y cerrada. */
+#overlay,.overlay,#overlay.show,.overlay.show{pointer-events:none!important;opacity:0!important;visibility:hidden!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:transparent!important}
+.header,.header-actions,.main-categories,.view-btns,.view-menu-options,.toast-container,#toast,.festive-banner,.festive-confetti,.festive-confetti-piece{pointer-events:none!important}
+.header .icon-btn,.header-actions .icon-btn,.header-actions a,.main-categories .cat-btn,.view-btns button{pointer-events:auto!important}
+#splash.hide,#splash.hidden,.splash.hide,.splash.hidden{pointer-events:none!important;visibility:hidden!important}
+.date-filter-panel:not(.open),#submenu:not(.open),#helpPanel:not(.open),#sidebarRight:not(.open),.sidebar-right:not(.open),.event-detail-modal:not(.open),.ads-modal:not(.open),.route-picker-modal:not(.open),.modal-backdrop:not(.open),.install-banner:not(.show){pointer-events:none!important;visibility:hidden!important}
+.cookie-banner,.map-route-info,.install-banner.show{pointer-events:none!important}
+.cookie-banner button,.cookie-banner a,.map-route-info button,.map-route-info a,.install-banner.show button{pointer-events:auto!important}
+.cookie-banner[hidden],.map-route-info[hidden]{display:none!important}
+.sidebar-handle{pointer-events:auto!important}
+#map,.maplibregl-canvas{touch-action:none}
+.maplibregl-ctrl-container{pointer-events:none!important}
+.maplibregl-ctrl-container .maplibregl-ctrl,.maplibregl-ctrl-container button,.maplibregl-ctrl-container a{pointer-events:auto!important}
+.pin,.food-stop-pin{pointer-events:auto!important}
+/* Fin de capas que no bloquean el mapa */

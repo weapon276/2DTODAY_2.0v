@@ -530,3 +530,17 @@ JSON publicitarios: `escapadas.json` y `rutas-de-comida.json` siguen `[]` en pro
   los eventos filtrados como antes.
 - Service worker **v16**: en Laragon/GitHub Pages hacer Ctrl+Shift+R
   la primera vez.
+- **Mapa libre en toda su superficie (v17):** causa del bloqueo era
+  `.overlay.show`: con la sidebar/escapaditas abiertas en celular
+  cubría toda la pantalla con `pointer-events:auto` y blur, y la
+  mitad visible del mapa no se podía arrastrar ni acercar. El overlay
+  ya no se muestra ni captura toques; clic en el mapa sigue cerrando
+  sidebar/modales. Todos los contenedores transparentes o cerrados
+  (header, categorías, vista, banner festivo, confetti, toast,
+  paneles/modales cerrados, cookies, info de ruta, install banner)
+  son `pointer-events:none` y solo sus botones/pines capturan.
+  MapLibre con dragPan/scrollZoom/touchZoomRotate/doubleClickZoom/
+  keyboard/boxZoom activos, `cooperativeGestures:false`, sin
+  `maxBounds` y `minZoom:4` para alejar y moverse a otra parte de
+  Jalisco en celular y computadora, con sidebar abierta y cerrada.
+- Service worker **v17**: Ctrl+Shift+R la primera vez.
