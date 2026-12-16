@@ -142,23 +142,18 @@ function guardarMiDia(planes){localStorage.setItem(MI_DIA_KEY,JSON.stringify(pla
 /* Inicio de respuestasActuales */
 function respuestasActuales(){const r=rangoFechas();return{companion:state.companion,people:state.people,destination:state.destination,duration:state.duration,days:r.dias,activities:state.activities,budgetMode:state.budgetMode,budget:state.budget===Infinity?'sin-limite':state.budget,walk:state.walk,tastes:[...state.tastes],date:r.inicio,endDate:r.fin};}
 /* Fin de respuestasActuales */
-/* Inicio de intentarApi */
-async function intentarApi(ruta,datos){try{const r=await fetch('../api/'+ruta,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(datos)});if(!r.ok)throw new Error(r.status);return await r.json().catch(()=>({ok:true}));}catch{return null;}}
-/* Fin de intentarApi */
 /* Inicio de toast */
 function toast(msg){const t=document.createElement('div');t.className='toast';t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),3600);}
 /* Fin de toast */
 /* Inicio de savePlan */
 async function savePlan(plan,origen='perfectday',respuestas=null){
- const guardado={id:'md-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),title:planTitle(plan),createdAt:new Date().toISOString(),source:origen,syncStatus:'local',answers:respuestas||respuestasActuales(),feedback:null,
+ const guardado={id:'md-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),title:planTitle(plan),createdAt:new Date().toISOString(),source:origen,answers:respuestas||respuestasActuales(),feedback:null,
   stops:plan.stops.map(x=>({id:x.id,name:x.name,venue_name:x.venue_name||'',venue_city:x.venue_city||'',lat:x.lat,lng:x.lng,latitude:x.lat,longitude:x.lng,category:x.category||'',categoryLabel:x.categoryLabel||'',image:x.image||'',image_url:x.image||'',url:x.url||'',is_sponsored:!!x.is_sponsored,priceValue:x.priceValue??null,start:x.start??null,end:x.end??null,duration:x.duration||75,planDate:x.planDate||x.start_date||rangoFechas().inicio,start_date:x.start_date||'',start_time:x.start_time||''}))};
  const planes=leerMiDia();planes.unshift(guardado);guardarMiDia(planes);state.savedPlanId=guardado.id;
  let favs=[];try{favs=JSON.parse(localStorage.getItem('2dtoday_favorites_v1')||'[]')}catch{}
  for(const x of guardado.stops)if(!favs.some(f=>String(f.id)===String(x.id)))favs.push({id:x.id,title:x.name,dateISO:x.planDate?`${x.planDate}T${fmtTime(x.start??720)}:00-06:00`:null,venue:x.venue_name,lat:x.lat,lng:x.lng,url:x.url,eventData:x});
  localStorage.setItem('2dtoday_favorites_v1',JSON.stringify(favs));
- const remoto=await intentarApi('planes/guardar',guardado);
- if(remoto){const ps=leerMiDia();const g=ps.find(x=>x.id===guardado.id);if(g){g.syncStatus='sincronizado';guardarMiDia(ps);}toast('💛 Plan guardado y sincronizado');}
- else toast('💛 Plan guardado en Mi día (local en este dispositivo)');
+ toast('💛 Plan guardado en Mi día');
  pintarMiDia();return guardado;
 }
 /* Fin de savePlan */
@@ -295,7 +290,6 @@ function pintarMiDia(){
  <article class="mi-dia-card" data-plan="${pi}">
   <h3>${esc(pl.title||'Mi Perfect Day')}</h3>
   <p class="meta">${(pl.stops||[]).length} actividad(es) · guardado el ${esc((pl.createdAt||'').slice(0,10))}
-   ${pl.syncStatus==='sincronizado'?'<span class="sync-tag">Sincronizado</span>':'<span class="local-tag">Local en este dispositivo</span>'}
    ${pl.feedback?` · ¿Te sirvió? ${pl.feedback==='si'?'Sí':'No'}`:''}</p>
   <div class="answers"><b>Así lo planeé:</b> ${esc(etiquetaRespuestas(pl.answers))}</div>
   <div class="date-range">
@@ -360,48 +354,196 @@ function pintarMiDia(){
 }
 /* Fin de pintarMiDia */
 
-/* ---------- Planear con amigos (API si hay backend; si no, local etiquetado) ---------- */
+/* ---------- Planear con amigos: el enlace lleva el plan completo ---------- */
 const GRUPOS_KEY='2dtoday_grupos_v1';
+const NOMBRE_KEY='2dtoday_nombre_v1';
 let grupoActual=null,miNombreGrupo='';
+/* Inicio de miNombreGuardado */
+function miNombreGuardado(){try{const v=JSON.parse(localStorage.getItem(NOMBRE_KEY)||'""');return typeof v==='string'?v.trim().slice(0,40):''}catch{return''}}
+/* Fin de miNombreGuardado */
+/* Inicio de guardarMiNombre */
+function guardarMiNombre(nombre){const limpio=String(nombre||'').trim().slice(0,40);if(limpio){miNombreGrupo=limpio;try{localStorage.setItem(NOMBRE_KEY,JSON.stringify(limpio))}catch{}}return limpio;}
+/* Fin de guardarMiNombre */
+/* Inicio de textoSeguro */
+function textoSeguro(v,max){return typeof v==='string'?v.trim().slice(0,max):''}
+/* Fin de textoSeguro */
+/* Inicio de numeroAcotado */
+function numeroAcotado(v,min,max){const n=Number(v);return Number.isFinite(n)&&n>=min&&n<=max?n:null}
+/* Fin de numeroAcotado */
+/* Inicio de urlSeguraGrupo */
+function urlSeguraGrupo(v,esImagen){const u=textoSeguro(v,500);if(!/^https?:\/\//i.test(u))return'';if(esImagen&&/instagram|cdninstagram|fbcdn\.net/i.test(u))return'';return u;}
+/* Fin de urlSeguraGrupo */
+/* Inicio de listaNombresGrupo */
+function listaNombresGrupo(v,max){const salida=[];(Array.isArray(v)?v:[]).forEach(n=>{const nombre=textoSeguro(typeof n==='string'?n:n?.nombre,40);if(nombre&&!salida.includes(nombre)&&salida.length<max)salida.push(nombre);});return salida;}
+/* Fin de listaNombresGrupo */
+/* Inicio de sanitizarPropuesta */
+function sanitizarPropuesta(p){
+ if(!p||typeof p!=='object')return null;
+ const name=textoSeguro(p.name||p.titulo||p.nombre,120);if(!name)return null;
+ return{id:textoSeguro(String(p.id??''),80)||('p-'+Math.random().toString(36).slice(2,9)),name,
+  venue_name:textoSeguro(p.venue_name||p.detalle,120),
+  lat:numeroAcotado(p.lat??p.latitude,-90,90),lng:numeroAcotado(p.lng??p.longitude,-180,180),
+  category:textoSeguro(p.category,60),categoryLabel:textoSeguro(p.categoryLabel,80),
+  image:urlSeguraGrupo(p.image||p.image_url,true),url:urlSeguraGrupo(p.url,false),
+  is_sponsored:!!p.is_sponsored,priceValue:numeroAcotado(p.priceValue,0,1000000),
+  propuestaPor:textoSeguro(p.propuestaPor||p.propuestoPor,40),votos:listaNombresGrupo(p.votos,30),
+  votosExtra:numeroAcotado(p.votosExtra,0,999)!=null?Math.floor(p.votosExtra):(typeof p.votos==='number'?Math.min(999,Math.max(0,Math.floor(p.votos))):0)};
+}
+/* Fin de sanitizarPropuesta */
+/* Inicio de sanitizarGrupo */
+function sanitizarGrupo(g){
+ if(!g||typeof g!=='object')return null;
+ const codigo=textoSeguro(g.codigo||g.c,8).toUpperCase(),nombre=textoSeguro(g.nombre||g.n,80);
+ if(!/^[A-Z0-9]{4,8}$/.test(codigo)||!nombre)return null;
+ let fecha=textoSeguro(g.fecha||g.f,10);
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(fecha)||isNaN(Date.parse(fecha+'T12:00:00')))fecha=hoyISO();
+ const propuestas=(Array.isArray(g.propuestas||g.p)?(g.propuestas||g.p):[]).slice(0,40).map(sanitizarPropuesta).filter(Boolean);
+ const disponibilidad={},dispCruda=(g.disponibilidad||g.d)&&typeof(g.disponibilidad||g.d)==='object'?(g.disponibilidad||g.d):{};
+ Object.keys(dispCruda).slice(0,30).forEach(quien=>{
+  const nombreQ=textoSeguro(quien,40);
+  const cuando=(Array.isArray(dispCruda[quien])?dispCruda[quien]:[]).filter(t=>['Mañana','Mediodía','Tarde','Noche','Todo el día'].includes(t)).slice(0,5);
+  if(nombreQ&&cuando.length)disponibilidad[nombreQ]=cuando;});
+ return{codigo,nombre,ciudad:textoSeguro(g.ciudad||g.ci,60)||'Guadalajara',fecha,
+  miembros:listaNombresGrupo(g.miembros||g.m,30),propuestas,disponibilidad,
+  preferencias:(Array.isArray(g.preferencias||g.pr)?(g.preferencias||g.pr):[]).map(x=>textoSeguro(x,30)).filter(Boolean).slice(0,12),
+  creadoEn:textoSeguro(g.creadoEn||g.cr,30),actualizadoEn:textoSeguro(g.actualizadoEn||g.ac,30)};
+}
+/* Fin de sanitizarGrupo */
+/* Inicio de grupoCompacto */
+function grupoCompacto(g){
+ const c={v:1,c:g.codigo,n:g.nombre,ci:g.ciudad,f:g.fecha,m:g.miembros};
+ if(g.propuestas.length)c.p=g.propuestas.map(p=>{const o={id:p.id,name:p.name};
+  if(p.venue_name)o.venue_name=p.venue_name;
+  if(p.lat!=null)o.lat=Math.round(p.lat*1e5)/1e5;
+  if(p.lng!=null)o.lng=Math.round(p.lng*1e5)/1e5;
+  if(p.category)o.category=p.category;
+  if(p.categoryLabel)o.categoryLabel=p.categoryLabel;
+  if(p.image)o.image=p.image;
+  if(p.url)o.url=p.url;
+  if(p.is_sponsored)o.is_sponsored=true;
+  if(p.priceValue!=null)o.priceValue=p.priceValue;
+  if(p.propuestaPor)o.propuestaPor=p.propuestaPor;
+  if(p.votos.length)o.votos=p.votos;
+  if(p.votosExtra)o.votosExtra=p.votosExtra;
+  return o;});
+ if(Object.keys(g.disponibilidad).length)c.d=g.disponibilidad;
+ if(g.preferencias.length)c.pr=g.preferencias;
+ if(g.creadoEn)c.cr=g.creadoEn;
+ if(g.actualizadoEn)c.ac=g.actualizadoEn;
+ return c;
+}
+/* Fin de grupoCompacto */
+/* Inicio de codificarGrupo */
+function codificarGrupo(g){
+ const bytes=new TextEncoder().encode(JSON.stringify(grupoCompacto(g)));let bin='';
+ bytes.forEach(b=>bin+=String.fromCharCode(b));
+ return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+/* Fin de codificarGrupo */
+/* Inicio de decodificarGrupo */
+function decodificarGrupo(codificado){
+ if(!codificado||codificado.length>12000||!/^[A-Za-z0-9_-]+$/.test(codificado))return null;
+ try{
+  let b64=codificado.replace(/-/g,'+').replace(/_/g,'/');
+  while(b64.length%4)b64+='=';
+  const bin=atob(b64);if(bin.length>9000)return null;
+  const datos=JSON.parse(new TextDecoder().decode(Uint8Array.from(bin,ch=>ch.charCodeAt(0))));
+  return datos&&datos.v===1?sanitizarGrupo(datos):null;
+ }catch{return null}
+}
+/* Fin de decodificarGrupo */
+/* Inicio de enlaceGrupo */
+function enlaceGrupo(g){return new URL('../perfectday/#g='+codificarGrupo(g),location.href).href;}
+/* Fin de enlaceGrupo */
+/* Inicio de extraerInvitacion */
+function extraerInvitacion(entrada){
+ const texto=String(entrada||'').trim();
+ const enHash=texto.match(/(?:^|[#?&])g=([A-Za-z0-9_-]{20,})/);
+ if(enHash)return{grupo:decodificarGrupo(enHash[1])};
+ if(/^[A-Za-z0-9_-]{40,}$/.test(texto))return{grupo:decodificarGrupo(texto)};
+ const codigo=texto.toUpperCase().replace(/[\s-]/g,'');
+ return /^[A-Z0-9]{4,8}$/.test(codigo)?{codigo}:{};
+}
+/* Fin de extraerInvitacion */
 /* Inicio de leerGrupos */
-function leerGrupos(){try{return JSON.parse(localStorage.getItem(GRUPOS_KEY)||'{}')}catch{return{}}}
+function leerGrupos(){
+ try{const crudo=JSON.parse(localStorage.getItem(GRUPOS_KEY)||'{}'),mapa={};
+  (Array.isArray(crudo)?crudo:Object.values(crudo||{})).forEach(g=>{const s=sanitizarGrupo(g);if(s)mapa[s.codigo]=s;});
+  return mapa;}catch{return{}}
+}
 /* Fin de leerGrupos */
+/* Inicio de fusionarGrupo */
+function fusionarGrupo(existente,entrante){
+ if(!existente)return entrante;
+ const entranteEsNuevo=(entrante.actualizadoEn||'')>=(existente.actualizadoEn||'');
+ const base=entranteEsNuevo?entrante:existente,otro=entranteEsNuevo?existente:entrante;
+ const fusionado={codigo:base.codigo,nombre:base.nombre,ciudad:base.ciudad,fecha:base.fecha,
+  miembros:listaNombresGrupo([...base.miembros,...otro.miembros],30),propuestas:[],disponibilidad:{},
+  preferencias:base.preferencias.length?base.preferencias:otro.preferencias,
+  creadoEn:existente.creadoEn||entrante.creadoEn,actualizadoEn:base.actualizadoEn};
+ const porId={};
+ [...otro.propuestas,...base.propuestas].forEach(p=>{
+  if(!porId[p.id]){porId[p.id]=p;fusionado.propuestas.push(p);}
+  else{porId[p.id].votos=listaNombresGrupo([...porId[p.id].votos,...p.votos],30);
+   porId[p.id].votosExtra=Math.max(porId[p.id].votosExtra||0,p.votosExtra||0);}});
+ fusionado.propuestas=fusionado.propuestas.slice(0,40);
+ [otro.disponibilidad,base.disponibilidad].forEach(d=>Object.keys(d||{}).forEach(q=>fusionado.disponibilidad[q]=d[q]));
+ return fusionado;
+}
+/* Fin de fusionarGrupo */
 /* Inicio de guardarGrupo */
-function guardarGrupo(g){const gs=leerGrupos();gs[g.codigo]=g;localStorage.setItem(GRUPOS_KEY,JSON.stringify(gs));grupoActual=g;pintarGrupo();}
+function guardarGrupo(g){
+ g=sanitizarGrupo(g)||g;g.actualizadoEn=new Date().toISOString();
+ const gs=leerGrupos();gs[g.codigo]=g;
+ try{localStorage.setItem(GRUPOS_KEY,JSON.stringify(gs))}catch{}
+ grupoActual=g;pintarGrupo();return g;
+}
 /* Fin de guardarGrupo */
+/* Inicio de importarGrupo */
+function importarGrupo(entrante,nombre){
+ const gs=leerGrupos();let g=fusionarGrupo(gs[entrante.codigo],entrante);
+ if(nombre&&!g.miembros.includes(nombre)&&g.miembros.length<30)g.miembros.push(nombre);
+ gs[g.codigo]=g;
+ try{localStorage.setItem(GRUPOS_KEY,JSON.stringify(gs))}catch{}
+ grupoActual=g;pintarGrupo();return g;
+}
+/* Fin de importarGrupo */
 /* Inicio de nuevoCodigo */
 function nuevoCodigo(){const abc='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let c='';for(let i=0;i<6;i++)c+=abc[Math.floor(Math.random()*abc.length)];return leerGrupos()[c]?nuevoCodigo():c;}
 /* Fin de nuevoCodigo */
-const enlaceGrupo=c=>{const u=new URL(location.href);u.search='';u.hash='';u.searchParams.set('grupo',c);return u.href;};
+/* Inicio de totalVotos */
+function totalVotos(p){return (p.votos?p.votos.length:0)+(p.votosExtra||0)}
+/* Fin de totalVotos */
 /* Inicio de proponerDesdeMiDia */
 function proponerDesdeMiDia(pl){
  if(!grupoActual){toast('Primero crea o únete a un grupo en «Planear con amigos».');$('#amigos').scrollIntoView({behavior:'smooth'});return;}
  const g=grupoActual;(pl.stops||[]).forEach(x=>{if(!g.propuestas.some(p=>String(p.id)===String(x.id)))
-  g.propuestas.push({id:x.id,name:x.name,venue_name:x.venue_name||'',lat:x.lat,lng:x.lng,category:x.category||'',categoryLabel:x.categoryLabel||'',image:x.image||'',url:x.url||'',is_sponsored:!!x.is_sponsored,priceValue:x.priceValue??null,propuestaPor:miNombreGrupo||'Mi día',votos:[]});});
- guardarGrupo(g);intentarApi('grupos/proponer',{codigo:g.codigo,titulo:(g.propuestas[g.propuestas.length-1]||{}).titulo||'Propuesta',detalle:(g.propuestas[g.propuestas.length-1]||{}).detalle||''});
- toast('💛 Propuestas de Mi día agregadas al grupo');$('#amigos').scrollIntoView({behavior:'smooth'});
+  g.propuestas.push({id:x.id,name:x.name,venue_name:x.venue_name||'',lat:x.lat,lng:x.lng,category:x.category||'',categoryLabel:x.categoryLabel||'',image:x.image||'',url:x.url||'',is_sponsored:!!x.is_sponsored,priceValue:x.priceValue??null,propuestaPor:miNombreGrupo||'Mi día',votos:miNombreGrupo?[miNombreGrupo]:[],votosExtra:0});});
+ guardarGrupo(g);
+ toast('💛 Propuestas agregadas. Comparte de vuelta el enlace actualizado con tu grupo.');$('#amigos').scrollIntoView({behavior:'smooth'});
 }
 /* Fin de proponerDesdeMiDia */
 /* Inicio de pintarGrupo */
 function pintarGrupo(){
  const box=$('#grupoPanel'),g=grupoActual;if(!g){box.innerHTML='';return;}
- const enlace=enlaceGrupo(g.codigo);
- const textoInvita=encodeURIComponent(`¡Armemos nuestro Perfect Day en 2DTODAY! 💛 Únete a "${g.nombre}" con el código ${g.codigo}: ${enlace}`);
+ const enlace=enlaceGrupo(g);
+ const textoInvita=encodeURIComponent(`¡Armemos nuestro Perfect Day en 2DTODAY! 💛 Únete a "${g.nombre}" (${g.fecha}) con el código ${g.codigo}: ${enlace}`);
  box.innerHTML=`
  <h3>${esc(g.nombre)} · ${esc(g.ciudad)} · ${esc(g.fecha)}</h3>
- <p class="note">${g.sincronizado?'<span class="sync-tag">Sincronizado con backend</span>':'<span class="local-tag">Modo local: solo este dispositivo, sin sincronización entre celulares</span>'}
-  Miembros: ${g.miembros.map(esc).join(', ')||'—'}${miNombreGrupo?` · Tú: <b>${esc(miNombreGrupo)}</b>`:''}</p>
+ <p class="note">Miembros: ${g.miembros.map(esc).join(', ')||'—'}${miNombreGrupo?` · Tú: <b>${esc(miNombreGrupo)}</b>`:''}</p>
+ ${miNombreGrupo&&g.miembros.includes(miNombreGrupo)?'':`<form id="unirmeInvitacion" class="mini-form" novalidate><h3>¿Cómo te llamas?</h3><label>Tu nombre<input type="text" id="invitacionTuNombre" maxlength="40" autocomplete="name" placeholder="Ej. Cintia" value="${esc(miNombreGrupo)}"></label><button type="submit" class="want alt">Unirme a esta salida</button></form>`}
  <div class="codigo" aria-label="Código del grupo">${esc(g.codigo)}</div>
  <div class="invite">
   <a class="btn-sec" target="_blank" rel="noopener" href="https://wa.me/?text=${textoInvita}">Invitar por WhatsApp</a>
-  <a class="btn-sec" target="_blank" rel="noopener" href="https://t.me/share/url?url=${encodeURIComponent(enlace)}&text=${encodeURIComponent('Únete a mi Perfect Day en 2DTODAY con el código '+g.codigo)}">Invitar por Telegram</a>
+  <a class="btn-sec" target="_blank" rel="noopener" href="https://t.me/share/url?url=${encodeURIComponent(enlace)}&text=${encodeURIComponent('Únete a mi Perfect Day en 2DTODAY: "'+g.nombre+'" (código '+g.codigo+')')}">Invitar por Telegram</a>
   <button type="button" class="btn-sec" id="copiarEnlace">Copiar enlace</button>
  </div>
+ <p class="note">Cada quien guarda su copia de la salida. Cuando votes o propongas algo, comparte de vuelta este enlace actualizado para que los demás vean tus cambios.</p>
  <h3>Propuestas · vota con corazón</h3>
- <div id="propuestas">${g.propuestas.length?[...g.propuestas].sort((a,b)=>b.votos.length-a.votos.length).map(p=>`
+ <div id="propuestas">${g.propuestas.length?[...g.propuestas].sort((a,b)=>totalVotos(b)-totalVotos(a)).map(p=>`
   <div class="propuesta"><div class="grow"><b>${esc(p.name)}</b> ${p.is_sponsored?'<span class="sponsored">Patrocinado</span>':''}
    <small>${esc(p.categoryLabel||p.category||'')}${p.venue_name?' · '+esc(p.venue_name):''} · propuesto por ${esc(p.propuestaPor||'—')} · ${p.priceValue==null?'Precio sin publicar':'$'+p.priceValue+' p/p'}</small></div>
-   <button type="button" class="vote ${miNombreGrupo&&p.votos.includes(miNombreGrupo)?'on':''}" data-voto="${esc(p.id)}" aria-label="Votar por ${esc(p.name)}">♥ ${p.votos.length}</button></div>`).join('')
+   <button type="button" class="vote ${miNombreGrupo&&p.votos.includes(miNombreGrupo)?'on':''}" data-voto="${esc(p.id)}" aria-label="Votar por ${esc(p.name)}">♥ ${totalVotos(p)}</button></div>`).join('')
   :'<p class="note">Aún no hay propuestas. Propón desde Mi día o agrega una aquí abajo.</p>'}</div>
  <form id="propuestaManual" class="mini-form" novalidate><h3>Proponer algo</h3>
   <label>Nombre de la propuesta<input type="text" id="propuestaNombre" maxlength="80" placeholder="Ej. Museo, bazar, tacos…"></label>
@@ -412,17 +554,24 @@ function pintarGrupo(){
  <div class="checks" id="prefChecks">${TASTES.map(([k,l])=>`<label><input type="checkbox" value="${k}" ${g.preferencias?.includes(k)?'checked':''}> ${l}</label>`).join('')}</div>
  <button type="button" class="want" id="generarGrupo">Generar Perfect Day del grupo</button>
  <div id="grupoResultado" aria-live="polite"></div>`;
- $('#copiarEnlace').onclick=async()=>{try{await navigator.clipboard.writeText(enlace);toast('📋 Enlace del grupo copiado');}catch{prompt('Copia el enlace:',enlace);}};
+ $('#copiarEnlace').onclick=async()=>{try{await navigator.clipboard.writeText(enlaceGrupo(grupoActual));toast('📋 Enlace actualizado copiado');}catch{prompt('Copia el enlace:',enlaceGrupo(grupoActual));}};
+ const formInvitacion=$('#unirmeInvitacion');
+ if(formInvitacion)formInvitacion.addEventListener('submit',e=>{e.preventDefault();
+  const tu=guardarMiNombre($('#invitacionTuNombre').value);
+  if(tu.length<2)return toast('Escribe tu nombre para unirte.');
+  if(!g.miembros.includes(tu)&&g.miembros.length<30)g.miembros.push(tu);
+  guardarGrupo(g);toast(`💛 ¡Ya estás dentro, ${tu}!`);});
  box.querySelectorAll('[data-voto]').forEach(b=>b.onclick=()=>{
-  if(!miNombreGrupo){toast('Únete al grupo con tu nombre para votar.');return;}
+  if(!miNombreGrupo){toast('Primero dime tu nombre para votar.');$('#invitacionTuNombre')?.focus();return;}
   const p=g.propuestas.find(x=>String(x.id)===b.dataset.voto);if(!p)return;
-  p.votos=p.votos.includes(miNombreGrupo)?p.votos.filter(v=>v!==miNombreGrupo):[...p.votos,miNombreGrupo];
-  guardarGrupo(g);intentarApi('grupos/votar',{codigo:g.codigo,propuestaId:p.id});
+  p.votos=p.votos.includes(miNombreGrupo)?p.votos.filter(v=>v!==miNombreGrupo):[...p.votos,miNombreGrupo].slice(0,30);
+  guardarGrupo(g);toast('♥ Voto guardado. Comparte de vuelta el enlace actualizado con tu grupo.');
  });
  $('#propuestaManual').addEventListener('submit',e=>{e.preventDefault();const n=$('#propuestaNombre').value.trim();if(n.length<3)return toast('Escribe el nombre de la propuesta.');
-  g.propuestas.push({id:'manual-'+Date.now(),name:n,venue_name:'',lat:NaN,lng:NaN,category:'',categoryLabel:'Propuesta del grupo',image:'',url:'',is_sponsored:false,priceValue:null,propuestaPor:miNombreGrupo||'Grupo',votos:miNombreGrupo?[miNombreGrupo]:[]});
-  guardarGrupo(g);intentarApi('grupos/proponer',{codigo:g.codigo,titulo:(g.propuestas[g.propuestas.length-1]||{}).titulo||'Propuesta',detalle:(g.propuestas[g.propuestas.length-1]||{}).detalle||''});});
- const guardarChecks=(id,fn)=>box.querySelectorAll(id+' input').forEach(c=>c.onchange=()=>{fn([...box.querySelectorAll(id+' input:checked')].map(x=>x.value));guardarGrupo(g);/* disponibilidad/preferencias quedan en el dispositivo hasta que la API las soporte */ null;});
+  if(g.propuestas.length>=40)return toast('Esta salida ya tiene muchas propuestas; voten las favoritas.');
+  g.propuestas.push({id:'manual-'+Date.now(),name:n,venue_name:'',lat:null,lng:null,category:'',categoryLabel:'Propuesta del grupo',image:'',url:'',is_sponsored:false,priceValue:null,propuestaPor:miNombreGrupo||'Grupo',votos:miNombreGrupo?[miNombreGrupo]:[],votosExtra:0});
+  guardarGrupo(g);toast('💛 Propuesta agregada. Comparte de vuelta el enlace actualizado con tu grupo.');});
+ const guardarChecks=(id,fn)=>box.querySelectorAll(id+' input').forEach(c=>c.onchange=()=>{fn([...box.querySelectorAll(id+' input:checked')].map(x=>x.value));guardarGrupo(g);});
  guardarChecks('#cuandoChecks',v=>{g.disponibilidad=g.disponibilidad||{};if(miNombreGrupo)g.disponibilidad[miNombreGrupo]=v;});
  guardarChecks('#prefChecks',v=>{g.preferencias=v;});
  $('#generarGrupo').onclick=()=>generarPerfectDayGrupo(g);
@@ -432,8 +581,8 @@ function pintarGrupo(){
 async function generarPerfectDayGrupo(g){
  const [eventos,lugares,publicidad]=await Promise.all(['eventos.json','lugares.json','publicidad.json'].map(loadJson));
  const gustos=new Set(g.preferencias||[]);const gustosAntes=state.tastes;state.tastes=gustos.size?gustos:state.tastes;
- const votadas=[...g.propuestas].filter(p=>Number.isFinite(p.lat)&&Number.isFinite(p.lng)).sort((a,b)=>b.votos.length-a.votos.length)
-  .map(p=>({...p,latitude:p.lat,longitude:p.lng,image_url:p.image||'',scoreGrupo:p.votos.length*10}));
+ const votadas=[...g.propuestas].filter(p=>Number.isFinite(p.lat)&&Number.isFinite(p.lng)).sort((a,b)=>totalVotos(b)-totalVotos(a))
+  .map(p=>({...p,latitude:p.lat,longitude:p.lng,image_url:p.image||'',scoreGrupo:totalVotos(p)*10}));
  let pool=[...eventos.filter(x=>x.start_date===g.fecha).map(x=>norm(x,'evento')),...lugares.map(x=>norm(x,'lugar')),
   ...publicidad.filter(x=>x.active!==false&&x.is_sponsored).map(x=>norm(x,'patrocinado'))]
   .filter(x=>Number.isFinite(x.lat)&&Number.isFinite(x.lng)&&x.name&&!votadas.some(v=>String(v.id)===String(x.id)));
@@ -455,39 +604,64 @@ async function generarPerfectDayGrupo(g){
 }
 /* Fin de generarPerfectDayGrupo */
 $('#grupoFecha').value=hoyISO();$('#grupoFecha').min=hoyISO();
-$('#grupoCrear').addEventListener('submit',async e=>{
+/* Inicio de alCrearGrupo */
+function alCrearGrupo(e){
  e.preventDefault();
  const nombre=$('#grupoNombre').value.trim(),ciudad=$('#grupoCiudad').value.trim()||'Guadalajara',
-  fecha=$('#grupoFecha').value,tu=$('#grupoTuNombre').value.trim();
+  fecha=$('#grupoFecha').value,tu=guardarMiNombre($('#grupoTuNombre').value);
  if(nombre.length<2)return toast('Ponle nombre al plan.');
  if(!fecha||fecha<hoyISO())return toast('Elige una fecha de hoy en adelante.');
  if(tu.length<2)return toast('Escribe tu nombre.');
- miNombreGrupo=tu;
- const g={codigo:nuevoCodigo(),nombre,ciudad,fecha,miembros:[tu],propuestas:[],disponibilidad:{},preferencias:[...state.tastes],sincronizado:false,creadoEn:new Date().toISOString()};
- const remoto=await intentarApi('grupos/crear',g);
- if(remoto){g.sincronizado=true;if(remoto.codigo)g.codigo=String(remoto.codigo).toUpperCase();}
- guardarGrupo(g);toast(remoto?'💛 Grupo creado y sincronizado':'💛 Grupo creado en modo local');
-});
-$('#grupoUnirse').addEventListener('submit',async e=>{
+ const g=sanitizarGrupo({codigo:nuevoCodigo(),nombre,ciudad,fecha,miembros:[tu],propuestas:[],
+  disponibilidad:{},preferencias:[...state.tastes],creadoEn:new Date().toISOString()});
+ guardarGrupo(g);toast('💛 Grupo creado. Comparte el enlace de invitación con tus amigos.');
+}
+/* Fin de alCrearGrupo */
+$('#grupoCrear').addEventListener('submit',alCrearGrupo);
+/* Inicio de alUnirseGrupo */
+function alUnirseGrupo(e){
  e.preventDefault();
- const codigo=$('#grupoCodigo').value.trim().toUpperCase(),tu=$('#grupoNombreUnirse').value.trim();
- if(codigo.length<4)return toast('Escribe el código del grupo.');
- if(tu.length<2)return toast('Escribe tu nombre para unirte.');
- miNombreGrupo=tu;
- const remoto=await intentarApi('grupos/unirse',{codigo,nombre:tu});
- if(remoto&&remoto.grupo){const g={...remoto.grupo,sincronizado:true};if(!g.miembros.includes(tu))g.miembros.push(tu);guardarGrupo(g);toast('💛 Te uniste al grupo');return;}
- const g=leerGrupos()[codigo];
- if(!g){toast('Ese código no está en este dispositivo. Sin backend, el grupo local solo existe donde se creó; al publicar con backend podrás canjearlo desde cualquier celular.');return;}
- if(!g.miembros.includes(tu))g.miembros.push(tu);
- guardarGrupo(g);toast('💛 Te uniste al grupo (modo local)');
-});
+ const tu=guardarMiNombre($('#grupoNombreUnirse').value);
+ const invitacion=extraerInvitacion($('#grupoCodigo').value);
+ if(invitacion.grupo){
+  const g=importarGrupo(invitacion.grupo,tu.length>=2?tu:'');
+  toast(tu.length>=2?`💛 ¡Ya estás dentro de "${g.nombre}"!`:`Aquí está "${g.nombre}". Dime tu nombre para unirte.`);
+  return;
+ }
+ if(invitacion.codigo){
+  const g=leerGrupos()[invitacion.codigo];
+  if(g){
+   if(tu.length>=2&&!g.miembros.includes(tu)&&g.miembros.length<30)g.miembros.push(tu);
+   guardarGrupo(g);toast(`💛 Salida encontrada: "${g.nombre}".`);return;
+  }
+  toast('Con solo el código no alcanzo a ver esa salida en este dispositivo. Pídele a tu grupo el enlace completo de invitación y pégalo aquí: con eso entras de inmediato.');
+  return;
+ }
+ toast('Pega el enlace completo de invitación que te compartieron, o el código de la salida.');
+}
+/* Fin de alUnirseGrupo */
+$('#grupoUnirse').addEventListener('submit',alUnirseGrupo);
 $('#heroAmigos').onclick=()=>$('#amigos').scrollIntoView({behavior:'smooth'});
 $('#heroMiDia').onclick=abrirMiDia;
+/* Inicio de initPerfectDayExtra */
 (function initPerfectDayExtra(){
  pintarBarraMiDia();pintarMiDia();
+ miNombreGrupo=miNombreGuardado();
+ if(miNombreGrupo){$('#grupoTuNombre').value=miNombreGrupo;$('#grupoNombreUnirse').value=miNombreGrupo;}
+ const invitacion=extraerInvitacion(location.hash);
  const codigo=new URLSearchParams(location.search).get('grupo');
- if(codigo){$('#grupoCodigo').value=codigo.toUpperCase();const g=leerGrupos()[codigo.toUpperCase()];
-  if(g)grupoActual=g,pintarGrupo();
-  setTimeout(()=>$('#amigos').scrollIntoView({behavior:'smooth'}),300);}
+ if(invitacion.grupo){
+  const g=importarGrupo(invitacion.grupo,miNombreGrupo);
+  try{history.replaceState(null,'',location.pathname+location.search)}catch{}
+  toast(miNombreGrupo?`💛 ¡Ya estás dentro de "${g.nombre}"!`:`Te invitaron a "${g.nombre}". Dime tu nombre para unirte.`);
+  setTimeout(()=>$('#amigos').scrollIntoView({behavior:'smooth'}),300);
+ }else if(codigo){
+  $('#grupoCodigo').value=codigo.toUpperCase();
+  const g=leerGrupos()[codigo.toUpperCase()];
+  if(g){grupoActual=g;pintarGrupo();}
+  else toast('Ese enlace solo trae el código y la salida aún no está en este dispositivo. Pídele a tu grupo el enlace completo de invitación y pégalo aquí abajo.');
+  setTimeout(()=>$('#amigos').scrollIntoView({behavior:'smooth'}),300);
+ }
  if(location.hash==='#mi-dia')abrirMiDia();
 })();
+/* Fin de initPerfectDayExtra */

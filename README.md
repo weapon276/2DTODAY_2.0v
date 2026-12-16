@@ -448,3 +448,46 @@ línea punteada; paradas patrocinadas van en dorado con etiqueta Patrocinado.
 
 ### Pendientes honestos
 Confirmar pub-ID de AdSense, nombre del responsable en legales (9 huecos `[COMPLETAR]`), variables KV en Vercel para cuenta real, negocios/tours pagados reales para gastronomía/escapadas, moderación de reseñas manual (aprobar en KV), sin recuperación de contraseña (requiere correo transaccional).
+
+## Lugares reales por categoría y colores de Alan (v14, 2026-12-16)
+`lugares.json`: 155 lugares reales de Jalisco (41 agregados). Museos 30 `#114711`, Galerías 12 `#ca2c92`, Biblioteca 25 `#004040`, Parques 7 `#a8e0a8`, Cines Alternativos 4 `#fffaaa`, Acuarios 2 `#a1dede`, Centro de Diversiones 8 `#801459` (Los Valentinos, Natural Adventure Fun Park, Fun Mountain, KidZania Guadalajara, Inflalandia Quack, Skyfun Pabellón, Skyfun Centro Sur y FlipOut Tlaquepaque, todos verificados con coordenadas), Estadios 4 `#008080`, Boliches 3 `#228b22`, Danza & Baile 2 `#f7b2dc`, Monumentos 57, Teatro 1. Desfiles `#9d6306` y Circos `#cca300` quedan como categoría con 0 lugares fijos (son eventos temporales; no se inventó pin). Selva Mágica no se incluyó porque cerró el 1 de septiembre de 2026. Fuentes: SIC Secretaría de Cultura (galerías), sitios oficiales y directorios con coordenadas; sin horarios/precios/audiencia inventados. Pines de colores claros llevan icono oscuro legible.
+JSON publicitarios: `escapadas.json` y `rutas-de-comida.json` siguen `[]` en producción. Demo en mapa con JSON demo separados (`demo:true`) en `~/workspace/2dtoday-demo-publicidad-mapa/`: publicidad-demo.json, escapadas-demo.json, rutas-de-comida-demo.json.
+
+## Novedades v15 (16 dic 2026) — sin cuenta, todo en el dispositivo
+
+- **Sin login, sin registro, sin base de datos:** se quitaron los formularios
+  de acceso y las APIs `api/auth`, `api/planes`, `api/grupos` y
+  `api/resenas`. El botón de cuenta volvió al header (icono
+  `account_circle`, junto a tema/corazón/fecha) y abre `cuenta/`, un
+  panel con Mi día/Perfect Day guardados, salidas en grupo, viajes/planes,
+  reseñas y canje de invitación. Todo se guarda en `localStorage` del
+  dispositivo. Ya no se muestran letreros técnicos de modo local/backend.
+  (La única API con almacenamiento que queda es push, `api/push/*`.)
+- **Código de invitación funcional sin servidor:** el enlace de invitación
+  lleva el plan completo codificado en el propio enlace (`#grupo=...`).
+  Quien lo abre en cualquier celular —en Vercel, GitHub Pages o Laragon—
+  ve el plan, se une con su nombre, vota y propone; al compartir de vuelta
+  su enlace actualizado, los demás ven sus cambios. El código corto tipo
+  `HKQR5Z` es el identificador de la salida: pegando el enlace completo
+  siempre entras; con solo el código entras si esa salida ya está guardada
+  en tu dispositivo. No hay sincronización en tiempo real entre celulares
+  (eso sí pediría un servidor, y no se usa ninguno). Todo lo que viene en
+  el enlace se valida y sanitiza antes de guardarse.
+- **Sin menciones a publicidad para el usuario:** escapadas y gastronomía
+  muestran estados vacíos neutros ("Por el momento no tenemos escapadas
+  disponibles" / "Por el momento no tenemos restaurantes disponibles").
+  Cuando exista un tour o negocio, solo lleva un pequeño letrero
+  "Patrocinado" en su tarjeta/ficha. El pin dorado se queda.
+- **Pestañita de la sidebar:** handle discreto en el borde, visible con la
+  sidebar abierta y cerrada, toque o arrastre para retraer/sacar, además
+  del botón menú, la X y el clic fuera.
+- **Ruta en el mapa de la app:** en cada detalle (eventos, lugares,
+  carreras, negocios) junto a Cómo llegar y Compartir está el botón
+  **Ruta**: A pie o En carro, desde tu ubicación (con permiso) o desde el
+  centro del mapa, dibujada por calles reales con OSRM público
+  (`router.project-osrm.org`, sin clave), distancia y tiempo estimado,
+  encuadre automático y botón Quitar ruta. Uso justo: el servidor demo de
+  OSRM es para uso ligero; si el tráfico crece, migrar a un ruteador propio
+  o a un proveedor con clave y cambiar solo la URL base en `js/app.js`.
+- Service worker **v15**: en Laragon/GitHub Pages hacer Ctrl+Shift+R la
+  primera vez.

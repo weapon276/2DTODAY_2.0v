@@ -2,7 +2,7 @@
    Fusión sin quitar nada:
    - v2 que le gustó a Alan: MapLibre + OpenFreeMap estilo propio 2DTODAY,
      iconos Material Symbols por categoría, paleta exacta, pines dinámicos,
-     carreras.json calle por calle, publicidad patrocinada, SEO/PWA,
+     carreras.json calle por calle, publicidad, SEO/PWA,
      push en Vercel (api/push/*) SIN Cloudflare, rutas relativas (Laragon).
    - Original 2dtoday.com.mx restaurado exacto: sidebar-top centrada,
      botones del header, categorías, toggleEscapaditas(), toggleHelpPanel(),
@@ -50,6 +50,7 @@ let map, eventos = [], lugares = [], carreras = [], publicidad = [], escapadas =
 let filtroFecha = "hoy", filtroCat = "all", textoBusca = "", markers = [], raceMarkers = [];
 let temaOscuro = false; // Alan: siempre claro al abrir; oscuro solo con el botón de tema.
 let baseStyle = null, currentOpenEvent = null, routeTarget = null;
+let mapRouteTarget = null, pendingMapRouteMode = 'foot', mapRouteMarkers = [], rutaEnMapaActual = null;
 let favorites = [], showingOnlyFavorites = false;
 let rangeStart = null, rangeEnd = null, calViewDate = new Date();
 let pendingFiltroFecha = null, pendingRangeStart = null, pendingRangeEnd = null, calendarOpen = false;
@@ -216,8 +217,9 @@ function closeAllPanels(excepto = '') {
     document.getElementById('viewMenu')?.classList.remove('open');
     document.getElementById('btn-view-menu')?.setAttribute('aria-expanded', 'false');
   }
-  if (excepto !== 'event' && excepto !== 'route') closeEventDetail(); // ruta se abre sobre el detalle
+  if (excepto !== 'event' && excepto !== 'route' && excepto !== 'maproute') closeEventDetail(); // rutas se abren sobre el detalle
   if (excepto !== 'route') closeRoutePicker();
+  if (excepto !== 'maproute') closeMapRoutePicker();
   if (excepto !== 'ads') closeAdsModal();
   if (excepto !== 'city') closeCityModal();
   if (excepto !== 'language') closeLanguageModal();
@@ -240,7 +242,8 @@ function closeAllPanels(excepto = '') {
    que alternan (categorías, ayuda, escapaditas, vista) están exentos
    para que su propio toggle no lo reabra al instante. */
 const PANELES_CIERRE_FUERA = [
-  { nombre:'route',       id:'routePickerModal',  tarjeta:'.route-picker-card',  abre:'[data-route],[data-detail-route]', cierra:() => closeRoutePicker() },
+  { nombre:'maproute',    id:'mapRouteModal',     tarjeta:'.map-route-card',     abre:'[data-detail-map-route],[data-ad-map-route]', cierra:() => closeMapRoutePicker() },
+  { nombre:'route',       id:'routePickerModal',  tarjeta:'.route-picker-card',  abre:'[data-route],[data-detail-route],[data-ad-route]', cierra:() => closeRoutePicker() },
   { nombre:'event',       id:'eventDetailModal',  tarjeta:'.event-detail-card',  abre:'.pin,.event-card,.food-stop-pin', cierra:() => closeEventDetail() },
   { nombre:'ads',         id:'adsModal',          tarjeta:'.ads-modal-card',     abre:'.ads-button,#btn-anunciate',      cierra:() => closeAdsModal() },
   { nombre:'city',        id:'cityModal',         tarjeta:'.ads-modal-card',     abre:'#cityBtn,.city-selector',         cierra:() => closeCityModal() },
@@ -706,7 +709,7 @@ function renderLista() {
   if (count) count.textContent = `${lista.length} ${lista.length === 1 ? "resultado" : "resultados"}`;
   renderSponsoredSticky();
   if (!lista.length) box.insertAdjacentHTML("beforeend",
-    `<p style="color:var(--text-2)">${showingOnlyFavorites ? 'No tienes favoritos próximos. Toca el corazón en un evento; los ya pasados se ocultan sin borrarse.' : filtroCat==='rutas_comida' ? 'Todavía no hay rutas de comida publicadas. Cuando un restaurante, taquería o negocio de comida pague publicidad y se capture en rutas-de-comida.json, su ruta aparecerá aquí y en el mapa.' : 'No hay resultados con esos filtros. Prueba otra fecha o categoría.'}</p>`);
+    `<p style="color:var(--text-2)">${showingOnlyFavorites ? 'No tienes favoritos próximos. Toca el corazón en un evento; los ya pasados se ocultan sin borrarse.' : filtroCat==='rutas_comida' ? 'Por el momento no tenemos rutas de comida disponibles.' : 'No hay resultados con esos filtros. Prueba otra fecha o categoría.'}</p>`);
   for (const item of lista) box.appendChild(tarjeta(item));
   renderPines(lista);
 }
@@ -736,6 +739,7 @@ function renderPines(lista) {
     el.className = "pin" + (esHoy(item.start_date) ? " today" : "") + (item.is_sponsored ? " sponsored" : "") + (favView ? " fav-pin" : "");
     el.style.background = favView ? "#E11D48" : item.is_sponsored ? "#EAB308" : (item.color || cat.color);
     el.style.color = favView ? "#E11D48" : item.is_sponsored ? "#EAB308" : (item.color || cat.color);
+    el.dataset.claro = ["#a8e0a8","#fffaaa","#a1dede","#f7b2dc","#cca300"].includes((item.color||cat.color||"").toLowerCase()) ? "1" : "";
     el.innerHTML = `<span class="ms">${favView ? 'favorite' : cat.icon}</span>`;
     el.addEventListener("click", () => openEventDetail(item));
     markers.push(crearPinConstante(el, +item.longitude, +item.latitude));
@@ -745,18 +749,18 @@ function renderPines(lista) {
       if (!Number.isFinite(+l.longitude) || !Number.isFinite(+l.latitude)) continue;
       const cat = catOf(l.category);
       const el = document.createElement("div");
-      el.className = "pin lugar"; el.style.background = cat.color;
+      el.className = "pin lugar"; el.style.background = cat.color; el.dataset.claro = ["#a8e0a8","#fffaaa","#a1dede","#f7b2dc","#cca300"].includes(cat.color.toLowerCase()) ? "1" : "";
       el.innerHTML = `<span class="ms">${cat.icon}</span>`;
       el.addEventListener("click", () => openEventDetail(l));
       markers.push(crearPinConstante(el, +l.longitude, +l.latitude));
     }
   }
   if (!favView && !soloRango) {
-    // Publicidad pagada: pin dorado sí o sí, encima del resto (fuera de rango no).
+    // Pin dorado sí o sí, encima del resto (fuera de rango no).
     for (const ad of publicidad.filter(a => a.active !== false && a.is_sponsored && Number.isFinite(+a.latitude) && Number.isFinite(+a.longitude))) {
       const el = document.createElement("div");
       el.className = "pin sponsored sponsored-ad"; el.style.background = "#EAB308"; el.style.color = "#EAB308";
-      el.title = `Patrocinado · ${ad.name}`;
+      el.title = ad.name;
       el.innerHTML = `<span class="ms">campaign</span><span class="pin-ad-label">Patrocinado</span>`;
       el.addEventListener("click", () => abrirModalPublicidad(ad));
       markers.push(crearPinConstante(el, +ad.longitude, +ad.latitude));
@@ -783,7 +787,7 @@ function renderPines(lista) {
 function renderSponsoredSticky() {
   const box = document.getElementById('sponsoredSticky'); if (!box) return;
   const ads = (showingOnlyFavorites || filtroFecha === 'range') ? [] : publicidad.filter(a => a.active !== false && a.is_sponsored);
-  box.innerHTML = ads.map(ad => `<button type="button" class="sponsored-sticky-ad" data-sponsored-ad="${esc(ad.id)}"><span class="ms">campaign</span><span><b>Patrocinado</b> · ${esc(ad.name)}</span><span class="ms">chevron_right</span></button>`).join('');
+  box.innerHTML = ads.map(ad => `<button type="button" class="sponsored-sticky-ad" data-sponsored-ad="${esc(ad.id)}"><span class="sponsored-mini-label">Patrocinado</span><span>${esc(ad.name)}</span><span class="ms">chevron_right</span></button>`).join('');
   box.style.display = ads.length ? '' : 'none';
   box.querySelectorAll('[data-sponsored-ad]').forEach(b => b.addEventListener('click', (e) => {
     e.stopPropagation();
@@ -857,6 +861,7 @@ function openEventDetail(item) {
   if (Number.isFinite(+item.latitude) && Number.isFinite(+item.longitude)) {
     html += `<div class="event-detail-actions-row">
       <button class="event-detail-action-btn route-btn" data-detail-route><span class="ms">directions</span> Cómo llegar</button>
+      <button class="event-detail-action-btn map-route-btn" data-detail-map-route><span class="ms">route</span> Ruta</button>
       <button class="event-detail-action-btn share-btn" data-detail-share><span class="ms">share</span> Compartir</button>
     </div>`;
   }
@@ -871,7 +876,7 @@ function openEventDetail(item) {
     html += `<span class="icon-chip ${active ? 'active' : 'inactive'}" style="--chip-color:${c.color}" title="${esc(c.label)}${active ? '' : ' (no disponible)'}"><span class="ms">${c.icon}</span></span>`;
   }
   html += `</div>`;
-  if (item.is_sponsored) html += `<p><span class="badge sponsored">Patrocinado${item.sponsor_name ? ' · ' + esc(item.sponsor_name) : ''}</span></p>`;
+  if (item.is_sponsored) html += `<p><span class="badge sponsored">Patrocinado</span></p>`;
   html += `<div class="event-detail-section-title">DESCRIPCIÓN</div>
     <div class="event-detail-description">${esc(item.summary || item.description || 'Sin descripción publicada por la fuente.')}</div>`;
   if (esCarrera && (item.streets || []).length) {
@@ -896,6 +901,7 @@ function openEventDetail(item) {
     ? `<a href="${esc(item.url)}" target="_blank" rel="noopener" class="event-detail-cta"><span class="ms fill">confirmation_number</span><span>Más Detalles</span></a>`
     : `<button class="event-detail-cta disabled" disabled><span class="ms">link_off</span><span>Más Detalles</span></button>`;
   body.querySelector('[data-detail-route]')?.addEventListener('click', (e) => { e.stopPropagation(); openRoute(+item.latitude, +item.longitude, item.name); });
+  body.querySelector('[data-detail-map-route]')?.addEventListener('click', (e) => { e.stopPropagation(); openMapRoutePicker(+item.latitude, +item.longitude, item.name || item.title); });
   body.querySelector('[data-detail-share]')?.addEventListener('click', (e) => { e.stopPropagation(); shareEvent(item.id, item.name); });
   body.querySelectorAll('.route-seg').forEach(b => b.addEventListener('click', () => {
     resaltarTramo(map, b.dataset.carrera, +b.dataset.tramo); toast('Tramo resaltado en amarillo en el mapa');
@@ -947,6 +953,211 @@ function executeRoute(app) {
   closeRoutePicker();
 }
 /* Fin de executeRoute */
+
+/* ---------- Ruta en el mapa de la app (OSRM público, sin clave) ----------
+   A pie:  https://router.project-osrm.org/route/v1/foot/{lng},{lat};{lng},{lat}?overview=full&geometries=geojson
+   Carro:  https://router.project-osrm.org/route/v1/driving/{lng},{lat};{lng},{lat}?overview=full&geometries=geojson
+   Origen: geolocalización del usuario; si no da permiso, centro del mapa
+   como inicio o el Cómo llegar externo de siempre. */
+/* Inicio de openMapRoutePicker */
+function openMapRoutePicker(lat, lng, title) {
+  if (!Number.isFinite(lat) || !Number.isFinite(lng)) { toast('Este lugar no tiene coordenadas para dibujar la ruta'); return; }
+  closeAllPanels('maproute'); // se abre sobre el detalle, como Cómo llegar
+  mapRouteTarget = { lat, lng, title: title || 'este lugar' };
+  const sub = document.getElementById('mapRouteSubtitle');
+  if (sub) sub.textContent = `Ruta en el mapa a ${mapRouteTarget.title}`;
+  mostrarEstadoRutaEnMapa('');
+  document.getElementById('mapRouteModal')?.classList.add('open');
+}
+/* Fin de openMapRoutePicker */
+/* Inicio de closeMapRoutePicker */
+function closeMapRoutePicker() { document.getElementById('mapRouteModal')?.classList.remove('open'); }
+/* Fin de closeMapRoutePicker */
+/* Inicio de mostrarEstadoRutaEnMapa */
+function mostrarEstadoRutaEnMapa(html) {
+  const box = document.getElementById('mapRouteStatus');
+  if (!box) return;
+  box.innerHTML = html || '';
+  box.hidden = !html;
+}
+/* Fin de mostrarEstadoRutaEnMapa */
+/* Inicio de mostrarErrorRutaEnMapa */
+function mostrarErrorRutaEnMapa(mensaje, ofrecerCentro) {
+  mostrarEstadoRutaEnMapa(`<p>${esc(mensaje)}</p><div class="map-route-status-actions">
+    ${ofrecerCentro ? '<button type="button" class="btn primary" onclick="usarCentroMapaComoInicio()"><span class="ms">map</span>Usar centro del mapa como inicio</button>' : ''}
+    <button type="button" class="btn" onclick="abrirComoLlegarDesdeRuta()"><span class="ms">directions</span>Cómo llegar</button>
+  </div>`);
+}
+/* Fin de mostrarErrorRutaEnMapa */
+/* Inicio de abrirComoLlegarDesdeRuta */
+function abrirComoLlegarDesdeRuta() {
+  if (mapRouteTarget) openRoute(mapRouteTarget.lat, mapRouteTarget.lng, mapRouteTarget.title);
+}
+/* Fin de abrirComoLlegarDesdeRuta */
+/* Inicio de obtenerUbicacionUsuario */
+function obtenerUbicacionUsuario() {
+  return new Promise((resolve, reject) => {
+    if (!navigator.geolocation) { reject(new Error('sin-geolocalizacion')); return; }
+    navigator.geolocation.getCurrentPosition(
+      (pos) => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
+      (err) => reject(err),
+      { enableHighAccuracy: true, timeout: 9000, maximumAge: 60000 });
+  });
+}
+/* Fin de obtenerUbicacionUsuario */
+/* Inicio de elegirModoRutaEnMapa */
+async function elegirModoRutaEnMapa(modo) {
+  if (!mapRouteTarget) return closeMapRoutePicker();
+  pendingMapRouteMode = modo === 'driving' ? 'driving' : 'foot';
+  mostrarEstadoRutaEnMapa('<p>Buscando tu ubicación…</p>');
+  let origen;
+  try {
+    origen = await obtenerUbicacionUsuario();
+  } catch (e) {
+    mostrarErrorRutaEnMapa('No pudimos obtener tu ubicación. Revisa el permiso de ubicación de tu navegador, o traza la ruta desde el centro del mapa.', true);
+    return;
+  }
+  await dibujarRutaEnMapa(origen, pendingMapRouteMode);
+}
+/* Fin de elegirModoRutaEnMapa */
+/* Inicio de usarCentroMapaComoInicio */
+async function usarCentroMapaComoInicio() {
+  if (!map || !mapRouteTarget) { mostrarErrorRutaEnMapa('El mapa todavía no está listo. Inténtalo en un momento o usa Cómo llegar.', false); return; }
+  const centro = map.getCenter();
+  await dibujarRutaEnMapa({ lat: centro.lat, lng: centro.lng }, pendingMapRouteMode);
+}
+/* Fin de usarCentroMapaComoInicio */
+/* Inicio de urlOsrmRuta */
+function urlOsrmRuta(modo, origen, destino) {
+  const perfil = modo === 'driving' ? 'driving' : 'foot';
+  return `https://router.project-osrm.org/route/v1/${perfil}/${origen.lng},${origen.lat};${destino.lng},${destino.lat}?overview=full&geometries=geojson`;
+}
+/* Fin de urlOsrmRuta */
+/* Inicio de formatearDistanciaRuta */
+function formatearDistanciaRuta(metros) {
+  if (!Number.isFinite(metros) || metros <= 0) return '';
+  return metros < 1000 ? `${Math.round(metros)} m` : `${(metros / 1000).toFixed(metros < 10000 ? 1 : 0)} km`;
+}
+/* Fin de formatearDistanciaRuta */
+/* Inicio de formatearDuracionRuta */
+function formatearDuracionRuta(segundos) {
+  if (!Number.isFinite(segundos) || segundos <= 0) return '';
+  const minutos = Math.max(1, Math.round(segundos / 60));
+  if (minutos < 60) return `${minutos} min`;
+  const horas = Math.floor(minutos / 60), resto = minutos % 60;
+  return resto ? `${horas} h ${resto} min` : `${horas} h`;
+}
+/* Fin de formatearDuracionRuta */
+/* Inicio de dibujarRutaEnMapa */
+async function dibujarRutaEnMapa(origen, modo) {
+  if (!mapRouteTarget) return;
+  if (!map) { mostrarErrorRutaEnMapa('El mapa todavía no está listo. Inténtalo en un momento o usa Cómo llegar.', false); return; }
+  const destino = { ...mapRouteTarget };
+  mostrarEstadoRutaEnMapa('<p>Trazando la ruta por las calles…</p>');
+  let datos;
+  try {
+    const control = new AbortController();
+    const temporizador = setTimeout(() => control.abort(), 15000);
+    try {
+      const respuesta = await fetch(urlOsrmRuta(modo, origen, destino), { signal: control.signal });
+      if (!respuesta.ok) throw new Error('osrm-' + respuesta.status);
+      datos = await respuesta.json();
+    } finally { clearTimeout(temporizador); }
+  } catch (e) {
+    mostrarErrorRutaEnMapa('No pudimos trazar la ruta en el mapa. Revisa tu conexión e inténtalo de nuevo, o usa Cómo llegar.', true);
+    return;
+  }
+  const ruta = datos?.routes?.[0];
+  const coordenadas = ruta?.geometry?.coordinates;
+  if (datos?.code !== 'Ok' || !Array.isArray(coordenadas) || coordenadas.length < 2) {
+    mostrarErrorRutaEnMapa('No encontramos una ruta por calles hasta este lugar. Puedes intentarlo desde el centro del mapa o usar Cómo llegar.', true);
+    return;
+  }
+  const distancia = Number(ruta.distance) || 0;
+  let duracion = Number(ruta.duration) || 0;
+  // A pie el tiempo se estima caminando (~5 km/h), no a velocidad de carro.
+  if (modo !== 'driving') duracion = Math.max(duracion, distancia / 1.4);
+  rutaEnMapaActual = { geometria: ruta.geometry, origen, destino, modo, distancia, duracion };
+  pintarRutaEnMapa();
+  mostrarInfoRutaEnMapa();
+  // Al dibujar se cierra el selector y el detalle para ver el mapa.
+  closeMapRoutePicker(); closeEventDetail(); cerrarModal();
+  if (!isDesktop()) closeSidebar();
+  const limites = coordenadas.reduce(
+    (b, c) => b.extend(c), new maplibregl.LngLatBounds(coordenadas[0], coordenadas[0]));
+  map.fitBounds(limites, {
+    padding: { top: 96, bottom: 150, left: (!isDesktop() || !isSidebarOpen()) ? 36 : 436, right: 36 },
+    maxZoom: 16, duration: 700
+  });
+}
+/* Fin de dibujarRutaEnMapa */
+/* Inicio de pintarRutaEnMapa */
+function pintarRutaEnMapa() {
+  if (!map || !rutaEnMapaActual) return;
+  if (!map.isStyleLoaded?.()) { map.once('styledata', pintarRutaEnMapa); return; }
+  const { geometria, origen, destino, modo } = rutaEnMapaActual;
+  const color = modo === 'driving' ? '#2979FF' : '#1D6A5E'; // azul / verde 2DTODAY
+  const datos = { type: 'Feature', properties: {}, geometry: geometria };
+  try {
+    if (map.getSource('ruta-2dtoday')) map.getSource('ruta-2dtoday').setData(datos);
+    else map.addSource('ruta-2dtoday', { type: 'geojson', data: datos });
+    if (!map.getLayer('ruta-2dtoday-borde')) {
+      map.addLayer({ id: 'ruta-2dtoday-borde', type: 'line', source: 'ruta-2dtoday',
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: { 'line-color': '#FFFFFF', 'line-width': 9, 'line-opacity': 0.95 } });
+    }
+    if (!map.getLayer('ruta-2dtoday-linea')) {
+      map.addLayer({ id: 'ruta-2dtoday-linea', type: 'line', source: 'ruta-2dtoday',
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: { 'line-color': color, 'line-width': 5.5 } });
+    } else {
+      map.setPaintProperty('ruta-2dtoday-linea', 'line-color', color);
+    }
+  } catch (e) {}
+  // Pines inicio/fin de tamaño constante, como el resto de pines.
+  mapRouteMarkers.forEach((m) => m.remove()); mapRouteMarkers = [];
+  const pinInicio = document.createElement('div');
+  pinInicio.className = 'map-route-pin inicio';
+  pinInicio.innerHTML = '<span class="ms">my_location</span>';
+  pinInicio.title = 'Inicio de la ruta';
+  const pinFin = document.createElement('div');
+  pinFin.className = 'map-route-pin fin';
+  pinFin.innerHTML = '<span class="ms">location_on</span>';
+  pinFin.title = destino.title;
+  mapRouteMarkers.push(
+    crearPinConstante(pinInicio, origen.lng, origen.lat),
+    crearPinConstante(pinFin, destino.lng, destino.lat));
+}
+/* Fin de pintarRutaEnMapa */
+/* Inicio de mostrarInfoRutaEnMapa */
+function mostrarInfoRutaEnMapa() {
+  const panel = document.getElementById('mapRouteInfo');
+  if (!panel || !rutaEnMapaActual) return;
+  const { destino, modo, distancia, duracion } = rutaEnMapaActual;
+  const icono = document.getElementById('mapRouteInfoIcon');
+  if (icono) icono.textContent = modo === 'driving' ? 'directions_car' : 'directions_walk';
+  const titulo = document.getElementById('mapRouteInfoTitle');
+  if (titulo) titulo.textContent = `Ruta a ${destino.title}`;
+  const meta = document.getElementById('mapRouteInfoMeta');
+  if (meta) meta.textContent = `${modo === 'driving' ? 'En carro' : 'A pie'} · ${formatearDistanciaRuta(distancia)} · ${formatearDuracionRuta(duracion)} aprox.`;
+  panel.hidden = false;
+}
+/* Fin de mostrarInfoRutaEnMapa */
+/* Inicio de quitarRutaEnMapa */
+function quitarRutaEnMapa() {
+  rutaEnMapaActual = null;
+  mapRouteMarkers.forEach((m) => m.remove()); mapRouteMarkers = [];
+  if (map?.isStyleLoaded?.()) {
+    try {
+      if (map.getLayer('ruta-2dtoday-linea')) map.removeLayer('ruta-2dtoday-linea');
+      if (map.getLayer('ruta-2dtoday-borde')) map.removeLayer('ruta-2dtoday-borde');
+      if (map.getSource('ruta-2dtoday')) map.removeSource('ruta-2dtoday');
+    } catch (e) {}
+  }
+  const panel = document.getElementById('mapRouteInfo');
+  if (panel) panel.hidden = true;
+}
+/* Fin de quitarRutaEnMapa */
 /* Inicio de shareEvent */
 async function shareEvent(id, title) {
   const item = buscarItem(id);
@@ -975,6 +1186,13 @@ function updateOverlay() {
   document.body.classList.toggle('sidebar-closed', !abierta);
   document.getElementById('menuBtn')?.setAttribute('aria-expanded', String(!!abierta));
   const icon = document.getElementById('menuIcon'); if (icon) icon.textContent = abierta ? 'close' : 'menu';
+  const pestanita = document.getElementById('sidebarHandle');
+  if (pestanita) {
+    pestanita.setAttribute('aria-expanded', String(!!abierta));
+    pestanita.setAttribute('aria-label', abierta ? 'Ocultar panel de eventos' : 'Mostrar panel de eventos');
+    const flecha = document.getElementById('sidebarHandleIcon');
+    if (flecha) flecha.textContent = abierta ? 'chevron_left' : 'chevron_right';
+  }
 }
 /* Fin de updateOverlay */
 /* Inicio de openSidebar */
@@ -986,6 +1204,63 @@ function closeSidebar() { document.getElementById('sidebar')?.classList.remove('
 /* Inicio de toggleSidebar */
 function toggleSidebar() { isSidebarOpen() ? closeSidebar() : openSidebar(); }
 /* Fin de toggleSidebar */
+
+/* Inicio de instalarPestanitaSidebar */
+function instalarPestanitaSidebar() {
+  // Pestañita en el borde derecho de la sidebar, visible abierta y cerrada
+  // (va fuera de la sidebar porque cerrada tiene visibility:hidden).
+  // Toque: retrae/saca. Arrastre horizontal: la sidebar sigue el dedo y
+  // al soltar se queda abierta o cerrada según pase de la mitad. Solo la
+  // pestañita captura el gesto (touch-action:none en CSS), así que el
+  // scroll de la lista y el mapa no se rompen. Menú, X y clic fuera igual.
+  const handle = document.getElementById('sidebarHandle');
+  const sidebar = document.getElementById('sidebar');
+  if (!handle || !sidebar) return;
+  let arrastre = null;
+  let suprimirClicHasta = 0;
+  handle.addEventListener('click', (e) => {
+    // El toque ya alternó en pointerup; este clic es el mismo gesto.
+    if (Date.now() < suprimirClicHasta) { e.preventDefault(); e.stopPropagation(); return; }
+    toggleSidebar(); // teclado (Enter/Espacio) llega por aquí
+  });
+  handle.addEventListener('pointerdown', (e) => {
+    if (e.button !== undefined && e.button !== 0) return;
+    const ancho = sidebar.getBoundingClientRect().width || Math.min(400, window.innerWidth * 0.92);
+    arrastre = { id: e.pointerId, inicioX: e.clientX, ancho, abierta: isSidebarOpen(), movio: false, x: null };
+    try { handle.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  handle.addEventListener('pointermove', (e) => {
+    if (!arrastre || e.pointerId !== arrastre.id) return;
+    const dx = e.clientX - arrastre.inicioX;
+    if (!arrastre.movio && Math.abs(dx) < 6) return;
+    arrastre.movio = true;
+    const base = arrastre.abierta ? 0 : -arrastre.ancho;
+    const x = Math.max(-arrastre.ancho, Math.min(0, base + dx));
+    arrastre.x = x;
+    document.body.classList.add('sidebar-dragging');
+    document.documentElement.style.setProperty('--sidebar-drag-x', `${x}px`);
+    document.documentElement.style.setProperty('--sidebar-handle-x', `${arrastre.ancho + x}px`);
+    e.preventDefault();
+  });
+  /* Inicio de terminarArrastrePestanita */
+  const terminarArrastrePestanita = (e, cancelado = false) => {
+    if (!arrastre || e.pointerId !== arrastre.id) return;
+    const { movio, x, ancho } = arrastre;
+    arrastre = null;
+    document.body.classList.remove('sidebar-dragging');
+    document.documentElement.style.removeProperty('--sidebar-drag-x');
+    document.documentElement.style.removeProperty('--sidebar-handle-x');
+    suprimirClicHasta = Date.now() + 350;
+    if (cancelado) return;
+    if (!movio) toggleSidebar();
+    else if (x > -ancho / 2) openSidebar();
+    else closeSidebar();
+  };
+  /* Fin de terminarArrastrePestanita */
+  handle.addEventListener('pointerup', (e) => terminarArrastrePestanita(e));
+  handle.addEventListener('pointercancel', (e) => terminarArrastrePestanita(e, true));
+}
+/* Fin de instalarPestanitaSidebar */
 /* Inicio de renderEscapaditasPanel */
 function renderEscapaditasPanel() {
   const box = document.getElementById('sidebarEscapaditasEvents');
@@ -1000,17 +1275,17 @@ function renderEscapaditasPanel() {
     return destino === 'Jalisco' ? (dest.includes('jalisco') || ['guadalajara','zapopan','tlaquepaque','tlajomulco'].some(c=>dest.includes(c))) : dest.includes(norm(destino));
   });
   if (q) lista = lista.filter(t => norm(`${t.name} ${t.venue_name||''} ${t.destination_city||''}`).includes(norm(q)));
-  box.innerHTML = `<div style="padding:16px">
-    <p style="color:var(--text-2);line-height:1.5">Tours patrocinados para venir${origen ? ' desde <b>'+esc(origen)+'</b>' : ''} a <b>${esc(destino)}</b>. Solo se muestran escapadas que pagan publicidad y están capturadas en <code>escapadas.json</code>.</p>
-    <div id="escapaditasList" style="display:flex;flex-direction:column;gap:10px"></div></div>`;
-  const list = box.querySelector('#escapaditasList');
   if (!lista.length) {
-    list.innerHTML = `<div class="escapadas-empty"><span class="ms">luggage</span><b>Por el momento no tenemos escapadas disponibles</b><p>Cuando un tour patrocinado a ${esc(destino)} se capture en escapadas.json, aparecerá aquí.</p></div>`;
+    box.innerHTML = `<div style="padding:16px"><div class="escapadas-empty"><span class="ms">luggage</span><b>Por el momento no tenemos escapadas disponibles</b></div></div>`;
     return;
   }
+  box.innerHTML = `<div style="padding:16px">
+    <p style="color:var(--text-2);line-height:1.5">Escapadas para venir${origen ? ' desde <b>'+esc(origen)+'</b>' : ''} a <b>${esc(destino)}</b>.</p>
+    <div id="escapaditasList" style="display:flex;flex-direction:column;gap:10px"></div></div>`;
+  const list = box.querySelector('#escapaditasList');
   for (const item of lista) {
     const card = tarjeta({...item, category:item.category||'events', summary:item.summary||item.description||''});
-    card.insertAdjacentHTML('beforeend', `<div class="escapada-price">${item.price ? esc(item.price) : 'Precio sin publicar'} · Patrocinado</div>`);
+    card.insertAdjacentHTML('beforeend', `<div class="escapada-price">${item.price ? esc(item.price) : 'Precio sin publicar'}</div>`);
     list.appendChild(card);
   }
 }
@@ -1021,7 +1296,6 @@ function openEscapaditas() {
   document.getElementById('sidebarRight')?.classList.add('open');
   document.body.classList.remove('escapaditas-closed');
   renderEscapaditasPanel(); updateOverlay();
-  // Escapadas nuevas: destino elegido + solo tours patrocinados de escapadas.json.
 }
 /* Fin de openEscapaditas */
 /* Inicio de closeEscapaditas */
@@ -1223,7 +1497,7 @@ function toggleTheme() {
   if (icon) icon.textContent = temaOscuro ? 'light_mode' : 'dark_mode';
   if (map && baseStyle) {
     map.setStyle(temaOscuro ? to2dtodayDarkStyle(baseStyle) : to2dtodayStyle(baseStyle));
-    map.once("styledata", () => renderLista());
+    map.once("styledata", () => { renderLista(); pintarRutaEnMapa(); });
   }
 }
 /* Fin de toggleTheme */
@@ -1241,15 +1515,24 @@ function cerrarModal() { document.getElementById("modal-backdrop")?.classList.re
 /* Fin de cerrarModal */
 /* Inicio de abrirModalPublicidad */
 function abrirModalPublicidad(ad) {
+  const conCoordenadas = Number.isFinite(+ad.latitude) && Number.isFinite(+ad.longitude);
   mostrarModal(`<div class="modal-body">
-    <span class="badge sponsored">Publicidad</span>
+    <span class="badge sponsored">Patrocinado</span>
     <h2>${esc(ad.name)}</h2><p>${esc(ad.summary || "")}</p>
     <p><b>Contacto:</b> ${esc(ad.contact || "contacto@2dtoday.com.mx")}</p>
+    ${conCoordenadas ? `<div class="event-detail-actions-row">
+      <button class="event-detail-action-btn route-btn" data-ad-route><span class="ms">directions</span> Cómo llegar</button>
+      <button class="event-detail-action-btn map-route-btn" data-ad-map-route><span class="ms">route</span> Ruta</button>
+      <button class="event-detail-action-btn share-btn" data-ad-share><span class="ms">share</span> Compartir</button>
+    </div>` : ''}
     <div class="modal-actions">
       ${eventoPageUrl(ad) ? `<a class="btn primary" href="${esc(eventoPageUrl(ad))}"><span class="ms">open_in_new</span>Más Detalles</a>` : ''}
       <button class="btn gold" id="btn-anunciate"><span class="ms">campaign</span>Quiero anunciarme</button>
       <button class="btn" id="btn-cerrar-modal">Cerrar</button>
     </div></div>`);
+  document.querySelector('[data-ad-route]')?.addEventListener('click', (e) => { e.stopPropagation(); openRoute(+ad.latitude, +ad.longitude, ad.name); });
+  document.querySelector('[data-ad-map-route]')?.addEventListener('click', (e) => { e.stopPropagation(); openMapRoutePicker(+ad.latitude, +ad.longitude, ad.name); });
+  document.querySelector('[data-ad-share]')?.addEventListener('click', (e) => { e.stopPropagation(); shareEvent(ad.id, ad.name); });
   document.getElementById("btn-anunciate").addEventListener("click", openAdsModal);
   document.getElementById("btn-cerrar-modal").addEventListener("click", cerrarModal);
 }
@@ -1344,14 +1627,15 @@ async function init() {
   document.getElementById("btn-jalisco")?.addEventListener("click", () => elegirVista(true));
   document.getElementById("btn-gdl")?.addEventListener("click", () => elegirVista(false));
   document.addEventListener('click', (e) => { if (viewMenu?.classList.contains('open') && !viewMenu.contains(e.target)) cerrarViewMenu(); });
-  // Header sin campanita/prueba push/cuenta (Alan, 16 dic): las funciones
-  // push siguen en js/push-client.js y se activan al guardar favorito o
-  // con "Avísame" en el detalle; Cuenta enlaza desde el footer (cuenta/).
+  // Header sin campanita/prueba push (Alan, 16 dic): las funciones push
+  // siguen en js/push-client.js y se activan al guardar favorito o con
+  // "Avísame" en el detalle. Cuenta enlaza desde el header y el footer.
+  instalarPestanitaSidebar();
   document.getElementById("modal-backdrop")?.addEventListener("click", (e) => { if (e.target.id === "modal-backdrop") cerrarModal(); });
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape") return;
-    const habiaPanel = document.querySelector('#submenu.open,#helpPanel.open,#eventDetailModal.open,#routePickerModal.open,#adsModal.open,#cityModal.open,#languageModal.open,#modal-backdrop.open,#sidebarRight.open') || calendarOpen;
-    cerrarModal(); closeEventDetail(); closeRoutePicker(); closeAdsModal(); closeCityModal();
+    const habiaPanel = document.querySelector('#submenu.open,#helpPanel.open,#eventDetailModal.open,#routePickerModal.open,#mapRouteModal.open,#adsModal.open,#cityModal.open,#languageModal.open,#modal-backdrop.open,#sidebarRight.open') || calendarOpen;
+    cerrarModal(); closeEventDetail(); closeRoutePicker(); closeMapRoutePicker(); closeAdsModal(); closeCityModal();
     closeLanguageModal(); if (calendarOpen) cancelDateFilterPanel(); closeSubmenu();
     document.getElementById('helpPanel')?.classList.remove('open');
     document.getElementById('viewMenu')?.classList.remove('open');
@@ -1363,8 +1647,8 @@ async function init() {
   document.addEventListener('click', (e) => {
     // Sidebar en móvil: clic fuera la cierra, salvo dentro de un modal/
     // panel abierto (ese clic cierra el modal, no la sidebar de detrás).
-    const enModal = e.target.closest('#eventDetailModal,#routePickerModal,#adsModal,#cityModal,#languageModal,#modal-backdrop,#helpPanel,#submenu,#sidebarRight,#viewMenu');
-    if (!isDesktop() && isSidebarOpen() && !enModal && !e.target.closest('#sidebar') && !e.target.closest('#menuBtn') && !e.target.closest('.header') && !e.target.closest('#dateFilterPanel') && !e.target.closest('.main-categories') && !e.target.closest('#helpFab')) closeSidebar();
+    const enModal = e.target.closest('#eventDetailModal,#routePickerModal,#mapRouteModal,#adsModal,#cityModal,#languageModal,#modal-backdrop,#helpPanel,#submenu,#sidebarRight,#viewMenu,#mapRouteInfo');
+    if (!isDesktop() && isSidebarOpen() && !enModal && !e.target.closest('#sidebar') && !e.target.closest('#sidebarHandle') && !e.target.closest('#menuBtn') && !e.target.closest('.header') && !e.target.closest('#dateFilterPanel') && !e.target.closest('.main-categories') && !e.target.closest('#helpFab')) closeSidebar();
   });
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault(); deferredInstallPrompt = e;
@@ -1410,6 +1694,8 @@ Object.assign(window, {
   selectCity, selectLanguage, closeSubmenu, openSubmenu, filterSubmenuOptions,
   onSearchInput, onCalendarDayClick, clearDateFilter, closeEventDetail,
   openEventDetailById, openRoute, closeRoutePicker, executeRoute, shareEvent,
+  openMapRoutePicker, closeMapRoutePicker, elegirModoRutaEnMapa, quitarRutaEnMapa,
+  usarCentroMapaComoInicio, abrirComoLlegarDesdeRuta,
   toggleFavoriteById, handleOverlayClick, installPWA, dismissInstallBanner, elegirCookies,
   updateEscapaditasLocation, showToast, cancelDateFilterPanel, renderEscapaditasPanel, closeAllPanels,
   cerrarTodosLosModales, hayPanelAbierto, eventoPageUrl, eventoCanonicalUrl

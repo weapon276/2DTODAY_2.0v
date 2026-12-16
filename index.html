@@ -115,7 +115,7 @@
   
   <div class="events-scroll" id="sidebarEvents">
     <div class="panel-head" id="panel-head"><h2>Qué hacer</h2><span class="count" id="count"></span></div>
-    <div id="sponsoredSticky" class="sponsored-sticky" aria-label="Publicidad patrocinada"></div>
+    <div id="sponsoredSticky" class="sponsored-sticky" aria-label="Patrocinado"></div>
     <div class="date-chips" role="group" aria-label="Filtrar por fecha">
       <button class="chip" data-fecha="all">Cualquier fecha</button>
       <button class="chip active" data-fecha="hoy">Hoy</button>
@@ -176,6 +176,11 @@
   
 </aside>
 
+<!-- Inicio de pestañita de la sidebar: visible abierta y cerrada, en el
+     borde derecho del panel; toque o arrastre horizontal para retraer/sacar -->
+<button type="button" class="sidebar-handle" id="sidebarHandle" aria-label="Mostrar panel de eventos" aria-controls="sidebar" aria-expanded="false" title="Mostrar u ocultar el panel"><span class="ms" id="sidebarHandleIcon">chevron_right</span></button>
+<!-- Fin de pestañita de la sidebar -->
+
 <aside class="sidebar-right" id="sidebarRight" aria-label="Panel de Escapaditas">
   <div class="sidebar-top">
     <div class="brand">
@@ -194,8 +199,7 @@
       <label class="escapadas-field">Quiero escaparme a
         <select id="escapadasDestination"><option value="Jalisco" selected>Jalisco</option><option value="Guadalajara">Guadalajara</option><option value="Zapopan">Zapopan</option><option value="Tlaquepaque">Tlaquepaque</option><option value="Tlajomulco de Zúñiga">Tlajomulco</option></select>
       </label>
-      <p class="escapadas-note"><span class="ms">campaign</span> Solo tours patrocinados de <code>escapadas.json</code>.</p>
-      <div class="search-field"><span class="ms">search</span><input type="text" id="escapaditasLocationInput" placeholder="Buscar tour patrocinado..." autocomplete="off"></div>
+      <div class="search-field"><span class="ms">search</span><input type="text" id="escapaditasLocationInput" placeholder="Buscar escapada..." autocomplete="off"></div>
       <button class="gps-button" onclick="updateEscapaditasLocation()" id="gpsButtonEscapaditas"><span class="ms fill">my_location</span><span>Usar mi ubicación</span></button>
       <p id="escapaditasDateFilterIndicator" style="font-size:12px;color:var(--text-2);margin:8px 0 0"><span id="escapaditasDateLabel">Escapadas cerca de Guadalajara · 3 h / 250 km</span></p>
     </div>
@@ -208,7 +212,9 @@
   <button class="icon-btn" onclick="toggleSidebar()" aria-label="Abrir/cerrar panel" aria-controls="sidebar" aria-expanded="false" id="menuBtn"><span class="ms" id="menuIcon">menu</span></button>
   <div class="header-actions">
     <button class="icon-btn" onclick="toggleTheme()" aria-label="Cambiar tema" id="themeBtn"><span class="ms" id="themeIcon">dark_mode</span></button>
-<button class="icon-btn" onclick="toggleFavoritesView()" aria-label="Ver mis favoritos" id="favViewBtn" title="Mis Favoritos"><span class="ms">favorite</span></button>    <button class="icon-btn" onclick="toggleDateFilterPanel(event)" aria-label="Filtrar por fecha" id="optionsBtn"><span class="ms">tune</span></button>
+<button class="icon-btn" onclick="toggleFavoritesView()" aria-label="Ver mis favoritos" id="favViewBtn" title="Mis Favoritos"><span class="ms">favorite</span></button>
+    <button class="icon-btn" onclick="toggleDateFilterPanel(event)" aria-label="Filtrar por fecha" id="optionsBtn"><span class="ms">tune</span></button>
+    <a class="icon-btn" href="cuenta/" aria-label="Mi cuenta" title="Mi cuenta"><span class="ms">account_circle</span></a>
   </div>
 </header>
 
@@ -323,7 +329,7 @@
   </div>
   <div class="help-item">
     <span class="ms" style="color:var(--primary);">route</span>
-    <div>Usa el botón <strong>Ruta</strong> para abrir Google Maps o Waze.</div>
+    <div>Usa <strong>Ruta</strong> para ver el camino en el mapa, o <strong>Cómo llegar</strong> para abrir Google Maps o Waze.</div>
   </div>
   <div class="help-item">
     <span class="ms" style="color:var(--primary);">tune</span>
@@ -412,6 +418,39 @@
     <button class="route-picker-cancel" onclick="closeRoutePicker()">Cancelar</button>
   </div>
 </div>
+
+<!-- Inicio de selector de ruta en el mapa (A pie / En carro) -->
+<div class="route-picker-modal map-route-modal" id="mapRouteModal" role="dialog" aria-modal="true" aria-label="Ruta en el mapa">
+  <div class="route-picker-overlay" onclick="closeMapRoutePicker()"></div>
+  <div class="route-picker-card map-route-card">
+    <div class="route-picker-grabber"></div>
+    <div class="route-picker-title">Ruta en el mapa</div>
+    <div class="route-picker-subtitle" id="mapRouteSubtitle">¿Cómo quieres ir?</div>
+    <div class="route-picker-options">
+      <button type="button" class="route-picker-option" onclick="elegirModoRutaEnMapa('foot')">
+        <div class="route-picker-option-icon google"><span class="ms fill">directions_walk</span></div>
+        <div class="route-picker-option-info"><h4>A pie</h4><p>Ruta caminando por las calles</p></div>
+        <span class="ms chevron">chevron_right</span>
+      </button>
+      <button type="button" class="route-picker-option" onclick="elegirModoRutaEnMapa('driving')">
+        <div class="route-picker-option-icon waze"><span class="ms fill">directions_car</span></div>
+        <div class="route-picker-option-info"><h4>En carro</h4><p>Ruta manejando por las calles</p></div>
+        <span class="ms chevron">chevron_right</span>
+      </button>
+    </div>
+    <div class="map-route-status" id="mapRouteStatus" role="status" aria-live="polite" hidden></div>
+    <button type="button" class="route-picker-cancel" onclick="closeMapRoutePicker()">Cancelar</button>
+  </div>
+</div>
+<!-- Fin de selector de ruta en el mapa -->
+
+<!-- Inicio de panel de información de la ruta en el mapa -->
+<div class="map-route-info" id="mapRouteInfo" role="status" aria-live="polite" hidden>
+  <span class="ms map-route-info-icon" id="mapRouteInfoIcon">route</span>
+  <div class="map-route-info-text"><b id="mapRouteInfoTitle">Ruta</b><span id="mapRouteInfoMeta"></span></div>
+  <button type="button" class="map-route-clear" onclick="quitarRutaEnMapa()" aria-label="Quitar ruta"><span class="ms">close</span>Quitar ruta</button>
+</div>
+<!-- Fin de panel de información de la ruta en el mapa -->
 
 <!-- MODAL DE PUBLICIDAD -->
 <div class="ads-modal" id="adsModal" role="dialog" aria-modal="true">

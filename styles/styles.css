@@ -2821,3 +2821,71 @@ body.escapaditas-closed .sidebar-right{transform:translateX(105%)!important;visi
   .cookie-actions{width:100%}
   .cookie-btn{flex:1}
 }
+
+/* Pines de colores claros de Alan: icono oscuro legible */
+.pin[data-claro="1"] .ms{color:#18181B!important}
+
+/* ===== 16 dic 2026 (2): cuenta en header, pestañita sidebar, ruta en mapa ===== */
+
+/* Inicio de botón de cuenta en el header */
+a.icon-btn{text-decoration:none}
+/* Fin de botón de cuenta en el header */
+
+/* Inicio de etiqueta pequeña de patrocinio */
+.sponsored-mini-label{flex:0 0 auto;background:var(--gold);color:#422006;border:1px solid #fff;border-radius:999px;padding:2px 7px;font-size:9px;font-weight:900;letter-spacing:.02em;white-space:nowrap}
+/* Fin de etiqueta pequeña de patrocinio */
+
+/* Inicio de pestañita de la sidebar */
+/* Fuera de la sidebar (cerrada tiene visibility:hidden y pointer-events:none):
+   fija en su borde derecho, visible abierta y cerrada en celular, tablet y
+   computadora. z-index 2300: encima de sidebar (2000) y overlay (1900),
+   debajo del header (2600) y de los modales (4000). No tapa botones: va a
+   media altura en el borde izquierdo, lejos de categorías/ayuda/vista. */
+.sidebar-handle{position:fixed;top:50%;left:0;transform:translateY(-50%);z-index:2300;width:24px;height:76px;padding:0;border:1px solid var(--outline);border-left:none;border-radius:0 14px 14px 0;background:var(--surface);color:var(--primary);display:grid;place-items:center;box-shadow:var(--shadow-3);cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;transition:left .35s var(--ease-emphasized),background .2s,color .2s}
+body.sidebar-open .sidebar-handle{left:min(400px,92vw)}
+.sidebar-handle .ms{font-size:20px;pointer-events:none}
+.sidebar-handle:hover{background:var(--primary-container)}
+.sidebar-handle:active{background:var(--primary);color:#fff}
+.sidebar-handle:focus-visible{outline:3px solid var(--secondary);outline-offset:2px}
+/* Arrastre: la sidebar sigue el dedo (variables desde js/app.js) */
+body.sidebar-dragging .sidebar{transform:translateX(var(--sidebar-drag-x,0px))!important;visibility:visible!important;pointer-events:auto!important;transition:none!important}
+body.sidebar-dragging .sidebar .sidebar-top,body.sidebar-dragging .sidebar .events-scroll,body.sidebar-dragging .sidebar .app-footer{visibility:visible!important}
+body.sidebar-dragging .sidebar-handle{left:var(--sidebar-handle-x,0px);transition:none;background:var(--primary);color:#fff}
+/* Fin de pestañita de la sidebar */
+
+/* Inicio de botón Ruta en el detalle */
+.event-detail-action-btn.map-route-btn{background:var(--primary);border-color:var(--primary);color:#fff}
+.event-detail-action-btn.map-route-btn:hover{background:var(--primary-dark);border-color:var(--primary-dark);color:#fff}
+/* Fin de botón Ruta en el detalle */
+
+/* Inicio de estado y errores del selector de ruta */
+.map-route-status{margin-top:12px;border:1px solid var(--outline);background:var(--surface-2);border-radius:var(--r-md);padding:12px;font-size:13px;line-height:1.5;color:var(--text-2)}
+.map-route-status[hidden]{display:none!important}
+.map-route-status p{margin:0}
+.map-route-status-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+/* Fin de estado y errores del selector de ruta */
+
+/* Inicio de panel de información de la ruta en el mapa */
+.map-route-info{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + var(--safe-bottom));z-index:2400;width:min(440px,calc(100vw - 24px));display:flex;align-items:center;gap:10px;background:var(--surface);color:var(--text);border:1px solid var(--outline);border-radius:18px;box-shadow:var(--shadow-4);padding:10px 12px}
+.map-route-info[hidden]{display:none!important}
+body.sidebar-open .map-route-info{left:calc(50% + 200px)}
+.map-route-info-icon{color:var(--primary);font-size:26px;flex:0 0 auto}
+.map-route-info-text{flex:1;min-width:0}
+.map-route-info-text b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.map-route-info-text span{display:block;font-size:12px;color:var(--text-2);margin-top:1px}
+.map-route-clear{flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;border:1px solid var(--outline);background:var(--surface-2);color:var(--text);border-radius:999px;padding:8px 11px;font:inherit;font-size:12px;font-weight:800;cursor:pointer}
+.map-route-clear .ms{font-size:16px}
+.map-route-clear:hover{background:var(--tertiary-container);border-color:var(--tertiary);color:var(--tertiary)}
+@media(max-width:767px){
+  body.sidebar-open .map-route-info{left:50%}
+  .map-route-info{bottom:calc(78px + var(--safe-bottom))}
+}
+/* Fin de panel de información de la ruta en el mapa */
+
+/* Inicio de pines inicio/fin de la ruta en el mapa */
+/* Tamaño constante en px a cualquier zoom, como el resto de pines. */
+.map-route-pin{width:34px;height:34px;flex:0 0 auto;border-radius:50%;border:3px solid #fff;display:grid;place-items:center;color:#fff;box-shadow:var(--shadow-3);pointer-events:none}
+.map-route-pin .ms{font-size:18px}
+.map-route-pin.inicio{background:#1D6A5E}
+.map-route-pin.fin{background:#E91E63}
+/* Fin de pines inicio/fin de la ruta en el mapa */

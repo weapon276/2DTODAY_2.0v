@@ -23,7 +23,7 @@
 <header class="pd-header"><a href="../" class="brand"><img src="../logo.png" alt="2DTODAY"><span><b>2DTODAY</b><small>Eventos en Guadalajara</small></span></a>
 <nav class="top-nav" aria-label="Secciones de 2DTODAY"><a href="../dist-seo/hoy/">Hoy</a><a href="../dist-seo/fin-de-semana/">Fin de semana</a><a href="../dist-seo/conciertos/">Conciertos</a><a href="../dist-seo/bazares/">Bazares</a><a href="./" aria-current="page" class="active">Perfect Day</a><a href="../gastronomia/">Gastronomía</a></nav></header>
 <main>
-<section class="hero"><p class="eyebrow">💛 Para compartir y pasarla excelente</p><h1>Armar mi Perfect Day</h1><p>Cuéntanos con quién vas y qué se te antoja. Te armamos varias combinaciones con eventos, lugares, carreras y patrocinados reales de 2DTODAY.</p>
+<section class="hero"><p class="eyebrow">💛 Para compartir y pasarla excelente</p><h1>Armar mi Perfect Day</h1><p>Cuéntanos con quién vas y qué se te antoja. Te armamos varias combinaciones con eventos, lugares y carreras reales de 2DTODAY.</p>
 <div class="hero-actions"><button type="button" class="btn-sec" id="heroAmigos"><span class="ms" aria-hidden="true">group</span> Planear con amigos</button><button type="button" class="btn-sec" id="heroMiDia"><span class="ms" aria-hidden="true">favorite</span> Ver mi día</button></div></section>
 
 <form id="pdForm" novalidate>
@@ -94,8 +94,8 @@
 
 <section id="amigos" class="panel" aria-labelledby="amigosTitulo">
 <h2 id="amigosTitulo"><span class="ms" aria-hidden="true">group</span> Planear con amigos</h2>
-<p class="sub">Crea un plan en grupo, comparte el código y voten las propuestas con corazón. Al final generamos el Perfect Day del grupo con eventos reales de esa fecha.</p>
-<p class="aviso" id="grupoModo">Modo local: sin backend activo, el grupo se guarda solo en este dispositivo y no se sincroniza entre celulares. Al publicar con backend se sincronizará con el mismo código.</p>
+<p class="sub">Crea un plan en grupo, comparte el enlace de invitación y voten las propuestas con corazón. Al final generamos el Perfect Day del grupo con eventos reales de esa fecha.</p>
+<p class="aviso">El enlace de invitación lleva el plan completo: quien lo abra se une desde su celular. Cada quien guarda su copia, así que cuando votes o propongas algo, comparte de vuelta tu enlace actualizado para que los demás vean tus cambios.</p>
 <div class="grupo-grid">
 <form id="grupoCrear" class="mini-form" novalidate>
 <h3>Crear plan en grupo</h3>
@@ -103,14 +103,14 @@
 <label>Ciudad<input type="text" id="grupoCiudad" maxlength="40" value="Guadalajara"></label>
 <label>Fecha<input type="date" id="grupoFecha"></label>
 <label>Tu nombre<input type="text" id="grupoTuNombre" maxlength="40" autocomplete="name" placeholder="Ej. Alan"></label>
-<button type="submit" class="want">Crear grupo y generar código</button>
+<button type="submit" class="want">Crear grupo y generar enlace</button>
 </form>
 <form id="grupoUnirse" class="mini-form" novalidate>
-<h3>Unirse con código</h3>
-<label>Código del grupo<input type="text" id="grupoCodigo" maxlength="8" placeholder="Ej. HKQR5Z" style="text-transform:uppercase"></label>
+<h3>Unirse con enlace o código</h3>
+<label>Enlace o código de invitación<input type="text" id="grupoCodigo" maxlength="13000" placeholder="Pega el enlace que te compartieron, o el código HKQR5Z"></label>
 <label>Tu nombre<input type="text" id="grupoNombreUnirse" maxlength="40" autocomplete="name" placeholder="Ej. Cintia"></label>
-<button type="submit" class="want alt">Canjear código y unirme</button>
-<p class="note">Si ya tienes sesión en 2DTODAY al publicar con backend, te unirás con tu cuenta; por ahora basta tu nombre.</p>
+<button type="submit" class="want alt">Canjear y unirme</button>
+<p class="note">Con el enlace completo entras de inmediato. El código corto sirve para reconocer la salida cuando ya está en tu dispositivo.</p>
 </form>
 </div>
 <div id="grupoPanel" aria-live="polite"></div>

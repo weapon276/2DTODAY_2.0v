@@ -1,13 +1,16 @@
-/* Gastronomía 2DTODAY: SOLO lugares que pagan publicidad.
-   Fuentes: ../rutas-de-comida.json (rutas/negocios pagados) y la publicidad
-   gastronómica de ../publicidad.json. Sin datos pagados reales se muestra el
-   mensaje honesto; nunca se inventan restaurantes, precios, horarios ni reseñas. */
+/* Gastronomía 2DTODAY: restaurantes y rutas de comida.
+   Fuentes: ../rutas-de-comida.json y los lugares de comida de
+   ../publicidad.json. Si todavía no hay lugares se muestra un estado vacío
+   neutro; nunca se inventan restaurantes, precios, horarios ni reseñas.
+   Las reseñas se guardan solo en este dispositivo (localStorage), sin
+   cuentas ni publicación pública. */
 import { fetchLibertyStyle, to2dtodayStyle } from "./map-style.js";
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const imgSegura=u=>(u&&/^https?:\/\//.test(u)&&!/instagram|cdninstagram|fbcdn\.net/.test(u))?u:"";
 const MI_DIA_KEY='2dtoday_mi_dia_v1';
-const BORRADOR_KEY='2dtoday_resenas_borrador_v1';
+const RESENAS_KEY='2dtoday_resenas_v1';
+const RESENAS_KEY_ANTERIOR='2dtoday_resenas_borrador_v1';
 let lugares=[],map=null,calificacion=0;
 
 /* Inicio de loadJson */
@@ -73,14 +76,13 @@ const comoLlegar=l=>`https://www.google.com/maps/dir/?api=1&destination=${encode
 function pintarLista(){
   const box=$('#gastroLista');
   if(!lugares.length){
-    box.innerHTML=`<div class="empty"><h2>Por el momento no tenemos restaurantes patrocinados</h2>
-    <p>Todavía no hay restaurantes ni rutas de comida que paguen publicidad en 2DTODAY, y no inventamos lugares, precios ni reseñas. Cuando un negocio se anuncie, su ficha aparecerá aquí con foto, mapa y reseñas.</p>
-    <p><a href="#anunciate"><b>¿Tienes un negocio de comida? Anúnciate aquí →</b></a></p>
-    <p>Mientras tanto, arma tu día con eventos y lugares reales:</p>
+    box.innerHTML=`<div class="empty"><h2>Por el momento no tenemos restaurantes disponibles</h2>
+    <p>Estamos preparando esta sección con lugares para comer en Guadalajara y Jalisco.</p>
+    <p>Mientras tanto, arma tu día con eventos y lugares:</p>
     <p><a class="btn-sec" style="display:inline-block" href="../perfectday/">Armar mi Perfect Day</a> <a class="btn-sec" style="display:inline-block" href="../">Ver el mapa</a></p></div>`;
     return;
   }
-  box.innerHTML=`<h2>Lugares patrocinados</h2><p class="note">${lugares.length} lugar(es) que pagan publicidad en 2DTODAY.</p>
+  box.innerHTML=`<h2>Dónde comer</h2><p class="note">${lugares.length} lugar(es) en Guadalajara y Jalisco.</p>
   <div class="gastro-grid">${lugares.map((l,i)=>`
     <button type="button" class="gastro-card" data-lugar="${i}" aria-label="Ver ficha de ${esc(l.name)}">
       <span class="photo">${l.fotos[0]?`<img src="${esc(l.fotos[0])}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</span>
@@ -134,6 +136,7 @@ function pintarFicha(l){
         ${l.fotos.length>1?`<h3>Galería</h3><div class="galeria">${l.fotos.slice(1).map(f=>`<img src="${esc(f)}" alt="Foto de ${esc(l.name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`).join('')}</div>`:''}</div>
         <div><h3>Ubicación</h3>${Number.isFinite(l.lat)&&Number.isFinite(l.lng)?'<div id="gastroMap" role="img" aria-label="Mapa de '+esc(l.name)+'"></div>':'<p class="note">Sin coordenadas publicadas todavía.</p>'}</div>
       </div>
+      <div id="resenasGuardadas" aria-live="polite"></div>
       <form class="resena-form" id="resenaForm" novalidate>
         <h3>Escribe tu reseña</h3>
         <label>Tu calificación
@@ -143,8 +146,9 @@ function pintarFicha(l){
         <label>Tu nombre<input type="text" id="resenaNombre" maxlength="60" autocomplete="name" placeholder="Ej. Ana"></label>
         <label>Tu reseña<textarea id="resenaTexto" maxlength="1000" placeholder="¿Qué pediste? ¿Cómo estuvo?"></textarea></label>
         <label>Fotos (opcional, máx. 3)<input type="file" id="resenaFotos" accept="image/*" multiple></label>
+        <p class="note">Tu reseña se guarda en este dispositivo. Las fotos no se guardan.</p>
         <div id="resenaMsg" aria-live="polite"></div>
-        <button type="submit" class="want">Enviar reseña</button>
+        <button type="submit" class="want">Guardar reseña</button>
       </form>
     </div></article>`;
   box.scrollIntoView({behavior:'smooth'});
@@ -152,13 +156,42 @@ function pintarFicha(l){
   const rate=$('#rateBox');
   rate.addEventListener('click',e=>{const b=e.target.closest('[data-star]');if(!b)return;calificacion=+b.dataset.star;
     rate.querySelectorAll('button').forEach(x=>{x.classList.toggle('on',+x.dataset.star<=calificacion);x.setAttribute('aria-checked',+x.dataset.star===calificacion);});});
-  $('#resenaForm').addEventListener('submit',e=>enviarResena(e,l));
+  $('#resenaForm').addEventListener('submit',e=>guardarResena(e,l));
+  pintarResenasGuardadas(l);
   pintarMapa(l);
 }
 /* Fin de pintarFicha */
 
-/* Inicio de enviarResena */
-async function enviarResena(e,lugar){
+/* Inicio de leerResenasGuardadas */
+function leerResenasGuardadas(){
+  const leer=clave=>{try{const v=JSON.parse(localStorage.getItem(clave)||'[]');return Array.isArray(v)?v:[]}catch{return[]}};
+  const actuales=leer(RESENAS_KEY),anteriores=leer(RESENAS_KEY_ANTERIOR);
+  if(!anteriores.length)return actuales;
+  /* Migración suave: lo guardado antes pasa a la clave actual, sin duplicar. */
+  const claveDe=r=>[r.lugar_id||r.lugar||r.lugarNombre||'',r.nombre||'',r.texto||'',r.guardadoEn||''].join('|');
+  const vistas=new Set(actuales.map(claveDe));
+  const normalizarEstado=r=>({...r,lugarNombre:r.lugarNombre||r.lugar_nombre||'',estado:'guardada'});
+  const todas=[...actuales.map(normalizarEstado),...anteriores.filter(r=>!vistas.has(claveDe(r))).map(normalizarEstado)];
+  try{localStorage.setItem(RESENAS_KEY,JSON.stringify(todas.slice(0,50)));localStorage.removeItem(RESENAS_KEY_ANTERIOR);}catch{}
+  return todas;
+}
+/* Fin de leerResenasGuardadas */
+
+/* Inicio de pintarResenasGuardadas */
+function pintarResenasGuardadas(lugar){
+  const box=$('#resenasGuardadas');if(!box)return;
+  const mias=leerResenasGuardadas().filter(r=>String(r.lugar_id??r.lugar??'')===String(lugar.id)||r.lugarNombre===lugar.name);
+  box.innerHTML=mias.length?`<h3>Tus reseñas guardadas en este dispositivo</h3>${mias.map(r=>`
+    <article class="resena-guardada">
+      ${estrellas(Number(r.calificacion)||null,0)}
+      <p>${esc(r.texto||'')}</p>
+      <p class="note">${esc(r.nombre||'')} · Guardada en este dispositivo</p>
+    </article>`).join('')}`:'';
+}
+/* Fin de pintarResenasGuardadas */
+
+/* Inicio de guardarResena */
+function guardarResena(e,lugar){
   e.preventDefault();
   const nombre=$('#resenaNombre').value.trim(),texto=$('#resenaTexto').value.trim(),fotos=[...$('#resenaFotos').files];
   const msg=$('#resenaMsg');const error=t=>{msg.innerHTML=`<p class="aviso error">${esc(t)}</p>`;};
@@ -166,24 +199,21 @@ async function enviarResena(e,lugar){
   if(nombre.length<2)return error('Escribe tu nombre (mínimo 2 letras).');
   if(texto.length<10)return error('Tu reseña debe tener al menos 10 caracteres.');
   if(fotos.length>3)return error('Máximo 3 fotos por reseña.');
-  if(fotos.some(f=>!f.type.startsWith('image/')||f.size>5*1024*1024))return error('Las fotos deben ser imágenes de máximo 5 MB.');
+  if(fotos.some(f=>!f.type.startsWith('image/')))return error('Las fotos deben ser imágenes.');
+  /* Solo se guardan los nombres de las fotos, nunca los archivos. */
+  const resena={lugar_id:lugar.id,lugar:String(lugar.id),lugarNombre:lugar.name,lugar_nombre:lugar.name,
+    calificacion,nombre,texto,fotos:fotos.map(f=>f.name),
+    guardadoEn:new Date().toISOString(),estado:'guardada'};
   try{
-    /* La API recibe JSON validado; las fotos se suben cuando haya almacenamiento configurado. */
-    const r=await fetch('../api/resenas/crear',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({lugar:String(lugar.id),lugarNombre:lugar.name,calificacion,texto})});
-    if(r.status===401){msg.innerHTML='<p class="aviso">Para publicar tu reseña primero <a href="../cuenta/">crea tu cuenta o inicia sesión</a>. Tu texto no se perdió: sigue en el formulario.</p>';return;}
-    if(!r.ok)throw new Error('sin-backend');
-    msg.innerHTML='<p class="aviso ok">¡Gracias! Tu reseña se envió y quedará visible tras su revisión.</p>';
-    e.target.reset();calificacion=0;$('#rateBox').querySelectorAll('button').forEach(x=>x.classList.remove('on'));
-  }catch{
-    /* Sin backend NO se finge publicación: borrador local etiquetado. */
-    let borradores=[];try{borradores=JSON.parse(localStorage.getItem(BORRADOR_KEY)||'[]')}catch{}
-    borradores.unshift({lugar_id:lugar.id,lugar_nombre:lugar.name,calificacion,nombre,texto,
-      fotos:fotos.map(f=>f.name),guardadoEn:new Date().toISOString(),estado:'borrador-local-sin-publicar'});
-    localStorage.setItem(BORRADOR_KEY,JSON.stringify(borradores.slice(0,20)));
-    msg.innerHTML='<p class="aviso">Las reseñas se activan al publicar con backend. Tu reseña quedó guardada como <b>borrador local en este dispositivo</b> (sin publicar) y podrás enviarla cuando el servicio esté activo.</p>';
-  }
+    const guardadas=leerResenasGuardadas();
+    const repetida=guardadas.some(r=>String(r.lugar_id??r.lugar??'')===String(lugar.id)&&r.nombre===nombre&&r.texto===texto&&+r.calificacion===calificacion);
+    if(!repetida)localStorage.setItem(RESENAS_KEY,JSON.stringify([resena,...guardadas].slice(0,50)));
+  }catch{return error('No se pudo guardar tu reseña en este dispositivo. Inténtalo de nuevo.');}
+  msg.innerHTML=`<p class="aviso ok">¡Gracias! Tu reseña quedó guardada.${fotos.length?' Las fotos no se guardaron en este dispositivo.':''}</p>`;
+  e.target.reset();calificacion=0;$('#rateBox').querySelectorAll('button').forEach(x=>{x.classList.remove('on');x.setAttribute('aria-checked','false');});
+  pintarResenasGuardadas(lugar);
 }
-/* Fin de enviarResena */
+/* Fin de guardarResena */
 
 (async()=>{
   const [rutas,publicidad]=await Promise.all([loadJson('rutas-de-comida.json'),loadJson('publicidad.json')]);
