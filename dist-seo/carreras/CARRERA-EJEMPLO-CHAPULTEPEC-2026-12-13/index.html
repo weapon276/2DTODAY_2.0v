@@ -46,9 +46,15 @@ body { margin: 0; background: #FDFBF7; color: #18181B;
   font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
   line-height: 1.6; }
 a { color: #1D6A5E; }
-header { background: #1D6A5E; color: #fff; padding: 14px 20px; }
-header a { color: #fff; text-decoration: none; font-weight: 800; font-size: 1.25rem; }
-header nav a { font-size: .95rem; font-weight: 600; margin-left: 18px; }
+header { background: #1D6A5E; color: #fff; padding: 14px 20px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; }
+header .marca { color: #fff; text-decoration: none; font-weight: 800;
+  font-size: 1.35rem; letter-spacing: .02em; }
+header .marca span { color: #F5B027; }
+header nav { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+header nav a { color: #fff; text-decoration: none; font-size: .95rem; font-weight: 600; }
+header nav a:hover { color: #F5B027; }
+header nav a.destacado { background: #E91E63; border-radius: 999px; padding: 3px 12px; }
 main { max-width: 760px; margin: 0 auto; padding: 24px 20px 48px; }
 h1 { font-size: 1.7rem; line-height: 1.25; margin: .4em 0; }
 h2 { color: #1D6A5E; margin-top: 1.6em; }
@@ -73,23 +79,29 @@ dl.datos dt { font-weight: 700; color: #1D6A5E; }
 dl.datos dd { margin: 0; }
 .ad-slot { border: 1px dashed #d6c9a8; border-radius: 14px; padding: 18px;
   text-align: center; color: #8a7d5c; font-size: .85rem; margin: 22px 0; }
+.ad-slot .ad-etiqueta { display: block; text-transform: uppercase;
+  letter-spacing: .12em; font-size: .7rem; font-weight: 700; color: #E91E63; }
+.relacionados { display: grid; gap: 4px; }
 </style>
 </head>
 <body>
 <header>
-  <a href="../../../">2DTODAY</a>
+  <a class="marca" href="../../../">2D<span>TODAY</span></a>
   <nav>
     <a href="../../../dist-seo/hoy/">Hoy</a>
     <a href="../../../dist-seo/fin-de-semana/">Fin de semana</a>
     <a href="../../../dist-seo/conciertos/">Conciertos</a>
     <a href="../../../dist-seo/bazares/">Bazares</a>
-    <a href="../../../perfectday/">Perfect Day</a>
+    <a class="destacado" href="../../../perfectday/">Perfect Day</a>
+    <a href="../../../dist-seo/gastronomia/">Gastronomía</a>
   </nav>
 </header>
 <main>
 <h1>Carrera ejemplo 2K — Av. Chapultepec (demo) — Guadalajara, Jalisco | 2DTODAY</h1>
 <p><span class="chip">Carrera</span></p>
 
+<h2>Qué es</h2>
+<p>Carrera ejemplo 2K — Av. Chapultepec (demo) forma parte de Carrera en Guadalajara, Jalisco, dentro del directorio de 2DTODAY. Esta ficha reúne los datos publicados por su fuente para que puedas ubicarlo en el mapa y sumarlo a tu plan.</p>
 <p>EJEMPLO de la demo de 2DTODAY, no una carrera publicada: recorrido calle por calle por Av. Chapultepec Sur, Av. Hidalgo, C. Marsella y Av. La Paz, en la zona de Chapultepec, Guadalajara. Sirve para probar el resaltado de calles, los tramos y los estados Próxima / En curso / Terminada.</p>
 <dl class="datos">
 <dt>Categoría</dt><dd>Carrera</dd>
@@ -107,7 +119,17 @@ dl.datos dd { margin: 0; }
 <p>Adultos, Adolescentes</p>
 <h2>Accesibilidad</h2>
 <p>Accesibilidad no publicada por la fuente.</p>
-<aside class="ad-slot" aria-label="Publicidad">Espacio publicitario</aside>
+<h2>Cómo llegar</h2>
+<p>Av. Chapultepec Sur está en Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY para ver la ubicación exacta y trazar tu ruta; confirma horario, acceso y boletos en la fuente oficial antes de ir. <a href="../../../?openEvent=CARRERA-EJEMPLO-CHAPULTEPEC-2026-12-13">Ver el pin en el mapa de 2DTODAY</a>. <a href="https://www.google.com/maps/dir/?api=1&destination=20.6695,-103.3615" rel="noopener">Cómo llegar en tu app de mapas</a>.</p>
+<!-- TODO-PUB-ID: al confirmar Alan su pub-ID de AdSense, descomentar
+     este script, reemplazar ca-pub-XXXXXXXXXXXXXXXX por el pub-ID confirmado
+     y añadir el <ins class="adsbygoogle"> con su data-ad-slot:
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script>
+-->
+<aside class="ad-slot" aria-label="Publicidad">
+<span class="ad-etiqueta">Publicidad</span>
+Espacio publicitario de 2DTODAY
+</aside>
 <p><a class="boton" href="../../../?openEvent=CARRERA-EJEMPLO-CHAPULTEPEC-2026-12-13">Ver en el mapa</a>
 <a class="boton secundario" href="../../../perfectday/">Armar mi Perfect Day</a></p>
 
@@ -121,6 +143,7 @@ dl.datos dd { margin: 0; }
   <a href="../../../legal/terminos-y-condiciones.html">Términos y condiciones</a>
   <a href="../../../legal/aviso-legal.html">Aviso legal</a>
   <a href="../../../legal/politica-de-cookies.html">Política de cookies</a>
+  <a href="../../../dist-seo/gastronomia/">Gastronomía</a>
   <p>2DTODAY — Qué hacer hoy en Guadalajara y Jalisco.</p>
 </footer>
 </body>

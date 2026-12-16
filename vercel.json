@@ -101,6 +101,22 @@
       "destination": "/dist-seo/rutas-de-comida/:id/index.html"
     },
     {
+      "source": "/gastronomia",
+      "destination": "/gastronomia/index.html"
+    },
+    {
+      "source": "/gastronomia/",
+      "destination": "/gastronomia/index.html"
+    },
+    {
+      "source": "/cuenta",
+      "destination": "/cuenta/index.html"
+    },
+    {
+      "source": "/cuenta/",
+      "destination": "/cuenta/index.html"
+    },
+    {
       "source": "/:id",
       "destination": "/dist-seo/:id/index.html"
     }

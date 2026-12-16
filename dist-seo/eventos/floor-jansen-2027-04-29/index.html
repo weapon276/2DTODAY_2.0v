@@ -54,9 +54,15 @@ body { margin: 0; background: #FDFBF7; color: #18181B;
   font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
   line-height: 1.6; }
 a { color: #1D6A5E; }
-header { background: #1D6A5E; color: #fff; padding: 14px 20px; }
-header a { color: #fff; text-decoration: none; font-weight: 800; font-size: 1.25rem; }
-header nav a { font-size: .95rem; font-weight: 600; margin-left: 18px; }
+header { background: #1D6A5E; color: #fff; padding: 14px 20px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; }
+header .marca { color: #fff; text-decoration: none; font-weight: 800;
+  font-size: 1.35rem; letter-spacing: .02em; }
+header .marca span { color: #F5B027; }
+header nav { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+header nav a { color: #fff; text-decoration: none; font-size: .95rem; font-weight: 600; }
+header nav a:hover { color: #F5B027; }
+header nav a.destacado { background: #E91E63; border-radius: 999px; padding: 3px 12px; }
 main { max-width: 760px; margin: 0 auto; padding: 24px 20px 48px; }
 h1 { font-size: 1.7rem; line-height: 1.25; margin: .4em 0; }
 h2 { color: #1D6A5E; margin-top: 1.6em; }
@@ -81,39 +87,110 @@ dl.datos dt { font-weight: 700; color: #1D6A5E; }
 dl.datos dd { margin: 0; }
 .ad-slot { border: 1px dashed #d6c9a8; border-radius: 14px; padding: 18px;
   text-align: center; color: #8a7d5c; font-size: .85rem; margin: 22px 0; }
+.ad-slot .ad-etiqueta { display: block; text-transform: uppercase;
+  letter-spacing: .12em; font-size: .7rem; font-weight: 700; color: #E91E63; }
+.relacionados { display: grid; gap: 4px; }
 </style>
 </head>
 <body>
 <header>
-  <a href="../../../">2DTODAY</a>
+  <a class="marca" href="../../../">2D<span>TODAY</span></a>
   <nav>
     <a href="../../../dist-seo/hoy/">Hoy</a>
     <a href="../../../dist-seo/fin-de-semana/">Fin de semana</a>
     <a href="../../../dist-seo/conciertos/">Conciertos</a>
     <a href="../../../dist-seo/bazares/">Bazares</a>
-    <a href="../../../perfectday/">Perfect Day</a>
+    <a class="destacado" href="../../../perfectday/">Perfect Day</a>
+    <a href="../../../dist-seo/gastronomia/">Gastronomía</a>
   </nav>
 </header>
 <main>
 <h1>Floor Jansen — 29 de abril de 2027 en Guadalajara | 2DTODAY</h1>
 <p><span class="chip">Concierto</span></p>
 <img class="portada" src="https://aztechmetal.space/assets/gig-floor-jansen-guadalajara-2027-04-29.jpg" alt="Floor Jansen">
+<h2>Qué es</h2>
+<p>Floor Jansen es un plan clasificado en 2DTODAY como Concierto en C3 Stage, Guadalajara, Jalisco. Se realiza el jueves 29 de abril de 2027 a las 21:00. Esta ficha reúne fecha, sede, audiencia, accesibilidad y ubicación verificada para que puedas decidir y llegar sin buscar en varias páginas.</p>
+<h2>Lo que publica la fuente</h2>
 <p>Floor Jansen en Guadalajara, Hytress Tour, la exvocalista de Nightwish en solitario con banda completa. Boletos por TicketNow, general $800 y preferente $1,100 más cargos.</p>
+<h2>Cuándo y dónde</h2>
 <dl class="datos">
 <dt>Fecha</dt><dd>29 de abril de 2027 a las 21:00</dd>
 <dt>Lugar</dt><dd>C3 Stage</dd>
-<dt>Ciudad</dt><dd>Guadalajara</dd>
+<dt>Ciudad</dt><dd>Guadalajara, Jalisco</dd>
+<dt>Categoría</dt><dd>Concierto</dd>
 </dl>
 <h2>Para quién es</h2>
 <p>Adultos, Adolescentes</p>
 <h2>Accesibilidad</h2>
 <p>Accesibilidad no publicada por la fuente.</p>
-<aside class="ad-slot" aria-label="Publicidad">Espacio publicitario</aside>
+<h2>Cómo llegar</h2>
+<p>C3 Stage está en Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY para ver la ubicación exacta y trazar tu ruta; confirma horario, acceso y boletos en la fuente oficial antes de ir. <a href="../../../?openEvent=AZTECH20270429FLOORJANSEN">Ver el pin en el mapa de 2DTODAY</a>. <a href="https://www.google.com/maps/dir/?api=1&destination=20.67467,-103.36963" rel="noopener">Cómo llegar en tu app de mapas</a>.</p>
+<h2>Antes de ir</h2>
+<p>El precio no está publicado en esta ficha. Confirma horario, disponibilidad y boletos en la fuente oficial: los organizadores pueden mover o cancelar funciones y 2DTODAY no vende boletos.</p>
+<!-- TODO-PUB-ID: al confirmar Alan su pub-ID de AdSense, descomentar
+     este script, reemplazar ca-pub-XXXXXXXXXXXXXXXX por el pub-ID confirmado
+     y añadir el <ins class="adsbygoogle"> con su data-ad-slot:
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script>
+-->
+<aside class="ad-slot" aria-label="Publicidad">
+<span class="ad-etiqueta">Publicidad</span>
+Espacio publicitario de 2DTODAY
+</aside>
 
 <p><a class="boton" href="../../../?openEvent=AZTECH20270429FLOORJANSEN">Ver en el mapa</a>
 <a class="boton secundario" href="../../../perfectday/">Armar mi Perfect Day</a></p>
 <p><a href="https://aztechmetal.space/evento-floor-jansen-guadalajara-2027-04-29.html" rel="noopener">Más información en la fuente oficial</a></p>
-<p><a href="../../../dist-seo/hoy/">Ver qué hacer hoy en Guadalajara</a> · <a href="../../../dist-seo/conciertos/">Conciertos</a> · <a href="../../../perfectday/">Armar mi Perfect Day</a> · <a href="../../../">Volver al mapa</a></p>
+<h2>También te puede interesar</h2>
+<div class="relacionados"><article class="card">
+<h3><a href="../../../dist-seo/DeepPurpleenGuadalajara/">Deep Purple en Guadalajara</a></h3>
+<p><span class="chip">Música / Concierto</span></p>
+<p class="meta">16 de diciembre de 2026 · Arena Guadalajara · Guadalajara</p>
+<p>Deep Purple toca el miércoles 16 de diciembre de 2026 en Arena Guadalajara, Guadalajara. Boletos desde 750 pesos. Casi sesenta años de hard rock…</p>
+<p><a class="boton" href="../../../dist-seo/DeepPurpleenGuadalajara/">Ver ficha</a></p>
+</article>
+<article class="card">
+<h3><a href="../../../dist-seo/D4926/">Encore navideño de la Escuela de Música de Zapopan</a></h3>
+<p><span class="chip">Concierto</span></p>
+<p class="meta">16 de diciembre de 2026 · 17:00 · Foro Cometa, Parque de las Niñas y los Niños · Zapopan</p>
+<p>Encore navideño: mega recital al aire libre de las agrupaciones de la Escuela de Música de Zapopan (ensambles de percusiones, orquesta de guitarras,…</p>
+<p><a class="boton" href="../../../dist-seo/D4926/">Ver ficha</a></p>
+</article>
+<article class="card">
+<h3><a href="../../../dist-seo/NevadasMidtownJalisco24/">Nevadas Midtown Jalisco</a></h3>
+<p><span class="chip">Cultura / Evento</span></p>
+<p class="meta">16 de diciembre de 2026 · 18:00 · Midtown Jalisco · Guadalajara</p>
+<p>Esta temporada, Midtown Jalisco se transforma en un escenario donde la nieve y el encanto de la Navidad crean momentos inolvidables. 📅 Sábados y…</p>
+<p><a class="boton" href="../../../dist-seo/NevadasMidtownJalisco24/">Ver ficha</a></p>
+</article>
+<article class="card">
+<h3><a href="../../../dist-seo/Miercoles-de-Concierto-Sinfonietta-de-Zapopan-y-Coro-Municipal-de-Zapopan-N5026-2/">Miércoles de Concierto: Sinfonietta de Zapopan y Coro Municipal de Zapopan</a></h3>
+<p><span class="chip">Concierto</span></p>
+<p class="meta">16 de diciembre de 2026 · 20:00 · Centro Cultural Constitución · Zapopan</p>
+<p>Miércoles de Concierto: mega show doble con la Sinfonietta de Zapopan y el Coro Municipal de Zapopan. Miércoles 16 de diciembre, 20:00, sala de…</p>
+<p><a class="boton" href="../../../dist-seo/Miercoles-de-Concierto-Sinfonietta-de-Zapopan-y-Coro-Municipal-de-Zapopan-N5026-2/">Ver ficha</a></p>
+</article>
+<article class="card">
+<h3><a href="../../../dist-seo/lugares/monumento-a-vicente-suarez/">Monumento a Vicente Suárez</a></h3>
+<p><span class="chip">Monumentos</span></p>
+<p class="meta">Guadalajara</p>
+<p>Monumento a Vicente Suárez es un monumento en Guadalajara, Jalisco. Monumento histórico.</p>
+<p><a class="boton" href="../../../dist-seo/lugares/monumento-a-vicente-suarez/">Ver ficha</a></p>
+</article>
+<article class="card">
+<h3><a href="../../../dist-seo/lugares/libreria-jose-luis-martinez-del-fondo-de-cultura-economica/">Librería José Luis Martínez del Fondo De Cultura Económica</a></h3>
+<p><span class="chip">Bibliotecas</span></p>
+<p class="meta">Guadalajara</p>
+<p>Librería José Luis Martínez del Fondo De Cultura Económica es una biblioteca en Guadalajara, Jalisco. Biblioteca pública municipal.</p>
+<p><a class="boton" href="../../../dist-seo/lugares/libreria-jose-luis-martinez-del-fondo-de-cultura-economica/">Ver ficha</a></p>
+</article>
+<article class="card">
+<h3><a href="../../../dist-seo/lugares/monumento-a-fernando-montes-de-oca/">Monumento a Fernando Montes de Oca</a></h3>
+<p><span class="chip">Monumentos</span></p>
+<p class="meta">Guadalajara</p>
+<p>Monumento a Fernando Montes de Oca es un monumento en Guadalajara, Jalisco. Monumento histórico.</p>
+<p><a class="boton" href="../../../dist-seo/lugares/monumento-a-fernando-montes-de-oca/">Ver ficha</a></p>
+</article></div>
+<p><a href="../../../dist-seo/hoy/">Ver qué hacer hoy en Guadalajara</a> · <a href="../../../dist-seo/fin-de-semana/">Fin de semana</a> · <a href="../../../dist-seo/conciertos/">Conciertos</a> · <a href="../../../dist-seo/gastronomia/">Gastronomía</a> · <a href="../../../">Volver al mapa</a></p>
 </main>
 <footer>
   <a href="../../../">Mapa de eventos</a>
@@ -123,6 +200,7 @@ dl.datos dd { margin: 0; }
   <a href="../../../legal/terminos-y-condiciones.html">Términos y condiciones</a>
   <a href="../../../legal/aviso-legal.html">Aviso legal</a>
   <a href="../../../legal/politica-de-cookies.html">Política de cookies</a>
+  <a href="../../../dist-seo/gastronomia/">Gastronomía</a>
   <p>2DTODAY — Qué hacer hoy en Guadalajara y Jalisco.</p>
 </footer>
 </body>

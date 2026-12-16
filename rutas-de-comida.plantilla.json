@@ -1,0 +1,194 @@
+[
+  {
+    "demo": true,
+    "id": "DEMO-ruta-1",
+    "name": "DEMO - Ruta de tacos (ejemplo, no son negocios reales)",
+    "start_date": "",
+    "start_time": "",
+    "latitude": "20.6767",
+    "longitude": "-103.3475",
+    "venue_name": "DEMO - Zona Centro, Guadalajara",
+    "venue_city": "Guadalajara",
+    "zona": "Centro",
+    "ciudad": "Guadalajara",
+    "cuisine": "tacos",
+    "summary": "DEMO: así se verá una ruta de tacos pagada, con paradas numeradas y línea punteada. Paradas de ejemplo, sin negocios reales.",
+    "descripcion": "",
+    "image_url": "",
+    "url": "",
+    "category": "ruta-de-comida",
+    "categoryLabel": "Ruta de comida",
+    "color": "#E91E63",
+    "audience": {
+      "adults": false,
+      "teens": false,
+      "kids": false,
+      "bebes": false
+    },
+    "accessibility": {
+      "wheelchair": false,
+      "pet": false,
+      "smokeFree": false
+    },
+    "stops": [
+      {
+        "name": "DEMO - Negocio patrocinado 1 (ejemplo)",
+        "latitude": "20.6767",
+        "longitude": "-103.3475",
+        "is_sponsored": true,
+        "summary": "DEMO",
+        "url": ""
+      },
+      {
+        "name": "DEMO - Negocio patrocinado 2 (ejemplo)",
+        "latitude": "20.6745",
+        "longitude": "-103.3628",
+        "is_sponsored": true,
+        "summary": "DEMO",
+        "url": ""
+      },
+      {
+        "name": "DEMO - Negocio patrocinado 3 (ejemplo)",
+        "latitude": "20.6682",
+        "longitude": "-103.3865",
+        "is_sponsored": true,
+        "summary": "DEMO",
+        "url": ""
+      }
+    ],
+    "price": "",
+    "contact": "",
+    "is_sponsored": true,
+    "sponsor_level": "gold",
+    "sponsor_name": "DEMO - Patrocinador ejemplo",
+    "fuente": ""
+  },
+  {
+    "demo": true,
+    "id": "DEMO-ruta-2",
+    "name": "DEMO - Ruta de tortas ahogadas (ejemplo, no son negocios reales)",
+    "start_date": "",
+    "start_time": "",
+    "latitude": "20.6806",
+    "longitude": "-103.3406",
+    "venue_name": "DEMO - Zona Centro, Guadalajara",
+    "venue_city": "Guadalajara",
+    "zona": "Centro",
+    "ciudad": "Guadalajara",
+    "cuisine": "tortas ahogadas",
+    "summary": "DEMO: así se verá una ruta de tortas ahogadas pagada, con paradas numeradas y línea punteada. Paradas de ejemplo, sin negocios reales.",
+    "descripcion": "",
+    "image_url": "",
+    "url": "",
+    "category": "ruta-de-comida",
+    "categoryLabel": "Ruta de comida",
+    "color": "#E91E63",
+    "audience": {
+      "adults": false,
+      "teens": false,
+      "kids": false,
+      "bebes": false
+    },
+    "accessibility": {
+      "wheelchair": false,
+      "pet": false,
+      "smokeFree": false
+    },
+    "stops": [
+      {
+        "name": "DEMO - Negocio patrocinado 1 (ejemplo)",
+        "latitude": "20.6806",
+        "longitude": "-103.3406",
+        "is_sponsored": true,
+        "summary": "DEMO",
+        "url": ""
+      },
+      {
+        "name": "DEMO - Negocio patrocinado 2 (ejemplo)",
+        "latitude": "20.675",
+        "longitude": "-103.3558",
+        "is_sponsored": true,
+        "summary": "DEMO",
+        "url": ""
+      },
+      {
+        "name": "DEMO - Negocio patrocinado 3 (ejemplo)",
+        "latitude": "20.6599",
+        "longitude": "-103.3482",
+        "is_sponsored": true,
+        "summary": "DEMO",
+        "url": ""
+      }
+    ],
+    "price": "",
+    "contact": "",
+    "is_sponsored": true,
+    "sponsor_level": "gold",
+    "sponsor_name": "DEMO - Patrocinador ejemplo",
+    "fuente": ""
+  },
+  {
+    "demo": true,
+    "id": "DEMO-ruta-3",
+    "name": "DEMO - Ruta de birria (ejemplo, no son negocios reales)",
+    "start_date": "",
+    "start_time": "",
+    "latitude": "20.6876",
+    "longitude": "-103.3454",
+    "venue_name": "DEMO - Zona Centro, Guadalajara",
+    "venue_city": "Guadalajara",
+    "zona": "Centro",
+    "ciudad": "Guadalajara",
+    "cuisine": "birria",
+    "summary": "DEMO: así se verá una ruta de birria pagada, con paradas numeradas y línea punteada. Paradas de ejemplo, sin negocios reales.",
+    "descripcion": "",
+    "image_url": "",
+    "url": "",
+    "category": "ruta-de-comida",
+    "categoryLabel": "Ruta de comida",
+    "color": "#E91E63",
+    "audience": {
+      "adults": false,
+      "teens": false,
+      "kids": false,
+      "bebes": false
+    },
+    "accessibility": {
+      "wheelchair": false,
+      "pet": false,
+      "smokeFree": false
+    },
+    "stops": [
+      {
+        "name": "DEMO - Negocio patrocinado 1 (ejemplo)",
+        "latitude": "20.6876",
+        "longitude": "-103.3454",
+        "is_sponsored": true,
+        "summary": "DEMO",
+        "url": ""
+      },
+      {
+        "name": "DEMO - Negocio patrocinado 2 (ejemplo)",
+        "latitude": "20.6964",
+        "longitude": "-103.35",
+        "is_sponsored": true,
+        "summary": "DEMO",
+        "url": ""
+      },
+      {
+        "name": "DEMO - Negocio patrocinado 3 (ejemplo)",
+        "latitude": "20.70499",
+        "longitude": "-103.32817",
+        "is_sponsored": true,
+        "summary": "DEMO",
+        "url": ""
+      }
+    ],
+    "price": "",
+    "contact": "",
+    "is_sponsored": true,
+    "sponsor_level": "gold",
+    "sponsor_name": "DEMO - Patrocinador ejemplo",
+    "fuente": ""
+  }
+]

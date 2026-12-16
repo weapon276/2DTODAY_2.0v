@@ -34,4 +34,6 @@ export const CATEGORIES = {
   rutas_comida:   { color: "#EA580C", bg: "#FFEDD5", icon: "restaurant",      label: "Rutas de comida",      group: "Entretenimiento" },
 };
 export const GROUPS = ["General", "Cultura", "Aire libre", "Entretenimiento"];
+/* Inicio de catOf */
 export function catOf(key) { return CATEGORIES[key] || CATEGORIES.events; }
+/* Fin de catOf */

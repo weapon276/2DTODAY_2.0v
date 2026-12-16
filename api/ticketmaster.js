@@ -13,11 +13,13 @@ const ALLOWED_ORIGINS = new Set([
   "https://2dtoday.com.mx",
 ]);
 
+/* Inicio de numero */
 function numero(query, nombre, porDefecto, min, max) {
   const valor = Number(query[nombre]);
   if (!Number.isFinite(valor) || valor < min || valor > max) return porDefecto;
   return valor;
 }
+/* Fin de numero */
 
 export default async function handler(req, res) {
   const origin = req.headers?.origin;

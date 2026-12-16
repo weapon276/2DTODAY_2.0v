@@ -54,9 +54,15 @@ body { margin: 0; background: #FDFBF7; color: #18181B;
   font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
   line-height: 1.6; }
 a { color: #1D6A5E; }
-header { background: #1D6A5E; color: #fff; padding: 14px 20px; }
-header a { color: #fff; text-decoration: none; font-weight: 800; font-size: 1.25rem; }
-header nav a { font-size: .95rem; font-weight: 600; margin-left: 18px; }
+header { background: #1D6A5E; color: #fff; padding: 14px 20px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; }
+header .marca { color: #fff; text-decoration: none; font-weight: 800;
+  font-size: 1.35rem; letter-spacing: .02em; }
+header .marca span { color: #F5B027; }
+header nav { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+header nav a { color: #fff; text-decoration: none; font-size: .95rem; font-weight: 600; }
+header nav a:hover { color: #F5B027; }
+header nav a.destacado { background: #E91E63; border-radius: 999px; padding: 3px 12px; }
 main { max-width: 760px; margin: 0 auto; padding: 24px 20px 48px; }
 h1 { font-size: 1.7rem; line-height: 1.25; margin: .4em 0; }
 h2 { color: #1D6A5E; margin-top: 1.6em; }
@@ -81,39 +87,110 @@ dl.datos dt { font-weight: 700; color: #1D6A5E; }
 dl.datos dd { margin: 0; }
 .ad-slot { border: 1px dashed #d6c9a8; border-radius: 14px; padding: 18px;
   text-align: center; color: #8a7d5c; font-size: .85rem; margin: 22px 0; }
+.ad-slot .ad-etiqueta { display: block; text-transform: uppercase;
+  letter-spacing: .12em; font-size: .7rem; font-weight: 700; color: #E91E63; }
+.relacionados { display: grid; gap: 4px; }
 </style>
 </head>
 <body>
 <header>
-  <a href="../../">2DTODAY</a>
+  <a class="marca" href="../../">2D<span>TODAY</span></a>
   <nav>
     <a href="../../dist-seo/hoy/">Hoy</a>
     <a href="../../dist-seo/fin-de-semana/">Fin de semana</a>
     <a href="../../dist-seo/conciertos/">Conciertos</a>
     <a href="../../dist-seo/bazares/">Bazares</a>
-    <a href="../../perfectday/">Perfect Day</a>
+    <a class="destacado" href="../../perfectday/">Perfect Day</a>
+    <a href="../../dist-seo/gastronomia/">Gastronomía</a>
   </nav>
 </header>
 <main>
 <h1>El arte de la contemplación (taller de escritura creativa) — 19 de diciembre de 2026 en Guadalajara | 2DTODAY</h1>
 <p><span class="chip">Museo</span></p>
 <img class="portada" src="https://lh3.googleusercontent.com/rd-d/ALs6j_EkEdvMZdr2nA6xyi0jvx0pbzGeWf8hVTG2FdaiCp_mhQwrNAOLRrljxy21Q-ORCCbipsWR9Tz6rVNWfYVQNTi1ri47k6RL9qdhYyupp857pqx9FLNcBvM4k6xkauBGGrMWJot1YdOPhl19ScmjqBJqEA5oalaxuvBPGcA6PpOgN9SfUxKe9DQXrzQLgO38ch6BQDqbuJP2BaWG4heyM__u1KYqg2u60dQ03Wfq5Mbf7luz_uhRoZK2vro9688elgApDUDsQKcG7bQXemG7MssNro-Si0EknhrQT5w8rJ5Vw3NfKaQDVMRXLNAR_TEX3kpOe6bYUKBYwmDnMoEjv364auKwwN3P8Hc9mi1p6CmKr_LnK7LzZkYT1RitHkHU6B-tA3corkuRFfqfb1Ak4xzpa4hyMfaXkRWCgUXCr7mlBdVBBw5hGEdCgkn-wxYVAFvsEaEsg0NOnRG5ifG_JZ7E3m06J8yvEfdmrm8cWq52hxJsRxZS3vaWTpmZzkqWeyICzEjIl2Jw7reaxqoGY8bvU5ZFJftJSgK-F0paGjvd1thyp2XrlG1ymH-jo3sSUwKuoBB0sCybVTOm-fgcsgC_UeXVOrlgo4kVishsHhsiFh9BoBISnxd-ZDSHZTeB1dpsIdjukMsmil1ROFg_rgfKxSh4E-WiF1cK9gdO35M86tRbbT3TjqTVh1Nuij9e7I9ILnhv_tEbP0Did1BVKOo_AyroOoXvOpZjyCS_wl_XewnDw3VQcmyMDxjL1wP0fvMUU3ohEZtIMoBByc5XMYkbLdhYQVgVQs21g8UA-7H_mDYQFgan1UlW6mevOEYauzrb38Z6FeHjRaEID_ExiRsXTR1qwO-QaxQxwiMKicJ52Chwyx1eHn9aWcoa4YPrYHlmLd11RZ9VILVgq2fKcwMZgYaoHYSUDXYfw6VJKy5hsJjYAiOrIXs9_W-h6boINFsye-mDbTr2vleQbkodl5LhKZM6-m9iIFE59VvpHA3G582bjSa75MfW_zGTQWNKk_5B6KFVndtVpVWwrMT2AsR6EuZ7gMvj5n7LepWqC-1vMi7CrSGkCZjjxAIhGvGM-E7Tsz0DG2eB9n7JD5oG34dl9tP76mi6gdb_xIqid6u3x6mwy1-CdlFzvm6n51h8rRJCt2ke8a4y8ihPq1GpJGdpxXXLK96TY7Lb1h-oCXrg6esObsU7C22q3hbrcssoKPjOHhlFZO5xR9vfVhZ6TIG7UUmGJGpIyM2klIGaFQXDeG4tHgveS4Q=w1365-h917?auditContext=forDisplay" alt="El arte de la contemplación (taller de escritura creativa)">
+<h2>Qué es</h2>
+<p>El arte de la contemplación (taller de escritura creativa) es un plan clasificado en 2DTODAY como Museo en Plataforma GDL, Guadalajara, Jalisco. Se realiza el sábado 19 de diciembre de 2026 a las 11:00. Esta ficha reúne fecha, sede, audiencia, accesibilidad y ubicación verificada para que puedas decidir y llegar sin buscar en varias páginas.</p>
+<h2>Lo que publica la fuente</h2>
 <p>«El arte de la contemplación», taller de escritura creativa con Alejandro Jiménez: recorrido por las exposiciones del edificio y ejercicios de contemplación, observación e imaginación para traducir la experiencia visual en estructura narrativa. Sábado 19 de diciembre, 11:00, Plataforma GDL, Ottawa 1725, Providencia, Guadalajara. Actividad gratuita con registro (link en historias destacadas).</p>
+<h2>Cuándo y dónde</h2>
 <dl class="datos">
 <dt>Fecha</dt><dd>19 de diciembre de 2026 a las 11:00</dd>
 <dt>Lugar</dt><dd>Plataforma GDL</dd>
-<dt>Ciudad</dt><dd>Guadalajara</dd>
+<dt>Ciudad</dt><dd>Guadalajara, Jalisco</dd>
+<dt>Categoría</dt><dd>Museo</dd>
 </dl>
 <h2>Para quién es</h2>
 <p>Adultos, Adolescentes</p>
 <h2>Accesibilidad</h2>
 <p>Espacio libre de humo, Acceso para silla de ruedas</p>
-<aside class="ad-slot" aria-label="Publicidad">Espacio publicitario</aside>
+<h2>Cómo llegar</h2>
+<p>Plataforma GDL está en Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY para ver la ubicación exacta y trazar tu ruta; confirma horario, acceso y boletos en la fuente oficial antes de ir. <a href="../../?openEvent=D5126">Ver el pin en el mapa de 2DTODAY</a>. <a href="https://www.google.com/maps/dir/?api=1&destination=20.70338,-103.37898" rel="noopener">Cómo llegar en tu app de mapas</a>.</p>
+<h2>Antes de ir</h2>
+<p>El precio no está publicado en esta ficha. Confirma horario, disponibilidad y boletos en la fuente oficial: los organizadores pueden mover o cancelar funciones y 2DTODAY no vende boletos.</p>
+<!-- TODO-PUB-ID: al confirmar Alan su pub-ID de AdSense, descomentar
+     este script, reemplazar ca-pub-XXXXXXXXXXXXXXXX por el pub-ID confirmado
+     y añadir el <ins class="adsbygoogle"> con su data-ad-slot:
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script>
+-->
+<aside class="ad-slot" aria-label="Publicidad">
+<span class="ad-etiqueta">Publicidad</span>
+Espacio publicitario de 2DTODAY
+</aside>
 
 <p><a class="boton" href="../../?openEvent=D5126">Ver en el mapa</a>
 <a class="boton secundario" href="../../perfectday/">Armar mi Perfect Day</a></p>
 <p><a href="https://www.instagram.com/p/DgtQO_Tql__/" rel="noopener">Más información en la fuente oficial</a></p>
-<p><a href="../../dist-seo/hoy/">Ver qué hacer hoy en Guadalajara</a> · <a href="../../dist-seo/conciertos/">Conciertos</a> · <a href="../../perfectday/">Armar mi Perfect Day</a> · <a href="../../">Volver al mapa</a></p>
+<h2>También te puede interesar</h2>
+<div class="relacionados"><article class="card">
+<h3><a href="../../dist-seo/Exposicin8220AxolotesdeJalisco8221enelMu43/">Exposición “Axolotes de Jalisco” en el Museo de Paleontología</a></h3>
+<p><span class="chip">Museo</span></p>
+<p class="meta">16 de diciembre de 2026 · Guadalajara</p>
+<p>La exposición “Axolotes de Jalisco” estará del 🗓️ sábado 19 de septiembre hasta el mes de enero de 2027 en el Museo de Paleontología “Federico A.…</p>
+<p><a class="boton" href="../../dist-seo/Exposicin8220AxolotesdeJalisco8221enelMu43/">Ver ficha</a></p>
+</article>
+<article class="card">
+<h3><a href="../../dist-seo/HongosseresocultosyomnipresentesenelMuse21/">Hongos: seres ocultos y omnipresentes en el Museo de Paleontología</a></h3>
+<p><span class="chip">Museo</span></p>
+<p class="meta">16 de diciembre de 2026 · Guadalajara</p>
+<p>La exposición “Hongos: Seres Ocultos y Omnipresentes” estará a partir 🗓️ sábado 21 de noviembre de 2026 en el Museo de Paleontología “Federico A.…</p>
+<p><a class="boton" href="../../dist-seo/HongosseresocultosyomnipresentesenelMuse21/">Ver ficha</a></p>
+</article>
+<article class="card">
+<h3><a href="../../dist-seo/D7826/">Recorrido guiado «Bethlehem Reborn» en JAPI</a></h3>
+<p><span class="chip">Museo</span></p>
+<p class="meta">16 de diciembre de 2026 · 16:30 · Jalisco Paseo Interactivo (JAPI) · Zapopan</p>
+<p>Recorrido guiado por la exposición «Bethlehem Reborn. Palestina: Las maravillas de la Natividad» en la sala de exposiciones temporales del JAPI, en…</p>
+<p><a class="boton" href="../../dist-seo/D7826/">Ver ficha</a></p>
+</article>
+<article class="card">
+<h3><a href="../../dist-seo/D7526/">Tejiendo la tradición: tiempo de Navidad (inauguración)</a></h3>
+<p><span class="chip">Museo</span></p>
+<p class="meta">16 de diciembre de 2026 · 18:00 · Museo Regional de Guadalajara · Guadalajara</p>
+<p>Inauguración de la exposición temporal «Tejiendo la tradición: tiempo de Navidad» en el Museo Regional de Guadalajara, con presentación especial del…</p>
+<p><a class="boton" href="../../dist-seo/D7526/">Ver ficha</a></p>
+</article>
+<article class="card">
+<h3><a href="../../dist-seo/lugares/biblioteca-manuel-sandoval-vallarta/">Biblioteca Manuel Sandoval Vallarta</a></h3>
+<p><span class="chip">Bibliotecas</span></p>
+<p class="meta">Guadalajara</p>
+<p>Biblioteca Manuel Sandoval Vallarta es una biblioteca en Guadalajara, Jalisco. Biblioteca del CETI Colomos.</p>
+<p><a class="boton" href="../../dist-seo/lugares/biblioteca-manuel-sandoval-vallarta/">Ver ficha</a></p>
+</article>
+<article class="card">
+<h3><a href="../../dist-seo/lugares/monumento-a-pepe-guizar/">Monumento A Pepe Guizar</a></h3>
+<p><span class="chip">Monumentos</span></p>
+<p class="meta">Guadalajara</p>
+<p>Monumento A Pepe Guizar es un monumento en Guadalajara, Jalisco. Atracción turística.</p>
+<p><a class="boton" href="../../dist-seo/lugares/monumento-a-pepe-guizar/">Ver ficha</a></p>
+</article>
+<article class="card">
+<h3><a href="../../dist-seo/lugares/monumento-a-francisco-primo-de-verdad-y-ramos/">Monumento a Francisco Primo de Verdad y Ramos</a></h3>
+<p><span class="chip">Monumentos</span></p>
+<p class="meta">Guadalajara</p>
+<p>Monumento a Francisco Primo de Verdad y Ramos es un monumento en Guadalajara, Jalisco. Monumento histórico.</p>
+<p><a class="boton" href="../../dist-seo/lugares/monumento-a-francisco-primo-de-verdad-y-ramos/">Ver ficha</a></p>
+</article></div>
+<p><a href="../../dist-seo/hoy/">Ver qué hacer hoy en Guadalajara</a> · <a href="../../dist-seo/fin-de-semana/">Fin de semana</a> · <a href="../../dist-seo/conciertos/">Conciertos</a> · <a href="../../dist-seo/gastronomia/">Gastronomía</a> · <a href="../../">Volver al mapa</a></p>
 </main>
 <footer>
   <a href="../../">Mapa de eventos</a>
@@ -123,6 +200,7 @@ dl.datos dd { margin: 0; }
   <a href="../../legal/terminos-y-condiciones.html">Términos y condiciones</a>
   <a href="../../legal/aviso-legal.html">Aviso legal</a>
   <a href="../../legal/politica-de-cookies.html">Política de cookies</a>
+  <a href="../../dist-seo/gastronomia/">Gastronomía</a>
   <p>2DTODAY — Qué hacer hoy en Guadalajara y Jalisco.</p>
 </footer>
 </body>

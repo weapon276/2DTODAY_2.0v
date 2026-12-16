@@ -11,6 +11,7 @@
    - Si route_status es "por confirmar", NO se pinta ruta: solo el pin
      del recinto. Nunca se inventa una ruta. */
 
+/* Inicio de estadoCarrera */
 export function estadoCarrera(carrera, ahora = new Date()) {
   const inicio = new Date(`${carrera.start_date}T${carrera.start_time || "00:00"}:00-06:00`);
   const fin = new Date(`${carrera.end_date || carrera.start_date}T${carrera.end_time || "23:59"}:00-06:00`);
@@ -18,17 +19,23 @@ export function estadoCarrera(carrera, ahora = new Date()) {
   if (ahora > fin) return "Terminada";
   return "En curso";
 }
+/* Fin de estadoCarrera */
 
+/* Inicio de carreraActiva */
 export function carreraActiva(carrera, ahora = new Date()) {
   return estadoCarrera(carrera, ahora) !== "Terminada";
 }
+/* Fin de carreraActiva */
 
+/* Inicio de tieneRuta */
 export function tieneRuta(carrera) {
   const coords = carrera.route?.coordinates || [];
   return (carrera.route_status || "").toLowerCase() !== "por confirmar" && coords.length >= 2;
 }
+/* Fin de tieneRuta */
 
 /* Distancia real (Haversine) de una geometría, en km. */
+/* Inicio de distanciaKm */
 export function distanciaKm(coords) {
   const R = 6371;
   let total = 0;
@@ -40,12 +47,16 @@ export function distanciaKm(coords) {
   }
   return total;
 }
+/* Fin de distanciaKm */
 
+/* Inicio de distanciaTotalCarrera */
 export function distanciaTotalCarrera(carrera) {
   return distanciaKm(carrera.route?.coordinates || []);
 }
+/* Fin de distanciaTotalCarrera */
 
 /* Pinta las rutas activas en el mapa. Devuelve los ids de capa creados. */
+/* Inicio de pintarCarreras */
 export function pintarCarreras(map, carreras, ahora = new Date()) {
   if (!map || typeof map.isStyleLoaded === "function" && !map.isStyleLoaded()) return [];
   const capas = [];
@@ -85,8 +96,10 @@ export function pintarCarreras(map, carreras, ahora = new Date()) {
   }
   return capas;
 }
+/* Fin de pintarCarreras */
 
 /* Resalta un tramo en amarillo #F5B027 y apaga los demás de esa carrera. */
+/* Inicio de resaltarTramo */
 export function resaltarTramo(map, carreraId, indiceTramo) {
   document.querySelectorAll("[data-tramo]").forEach((el) => el.classList.remove("active"));
   for (let i = 0; i < 20; i++) {
@@ -96,8 +109,10 @@ export function resaltarTramo(map, carreraId, indiceTramo) {
   const el = document.querySelector(`[data-carrera="${carreraId}"][data-tramo="${indiceTramo}"]`);
   if (el) el.classList.add("active");
 }
+/* Fin de resaltarTramo */
 
 /* Oculta todas las rutas (al terminar su ventana, las calles se liberan). */
+/* Inicio de ocultarCarreras */
 export function ocultarCarreras(map, carreras) {
   for (const c of carreras) {
     const id = `carrera-${c.id}`;
@@ -110,8 +125,10 @@ export function ocultarCarreras(map, carreras) {
     });
   }
 }
+/* Fin de ocultarCarreras */
 
 /* Marcadores HTML de salida (A, verde) y meta (magenta). */
+/* Inicio de crearPinSalidaMeta */
 export function crearPinSalidaMeta(maplibre, map, carrera) {
   const coords = carrera.route?.coordinates || [];
   if (!tieneRuta(carrera) || !coords.length) return [];
@@ -126,3 +143,4 @@ export function crearPinSalidaMeta(maplibre, map, carrera) {
     new maplibre.Marker({ element: meta }).setLngLat(coords[coords.length - 1]).addTo(map),
   ];
 }
+/* Fin de crearPinSalidaMeta */

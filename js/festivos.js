@@ -3,7 +3,9 @@
    Adaptación v2: el mapa es MapLibre con estilo propio, así que el tema
    festivo tiñe splash/banner/confetti/UI y NO usa el estilo de Google. */
 let currentLang = 'es';
+/* Inicio de setFestiveLang */
 export function setFestiveLang(l){ currentLang=l||'es'; }
+/* Fin de setFestiveLang */
 export const FESTIVE_THEMES = {
   default: {
     id: 'default', name: '2DTODAY', icon: 'location_city',
@@ -239,23 +241,30 @@ banner: { es: '🎅 Feliz Navidad · Te desea 2DTODAY', en: '🎅 Merry Christma
 
 
 let currentFestiveTheme = FESTIVE_THEMES.default;
+/* Inicio de getCurrentFestiveTheme */
 export function getCurrentFestiveTheme(){ return currentFestiveTheme; }
+/* Fin de getCurrentFestiveTheme */
+/* Inicio de getTheme */
 export function getTheme(key) {
   return FESTIVE_THEMES[key] || FESTIVE_THEMES.default;
 }
+/* Fin de getTheme */
 
+/* Inicio de getNthWeekdayOfMonth */
 export function getNthWeekdayOfMonth(year, month, weekday, nth) {
   const firstDay = new Date(year, month, 1);
   let dayOffset = (weekday - firstDay.getDay() + 7) % 7;
   const day = 1 + dayOffset + (nth - 1) * 7;
   return new Date(year, month, day);
 }
+/* Fin de getNthWeekdayOfMonth */
 
 /**
  * IMPORTANTE: getMonth() es 0-indexado.
  * 0=Enero, 1=Febrero, 2=Marzo, 3=Abril, 4=Mayo, 5=Junio,
  * 6=Julio, 7=Agosto, 8=Septiembre, 9=Octubre, 10=Noviembre, 11=Diciembre
  */
+/* Inicio de detectFestiveTheme */
 export function detectFestiveTheme() {
   const now = new Date();
   const year = now.getFullYear();
@@ -314,7 +323,9 @@ export function detectFestiveTheme() {
 
   return FESTIVE_THEMES.default;
 }
+/* Fin de detectFestiveTheme */
 
+/* Inicio de applyFestiveTheme */
 export function applyFestiveTheme(theme) {
   // ⬇️ GUARD: si llega undefined/null/objeto inválido, usamos default
   if (!theme || !theme.colors) theme = FESTIVE_THEMES.default;
@@ -364,7 +375,9 @@ export function applyFestiveTheme(theme) {
   generateConfetti(theme);
   /* v2 MapLibre: estilo propio, sin updateMapStyles de Google */
 }
+/* Fin de applyFestiveTheme */
 
+/* Inicio de updateFestiveBanner */
 export function updateFestiveBanner(theme) {
   const banner = document.getElementById('festiveBanner');
   const bannerIcon = document.getElementById('festiveBannerIcon');
@@ -378,7 +391,9 @@ export function updateFestiveBanner(theme) {
     banner.classList.remove('show');
   }
 }
+/* Fin de updateFestiveBanner */
 
+/* Inicio de generateConfetti */
 export function generateConfetti(theme) {
   const container = document.getElementById('festiveConfetti');
   if (!container) return;
@@ -411,4 +426,5 @@ export function generateConfetti(theme) {
     container.appendChild(piece);
   }
 }
+/* Fin de generateConfetti */
 

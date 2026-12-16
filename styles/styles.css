@@ -2588,7 +2588,6 @@ body.sidebar-open .view-btns{left:416px}
 @media (max-width:767px){
   .sidebar,.sidebar-right{width:min(400px,92vw)}
   .header-actions .icon-btn{width:48px;height:48px}
-  #btn-prueba-push,#btn-cuenta{display:none}
   .main-categories{right:12px}
   .help-fab{right:12px}
   .view-btns{left:12px;bottom:calc(16px + var(--safe-bottom))}
@@ -2733,3 +2732,92 @@ body.escapaditas-closed .sidebar-right{transform:translateX(105%)!important;visi
 #submenu,#helpPanel,#sidebarRight{pointer-events:none}
 #submenu.open,#helpPanel.open,#sidebarRight.open{pointer-events:auto}
 /* #viewMenu NO: su botón Ver Guadalajara/Jalisco debe ser tocable siempre */
+
+/* ===== 16 dic 2026 (v13): pines constantes, sidebar compacta, cookies =====
+   1) PINES TAMAÑO CONSTANTE: px fijos en pantalla a cualquier zoom.
+      Sin escala por zoom en ningún sitio: el único transform del pin es
+      su rotación de gota; hover/active tampoco escalan pines. Los
+      marcadores se crean con pitchAlignment 'viewport' (js/app.js). */
+.pin{width:38px!important;height:38px!important;flex:0 0 auto;transform:rotate(-45deg)}
+.pin .ms{font-size:20px!important;transform:rotate(45deg)}
+.pin.lugar{width:32px!important;height:32px!important;transform:none}
+.pin.lugar .ms{font-size:18px!important;transform:none}
+.pin.sponsored-ad{width:46px!important;height:46px!important}
+.pin-salida,.pin-meta{width:34px!important;height:34px!important;flex:0 0 auto;transform:none}
+.food-stop-pin{width:34px!important;height:34px!important;flex:0 0 auto}
+.map-pin-category:hover,.map-pin-fav:hover{transform:none}
+.maplibregl-marker{flex:0 0 auto}
+
+/* 2) SIDEBAR-TOP COMPACTA: botones chicos, events-scroll con altura
+      real (flex:1 + min-height:0) y varias tarjetas visibles en celular.
+      En el scroll solo eventos y publicidad (sin cat-groups). */
+.sidebar-top{flex:0 0 auto;padding:8px 12px 7px!important}
+.sidebar-top .brand{margin-bottom:6px!important;gap:8px;padding:4px 8px 4px 4px}
+.sidebar-top .brand-logo{width:32px!important;height:32px!important}
+.sidebar-top .brand-text h1{font-size:15px!important}
+.sidebar-top .brand-text p{font-size:10.5px!important}
+.sidebar-top .close-btn{width:30px!important;height:30px!important}
+.sidebar-meta-row{margin-bottom:6px!important}
+.sidebar-top .search-field{height:36px!important;margin-bottom:6px!important}
+.sidebar-top .gps-button{height:38px!important;min-height:38px!important;margin-bottom:6px!important;font-size:13px!important;gap:7px;border-radius:12px}
+.sidebar-top .gps-button .ms{font-size:19px}
+.sidebar-top .perfectday-button{min-height:38px!important;height:38px!important;padding:4px 10px!important;margin-bottom:6px!important;gap:8px;border-radius:12px}
+.sidebar-top .perfectday-button b{font-size:13px!important;line-height:1.15}
+.sidebar-top .perfectday-button small{font-size:9.5px!important;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sidebar-top .perfectday-button .ms{font-size:19px}
+.sidebar-top .ads-button{height:38px!important;min-height:38px!important;margin-bottom:0!important;padding:0 10px!important;border-radius:12px}
+.events-scroll{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;display:block!important;padding:0 0 10px!important}
+#sidebarEvents .panel-head{padding:6px 12px 2px!important}
+#sidebarEvents .panel-head h2{font-size:15px}
+.sponsored-sticky{top:0;padding:3px 10px 4px}
+.sponsored-sticky-ad{padding:5px 10px;font-size:11px}
+#sidebarEvents .date-chips{position:static;padding:4px 10px 2px!important}
+#list{overflow:visible!important;padding:6px 10px 12px!important;gap:8px!important}
+.event-card{min-height:0!important}
+.event-photo{width:72px!important}
+.event-body{padding:9px 11px!important;gap:4px!important}
+.event-title{font-size:14px!important}
+.event-description{-webkit-line-clamp:1!important}
+.icon-chip{width:21px!important;height:21px!important}
+.icon-chip svg{width:13px!important;height:13px!important}
+.event-action-buttons{margin-top:5px!important;padding-top:5px!important}
+.event-action-btn{padding:4px 6px!important;font-size:9.5px!important}
+.app-footer{max-height:60px!important;padding:5px 8px!important;gap:3px 8px!important}
+.footer-social-icon{width:19px!important;height:19px!important}
+.footer-nav-link{display:inline-flex;align-items:center;gap:3px;font-weight:800;color:var(--primary)!important;text-decoration:none}
+.footer-nav-link .ms{font-size:14px}
+@media(max-width:767px){
+  .sidebar-top{padding:7px 10px 6px!important}
+  .sidebar-top .gps-button,.sidebar-top .perfectday-button,.sidebar-top .ads-button{height:37px!important;min-height:37px!important}
+  .event-photo{width:60px!important}
+  .app-footer{max-height:54px!important}
+  .footer-links{font-size:9px!important;gap:4px!important}
+}
+
+/* 3) CALENDARIO: días pasados atenuados y no seleccionables. */
+.cal-day.past,.cal-day:disabled{opacity:.32;color:var(--text-3);cursor:not-allowed;text-decoration:line-through}
+.cal-day.other-month{text-decoration:none}
+.calendar-nav:disabled{opacity:.3;cursor:not-allowed}
+
+/* 4) VISTA POR ESTADOS: Jalisco activo, otros próximamente. */
+.view-menu-options{flex-direction:column;align-items:stretch;gap:4px;background:var(--surface);border:1px solid var(--outline);border-radius:18px;padding:8px;box-shadow:var(--shadow-3);min-width:220px}
+.view-menu-options button{width:100%;justify-content:flex-start;box-shadow:none;border-color:transparent;padding:8px 11px;font-size:13px}
+.view-menu-options button:disabled{opacity:.45;cursor:not-allowed}
+.view-menu-state-label{font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--text-3);padding:5px 8px 2px}
+.view-soon{margin-left:auto;font-size:9.5px;font-weight:800;color:var(--text-3);background:var(--surface-2);border-radius:999px;padding:2px 7px}
+
+/* 5) AVISO DE COOKIES */
+.cookie-banner{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + var(--safe-bottom));z-index:4600;width:min(560px,calc(100vw - 24px));display:flex;gap:10px;align-items:center;background:var(--surface);color:var(--text);border:1px solid var(--outline);border-radius:18px;box-shadow:var(--shadow-4);padding:12px 14px;font-size:12.5px;line-height:1.45}
+.cookie-banner[hidden]{display:none!important}
+.cookie-icon{color:var(--secondary);font-size:26px;flex:0 0 auto}
+.cookie-banner p{flex:1;min-width:0}
+.cookie-banner a{font-weight:800}
+.cookie-actions{display:flex;gap:7px;flex:0 0 auto}
+.cookie-btn{border-radius:999px;padding:8px 13px;font:inherit;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap}
+.cookie-btn-essential{background:var(--surface);color:var(--text-2);border:1px solid var(--outline-strong)}
+.cookie-btn-accept{background:var(--primary);color:#fff;border:1px solid var(--primary)}
+@media(max-width:560px){
+  .cookie-banner{flex-wrap:wrap;bottom:calc(70px + var(--safe-bottom))}
+  .cookie-actions{width:100%}
+  .cookie-btn{flex:1}
+}

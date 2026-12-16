@@ -42,6 +42,7 @@ export const ACCESSIBILITY_CATEGORIES = {
   smokeFree:  { key: 'smokeFree',  label: 'Libre de humo',   icon: 'smoke_free',  color: '#F59E0B', bg: '#FEF3C7' }
 };
 
+/* Inicio de detectEventAudiences */
 export function detectEventAudiences(event) {
   if (event.audience && typeof event.audience === 'object') {
     return {
@@ -79,7 +80,9 @@ export function detectEventAudiences(event) {
   
   return audiences;
 }
+/* Fin de detectEventAudiences */
 
+/* Inicio de detectEventAccessibility */
 export function detectEventAccessibility(event) {
   if (event.accessibility && typeof event.accessibility === 'object') {
     return {
@@ -95,6 +98,8 @@ export function detectEventAccessibility(event) {
     smokeFree: !!event.smokeFree
   };
 }
+/* Fin de detectEventAccessibility */
+/* Inicio de buildIconRow */
 export function buildIconRow(audiences, accessibility) {
   const audienceIcons = Object.entries(AGE_CATEGORIES).map(([key, cat]) => {
     const isActive = audiences[key];
@@ -112,4 +117,5 @@ export function buildIconRow(audiences, accessibility) {
   
   return `<div class="icon-row">${audienceIcons}<span class="icon-divider"></span>${accessIcons}</div>`;
 }
+/* Fin de buildIconRow */
 

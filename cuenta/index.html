@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="es-MX" data-theme="light">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Mi cuenta | 2DTODAY</title>
+<meta name="description" content="Tu cuenta 2DTODAY: tus Perfect Day, salidas en grupo con código, viajes y reseñas de Guadalajara y Jalisco.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="canonical" href="https://www.2dtoday.com.mx/cuenta">
+<meta name="theme-color" content="#1D6A5E">
+<link rel="manifest" href="../manifest.json"><link rel="icon" type="image/png" href="../logo.png">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+<style>
+:root{--verde:#1D6A5E;--amarillo:#F5B027;--rosa:#E91E63;--azul:#2979FF;--menta:#10B981;--fondo:#FDFBF7;--texto:#17352f;--suave:#5c726c;--borde:#e7e0d2}
+*{box-sizing:border-box}body{margin:0;font-family:"Plus Jakarta Sans",system-ui,sans-serif;background:var(--fondo);color:var(--texto)}
+.material-symbols-rounded{font-variation-settings:"FILL" 0,"wght" 600,"GRAD" 0,"opsz" 24;vertical-align:-5px}
+header{display:flex;align-items:center;gap:12px;padding:14px 18px;background:var(--verde);color:#fff;position:sticky;top:0;z-index:5}
+header img{width:40px;height:40px;border-radius:12px;background:#fff;object-fit:contain}
+header h1{font-size:1.15rem;margin:0;flex:1}header a{color:#fff;text-decoration:none;font-weight:700;font-size:.92rem}
+main{max-width:960px;margin:0 auto;padding:18px 16px 48px;display:grid;gap:16px}
+.aviso{background:#fff7e0;border:1px solid var(--amarillo);border-radius:16px;padding:12px 16px;font-size:.93rem}
+.aviso strong{color:#8a6100}.oculto{display:none!important}
+.card{background:#fff;border:1px solid var(--borde);border-radius:20px;padding:18px;box-shadow:0 2px 10px rgba(29,106,94,.06)}
+.card h2{margin:0 0 6px;font-size:1.08rem}.card p{color:var(--suave);margin:0 0 12px;font-size:.93rem}
+.tabs{display:flex;gap:8px;margin-bottom:14px}
+.tabs button{flex:1;padding:11px;border-radius:14px;border:2px solid var(--borde);background:#fff;font:inherit;font-weight:800;cursor:pointer;color:var(--suave)}
+.tabs button.activo{border-color:var(--verde);color:var(--verde);background:#eaf5f2}
+label{display:block;font-weight:700;font-size:.88rem;margin:12px 0 5px}
+input,textarea{width:100%;padding:12px 14px;border:1.5px solid var(--borde);border-radius:14px;font:inherit;background:#fff}
+input:focus,textarea:focus{outline:3px solid rgba(41,121,255,.35);border-color:var(--azul)}
+.btn{display:inline-flex;align-items:center;gap:7px;border:0;border-radius:14px;padding:12px 18px;font:inherit;font-weight:800;cursor:pointer;text-decoration:none;margin-top:14px}
+.btn-verde{background:var(--verde);color:#fff}.btn-amarillo{background:var(--amarillo);color:#4a3500}
+.btn-rosa{background:var(--rosa);color:#fff}.btn-azul{background:var(--azul);color:#fff}
+.btn-borde{background:#fff;border:2px solid var(--borde);color:var(--texto)}
+.btn[disabled]{opacity:.55;cursor:wait}
+.msg{margin-top:12px;font-weight:700;font-size:.92rem}.msg.error{color:#b00020}.msg.ok{color:var(--verde)}
+.grid{display:grid;gap:16px}@media(min-width:760px){.grid{grid-template-columns:1fr 1fr}}
+.acciones{display:grid;gap:10px}@media(min-width:620px){.acciones{grid-template-columns:1fr 1fr}}
+.accion{display:flex;gap:12px;align-items:flex-start;background:#fff;border:1px solid var(--borde);border-radius:18px;padding:16px;text-decoration:none;color:inherit}
+.accion .material-symbols-rounded{font-size:30px}.accion b{display:block}.accion span{color:var(--suave);font-size:.9rem}
+.lista{display:grid;gap:10px}.item{border:1px solid var(--borde);border-radius:14px;padding:12px 14px}
+.item b{display:block}.item small{color:var(--suave)}
+.codigo{font-size:1.7rem;font-weight:800;letter-spacing:.22em;color:var(--verde);text-align:center;padding:8px;background:#eaf5f2;border-radius:14px}
+.chip{display:inline-block;padding:2px 10px;border-radius:999px;background:#eaf5f2;color:var(--verde);font-size:.78rem;font-weight:800}
+.chip.pendiente{background:#fff7e0;color:#8a6100}
+.voto{float:right;border:1.5px solid var(--borde);background:#fff;border-radius:999px;padding:5px 12px;font:inherit;font-weight:800;cursor:pointer}
+.perfil{display:flex;gap:14px;align-items:center}.avatar{width:56px;height:56px;border-radius:50%;background:var(--verde);color:#fff;display:grid;place-items:center;font-size:1.4rem;font-weight:800}
+footer{text-align:center;color:var(--suave);font-size:.85rem;padding:0 16px 30px}
+</style>
+</head>
+<body>
+<header>
+  <img src="../logo.png" alt="2DTODAY">
+  <h1>Mi cuenta</h1>
+  <a href="../"><span class="material-symbols-rounded">map</span> Ver mapa</a>
+</header>
+<main>
+  <div id="aviso-local" class="aviso oculto" role="status">
+    <strong>Modo local.</strong> Estás viendo lo guardado en este dispositivo.
+    La cuenta real (registro, sincronización y grupos entre dispositivos) estará
+    disponible al publicar en Vercel con las variables de almacenamiento configuradas.
+  </div>
+
+  <!-- Acceso -->
+  <section id="seccion-acceso" class="card">
+    <h2><span class="material-symbols-rounded" style="color:var(--verde)">person</span> Entra a 2DTODAY</h2>
+    <p>Guarda tus Perfect Day, arma salidas en grupo con código y deja reseñas de gastronomía.</p>
+    <div class="tabs" role="tablist">
+      <button id="tab-login" class="activo" type="button">Iniciar sesión</button>
+      <button id="tab-registro" type="button">Crear cuenta</button>
+    </div>
+    <form id="form-login" autocomplete="on">
+      <label for="login-email">Correo</label>
+      <input id="login-email" type="email" required autocomplete="email" maxlength="254" placeholder="tu@correo.com">
+      <label for="login-password">Contraseña</label>
+      <input id="login-password" type="password" required autocomplete="current-password" minlength="10" maxlength="128">
+      <button class="btn btn-verde" type="submit"><span class="material-symbols-rounded">login</span> Iniciar sesión</button>
+    </form>
+    <form id="form-registro" class="oculto" autocomplete="on">
+      <label for="reg-nombre">Tu nombre</label>
+      <input id="reg-nombre" type="text" required autocomplete="name" minlength="2" maxlength="80" placeholder="¿Cómo te llamas?">
+      <label for="reg-email">Correo</label>
+      <input id="reg-email" type="email" required autocomplete="email" maxlength="254" placeholder="tu@correo.com">
+      <label for="reg-password">Contraseña (mínimo 10 caracteres)</label>
+      <input id="reg-password" type="password" required autocomplete="new-password" minlength="10" maxlength="128">
+      <button class="btn btn-rosa" type="submit"><span class="material-symbols-rounded">person_add</span> Crear mi cuenta</button>
+    </form>
+    <p id="msg-acceso" class="msg" role="alert"></p>
+  </section>
+
+  <!-- Perfil -->
+  <section id="seccion-perfil" class="card oculto">
+    <div class="perfil">
+      <div class="avatar" id="perfil-inicial">?</div>
+      <div style="flex:1">
+        <h2 id="perfil-nombre" style="margin:0">Hola</h2>
+        <p id="perfil-detalle" style="margin:2px 0 0"></p>
+      </div>
+      <button id="btn-logout" class="btn btn-borde" type="button" style="margin:0">
+        <span class="material-symbols-rounded">logout</span> Cerrar sesión</button>
+    </div>
+  </section>
+
+  <!-- Acciones -->
+  <nav class="acciones" aria-label="Armar planes">
+    <a class="accion" href="../perfectday/">
+      <span class="material-symbols-rounded" style="color:var(--amarillo)">wb_sunny</span>
+      <span><b>Armar mi Perfect Day</b><span>Un día a tu medida en Guadalajara y Jalisco.</span></span></a>
+    <a class="accion" href="../perfectday/?modo=viaje">
+      <span class="material-symbols-rounded" style="color:var(--azul)">luggage</span>
+      <span><b>Armar un viaje</b><span>Escapadas y planes por rango de fechas.</span></span></a>
+    <a class="accion" href="../gastronomia/">
+      <span class="material-symbols-rounded" style="color:var(--rosa)">restaurant</span>
+      <span><b>Gastronomía</b><span>Rutas de comida y reseñas de lugares.</span></span></a>
+    <a class="accion" href="../">
+      <span class="material-symbols-rounded" style="color:var(--menta)">explore</span>
+      <span><b>Explorar el mapa</b><span>Eventos y lugares cerca de ti, hoy.</span></span></a>
+  </nav>
+
+  <div class="grid">
+    <section class="card">
+      <h2><span class="material-symbols-rounded" style="color:var(--amarillo)">wb_sunny</span> Mis Perfect Day</h2>
+      <p id="planes-origen">Tus planes guardados.</p>
+      <div id="lista-planes" class="lista"></div>
+      <button id="btn-sync-planes" class="btn btn-amarillo oculto" type="button">
+        <span class="material-symbols-rounded">cloud_upload</span> Guardar mis planes locales en mi cuenta</button>
+    </section>
+
+    <section class="card">
+      <h2><span class="material-symbols-rounded" style="color:var(--azul)">groups</span> Salidas en grupo</h2>
+      <p>Crea una salida y comparte el código, o canjea el código que te pasaron.</p>
+      <div id="lista-grupos" class="lista"></div>
+      <form id="form-crear-grupo">
+        <label for="grupo-nombre">Nombre de la salida</label>
+        <input id="grupo-nombre" maxlength="80" placeholder="Ej. Cumple de Ana en Chapultepec">
+        <label for="grupo-tu-nombre" class="solo-invitado">Tu nombre</label>
+        <input id="grupo-tu-nombre" class="solo-invitado" maxlength="80" placeholder="Tu nombre">
+        <button class="btn btn-azul" type="submit"><span class="material-symbols-rounded">group_add</span> Crear salida</button>
+      </form>
+      <form id="form-unirse">
+        <label for="unirse-codigo">Canjear código de grupo</label>
+        <input id="unirse-codigo" maxlength="8" placeholder="HKQR5Z" style="text-transform:uppercase;letter-spacing:.2em;font-weight:800">
+        <label for="unirse-tu-nombre" class="solo-invitado">Tu nombre</label>
+        <input id="unirse-tu-nombre" class="solo-invitado" maxlength="80" placeholder="Tu nombre">
+        <button class="btn btn-verde" type="submit"><span class="material-symbols-rounded">key</span> Unirme a la salida</button>
+      </form>
+      <p id="msg-grupo" class="msg" role="alert"></p>
+      <div id="detalle-grupo"></div>
+    </section>
+
+    <section class="card">
+      <h2><span class="material-symbols-rounded" style="color:var(--rosa)">rate_review</span> Mis reseñas</h2>
+      <p>Reseñas de gastronomía. Las nuevas pasan por revisión antes de publicarse.</p>
+      <div id="lista-resenas" class="lista"></div>
+    </section>
+
+    <section class="card">
+      <h2><span class="material-symbols-rounded" style="color:var(--menta)">favorite</span> En este dispositivo</h2>
+      <p>Planes, grupos y reseñas guardados localmente en tu navegador.</p>
+      <div id="resumen-local" class="lista"></div>
+    </section>
+  </div>
+</main>
+<footer>2DTODAY — Qué hacer hoy en Guadalajara y Jalisco · <a href="../legal/aviso-de-privacidad.html">Aviso de privacidad</a></footer>
+<script src="../js/cuenta.js" defer></script>
+</body>
+</html>

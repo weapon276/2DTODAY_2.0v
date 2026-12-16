@@ -20,9 +20,11 @@
 <link rel="stylesheet" href="../styles/perfectday.css">
 </head>
 <body>
-<header class="pd-header"><a href="../" class="brand"><img src="../logo.png" alt="2DTODAY"><span><b>2DTODAY</b><small>Eventos en Guadalajara</small></span></a><a class="back" href="../">← Volver al mapa</a></header>
+<header class="pd-header"><a href="../" class="brand"><img src="../logo.png" alt="2DTODAY"><span><b>2DTODAY</b><small>Eventos en Guadalajara</small></span></a>
+<nav class="top-nav" aria-label="Secciones de 2DTODAY"><a href="../dist-seo/hoy/">Hoy</a><a href="../dist-seo/fin-de-semana/">Fin de semana</a><a href="../dist-seo/conciertos/">Conciertos</a><a href="../dist-seo/bazares/">Bazares</a><a href="./" aria-current="page" class="active">Perfect Day</a><a href="../gastronomia/">Gastronomía</a></nav></header>
 <main>
-<section class="hero"><p class="eyebrow">💛 Para compartir y pasarla excelente</p><h1>Armar mi Perfect Day</h1><p>Cuéntanos con quién vas y qué se te antoja. Te armamos varias combinaciones con eventos, lugares, carreras y patrocinados reales de 2DTODAY.</p></section>
+<section class="hero"><p class="eyebrow">💛 Para compartir y pasarla excelente</p><h1>Armar mi Perfect Day</h1><p>Cuéntanos con quién vas y qué se te antoja. Te armamos varias combinaciones con eventos, lugares, carreras y patrocinados reales de 2DTODAY.</p>
+<div class="hero-actions"><button type="button" class="btn-sec" id="heroAmigos"><span class="ms" aria-hidden="true">group</span> Planear con amigos</button><button type="button" class="btn-sec" id="heroMiDia"><span class="ms" aria-hidden="true">favorite</span> Ver mi día</button></div></section>
 
 <form id="pdForm" novalidate>
 <div class="progress" aria-label="Progreso"><span id="progressBar"></span></div>
@@ -53,8 +55,12 @@
 <section class="step" data-step="3">
 <h2>¿Cuándo y cuánto?</h2><p class="sub">Elige duración y cantidad de actividades</p>
 <div class="options grid2" id="durationOptions"><button type="button" data-value="1" class="selected"><b>Un solo día</b></button><button type="button" data-value="varios"><b>Varios días</b></button></div>
-<label id="daysWrap" hidden>¿Cuántos días?<span class="counter small"><button type="button" data-counter="days" data-delta="-1">−</button><output id="daysOut">2</output><button type="button" data-counter="days" data-delta="1">+</button></span></label>
-<label>¿Qué día?<input type="date" id="planDate" required></label>
+<div class="date-range">
+<label>Fecha de inicio<input type="date" id="planDate" required></label>
+<label id="endWrap" hidden>Fecha de fin<input type="date" id="planEndDate"></label>
+</div>
+<p class="note" id="daysInfo" aria-live="polite"></p>
+<p class="aviso error" id="dateError" hidden role="alert"></p>
 <h3>¿Cuántas actividades?</h3><div class="counter"><button type="button" data-counter="activities" data-delta="-1">−</button><output id="activitiesOut">4</output><button type="button" data-counter="activities" data-delta="1">+</button></div>
 <h3>Tu presupuesto <small>Por persona</small></h3>
 <div class="options grid3" id="budgetMode"><button type="button" data-value="gratis"><b>Gratis</b></button><button type="button" data-value="rango" class="selected"><b>Rango</b></button><button type="button" data-value="exacto"><b>Exacto</b></button></div>
@@ -83,7 +89,34 @@
 </form>
 
 <section id="results" hidden aria-live="polite"></section>
+
+<section id="mi-dia" class="panel" hidden aria-live="polite"></section>
+
+<section id="amigos" class="panel" aria-labelledby="amigosTitulo">
+<h2 id="amigosTitulo"><span class="ms" aria-hidden="true">group</span> Planear con amigos</h2>
+<p class="sub">Crea un plan en grupo, comparte el código y voten las propuestas con corazón. Al final generamos el Perfect Day del grupo con eventos reales de esa fecha.</p>
+<p class="aviso" id="grupoModo">Modo local: sin backend activo, el grupo se guarda solo en este dispositivo y no se sincroniza entre celulares. Al publicar con backend se sincronizará con el mismo código.</p>
+<div class="grupo-grid">
+<form id="grupoCrear" class="mini-form" novalidate>
+<h3>Crear plan en grupo</h3>
+<label>Nombre del plan<input type="text" id="grupoNombre" maxlength="60" placeholder="Ej. Cumple de Ana"></label>
+<label>Ciudad<input type="text" id="grupoCiudad" maxlength="40" value="Guadalajara"></label>
+<label>Fecha<input type="date" id="grupoFecha"></label>
+<label>Tu nombre<input type="text" id="grupoTuNombre" maxlength="40" autocomplete="name" placeholder="Ej. Alan"></label>
+<button type="submit" class="want">Crear grupo y generar código</button>
+</form>
+<form id="grupoUnirse" class="mini-form" novalidate>
+<h3>Unirse con código</h3>
+<label>Código del grupo<input type="text" id="grupoCodigo" maxlength="8" placeholder="Ej. HKQR5Z" style="text-transform:uppercase"></label>
+<label>Tu nombre<input type="text" id="grupoNombreUnirse" maxlength="40" autocomplete="name" placeholder="Ej. Cintia"></label>
+<button type="submit" class="want alt">Canjear código y unirme</button>
+<p class="note">Si ya tienes sesión en 2DTODAY al publicar con backend, te unirás con tu cuenta; por ahora basta tu nombre.</p>
+</form>
+</div>
+<div id="grupoPanel" aria-live="polite"></div>
+</section>
 </main>
+<div id="miDiaBar" class="mi-dia-bar" hidden></div>
 <footer><a href="../">Mapa</a> · <a href="../legal/acerca-de.html">Acerca de</a> · <a href="../legal/contacto.html">Contacto</a> · <a href="../legal/aviso-de-privacidad.html">Aviso de privacidad</a><p>© 2026 2DTODAY — No compres un ticket, arma tu Perfect Day.</p></footer>
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.js"></script>
 <script type="module" src="../js/perfectday.js"></script>

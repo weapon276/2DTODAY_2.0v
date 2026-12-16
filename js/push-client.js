@@ -5,6 +5,7 @@
    Si el permiso está denegado, se explica cómo reactivarlo, no se insiste. */
 const WORKER_URL = "sw.js"; /* relativo: Laragon subcarpeta y Vercel raíz */
 
+/* Inicio de vapidPublicKey */
 export async function vapidPublicKey() {
   let r;
   try { r = await fetch(new URL("../api/push/subscribe", import.meta.url), { method: "GET" }); } catch { return null; }
@@ -12,13 +13,17 @@ export async function vapidPublicKey() {
   const d = await r.json();
   return d.vapidPublicKey || null;
 }
+/* Fin de vapidPublicKey */
+/* Inicio de urlBase64ToUint8Array */
 function urlBase64ToUint8Array(base64) {
   const padding = "=".repeat((4 - (base64.length % 4)) % 4);
   const b64 = (base64 + padding).replace(/-/g, "+").replace(/_/g, "/");
   const raw = atob(b64);
   return Uint8Array.from([...raw].map((c) => c.charCodeAt(0)));
 }
+/* Fin de urlBase64ToUint8Array */
 
+/* Inicio de estadoPush */
 export async function estadoPush() {
   if (!("serviceWorker" in navigator) || !("PushManager" in window)) return "no-soportado";
   const reg = await navigator.serviceWorker.getRegistration();
@@ -26,7 +31,9 @@ export async function estadoPush() {
   const sub = await reg.pushManager.getSubscription();
   return sub ? "activo" : Notification.permission;
 }
+/* Fin de estadoPush */
 
+/* Inicio de activarAvisos */
 export async function activarAvisos(eventId = null) {
   if (!("serviceWorker" in navigator) || !("PushManager" in window)) {
     return { ok: false, error: "Tu navegador no soporta notificaciones push." };
@@ -50,7 +57,9 @@ export async function activarAvisos(eventId = null) {
   if (!r.ok) return { ok: false, error: "No se pudo guardar la suscripción en el servidor." };
   return { ok: true };
 }
+/* Fin de activarAvisos */
 
+/* Inicio de desactivarAvisos */
 export async function desactivarAvisos() {
   const reg = await navigator.serviceWorker.getRegistration();
   if (!reg) return { ok: true };
@@ -64,7 +73,9 @@ export async function desactivarAvisos() {
   }
   return { ok: true };
 }
+/* Fin de desactivarAvisos */
 
+/* Inicio de enviarPrueba */
 export async function enviarPrueba() {
   const r = await fetch(new URL("../api/push/send", import.meta.url), {
     method: "POST", headers: { "Content-Type": "application/json" },
@@ -72,3 +83,4 @@ export async function enviarPrueba() {
   });
   return r.ok;
 }
+/* Fin de enviarPrueba */

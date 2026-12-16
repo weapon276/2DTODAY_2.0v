@@ -101,12 +101,12 @@
     <!-- NUEVO BOTÓN DE PUBLICIDAD -->
     <button class="ads-button" onclick="openAdsModal()">
       <div style="display: flex; align-items: center; gap: 10px;">
-        <div style="width: 32px; height: 32px; border-radius: 50%; background: rgba(255,255,255,0.2); display: grid; place-items: center;">
-          <span class="ms fill" style="font-size: 18px;">campaign</span>
+        <div style="width: 24px; height: 24px; border-radius: 50%; background: rgba(255,255,255,0.2); display: grid; place-items: center;">
+          <span class="ms fill" style="font-size: 15px;">campaign</span>
         </div>
         <div style="text-align: left;">
-          <div style="font-size: 14px; font-weight: 700;">Anúnciate aquí</div>
-          <div style="font-size: 11px; font-weight: 500; opacity: 0.9;">Llega a miles de personas</div>
+          <div style="font-size: 13px; font-weight: 700; line-height:1.15;">Anúnciate aquí</div>
+          <div style="font-size: 10px; font-weight: 500; opacity: 0.9; line-height:1.15;">Llega a miles de personas</div>
         </div>
       </div>
       <span class="ms">chevron_right</span>
@@ -151,6 +151,10 @@
 
   <!-- Enlaces -->
   <div class="footer-links">
+    <a href="gastronomia/" class="footer-link footer-nav-link"><span class="ms">restaurant</span>Gastronomía</a>
+    <span style="color:var(--text-3); font-size:10px;">•</span>
+    <a href="cuenta/" class="footer-link footer-nav-link"><span class="ms">account_circle</span>Cuenta</a>
+    <span style="color:var(--text-3); font-size:10px;">•</span>
     <a href="legal/terminos-y-condiciones.html" class="footer-link">Términos y Condiciones</a>
     <span style="color:var(--text-3); font-size:10px;">•</span>
     <a href="legal/aviso-de-privacidad.html" class="footer-link">Aviso de Privacidad</a>
@@ -205,9 +209,6 @@
   <div class="header-actions">
     <button class="icon-btn" onclick="toggleTheme()" aria-label="Cambiar tema" id="themeBtn"><span class="ms" id="themeIcon">dark_mode</span></button>
 <button class="icon-btn" onclick="toggleFavoritesView()" aria-label="Ver mis favoritos" id="favViewBtn" title="Mis Favoritos"><span class="ms">favorite</span></button>    <button class="icon-btn" onclick="toggleDateFilterPanel(event)" aria-label="Filtrar por fecha" id="optionsBtn"><span class="ms">tune</span></button>
-    <button class="icon-btn" id="btn-avisos" title="Activar avisos" aria-label="Activar avisos"><span class="ms">notifications</span></button>
-    <button class="icon-btn" id="btn-prueba-push" title="Probar notificación push" aria-label="Probar notificación"><span class="ms">notification_add</span></button>
-    <button class="icon-btn" id="btn-cuenta" title="Mi cuenta" aria-label="Mi cuenta"><span class="ms">account_circle</span></button>
   </div>
 </header>
 
@@ -240,7 +241,7 @@
   <!-- CALENDARIO ÚNICO PARA RANGO -->
   <div class="single-range-calendar" id="singleRangeCalendar">
     <div class="calendar-header">
-      <button class="calendar-nav" type="button" onclick="changeCalendarMonth(-1)" aria-label="Mes anterior">
+      <button class="calendar-nav" id="calPrevBtn" type="button" onclick="changeCalendarMonth(-1)" aria-label="Mes anterior">
         <span class="ms">chevron_left</span>
       </button>
       <div class="calendar-month-label" id="calendarMonthLabel">—</div>
@@ -471,8 +472,16 @@
     <span class="ms">map</span><span id="viewMenuLabel">Ver Guadalajara</span><span class="ms view-chevron">expand_less</span>
   </button>
   <div class="view-menu-options" role="menu" aria-label="Cambiar vista del mapa">
-    <button id="btn-gdl" class="active" role="menuitem"><span class="ms">location_city</span>Ver Guadalajara</button>
-    <button id="btn-jalisco" role="menuitem"><span class="ms">map</span>Ver Jalisco</button>
+    <!-- Jalisco activo hoy. Para activar otro estado: quitar disabled/
+         aria-disabled, darle su vista en elegirVista() (js/app.js) y
+         cargar sus datos; la estructura ya queda preparada. -->
+    <div class="view-menu-state-label">Jalisco</div>
+    <button id="btn-gdl" class="active" role="menuitem" data-estado="jalisco" data-vista="guadalajara"><span class="ms">location_city</span>Ver Guadalajara</button>
+    <button id="btn-jalisco" role="menuitem" data-estado="jalisco" data-vista="jalisco"><span class="ms">map</span>Ver Jalisco</button>
+    <div class="view-menu-state-label">Otros estados · próximamente</div>
+    <button role="menuitem" data-estado="monterrey" disabled aria-disabled="true" title="Próximamente"><span class="ms">location_city</span>Monterrey<span class="view-soon">Próximamente</span></button>
+    <button role="menuitem" data-estado="cdmx" disabled aria-disabled="true" title="Próximamente"><span class="ms">location_city</span>Ciudad de México<span class="view-soon">Próximamente</span></button>
+    <button role="menuitem" data-estado="edomex" disabled aria-disabled="true" title="Próximamente"><span class="ms">location_city</span>Estado de México<span class="view-soon">Próximamente</span></button>
   </div>
 </div>
 <div class="ads-modal" id="languageModal" role="dialog" aria-modal="true">
@@ -482,6 +491,16 @@
     <div class="ads-modal-title">Idioma / Language</div>
     <div class="ads-modal-subtitle">Elige el idioma de la interfaz. AUTO usa el de tu navegador.</div>
     <div class="ads-plans" id="languageList"></div>
+  </div>
+</div>
+<!-- Aviso de cookies: la elección se recuerda en localStorage
+     (2dtoday_cookie_consent_v1) y no reaparece si ya se eligió. -->
+<div class="cookie-banner" id="cookieBanner" role="region" aria-label="Aviso de cookies" hidden>
+  <span class="ms fill cookie-icon">cookie</span>
+  <p>Usamos cookies esenciales para que 2DTODAY funcione y, si aceptas, para mejorar tu experiencia. Lee la <a href="legal/politica-de-cookies.html">Política de Cookies</a>.</p>
+  <div class="cookie-actions">
+    <button type="button" class="cookie-btn cookie-btn-essential" onclick="elegirCookies('esenciales')">Solo esenciales</button>
+    <button type="button" class="cookie-btn cookie-btn-accept" onclick="elegirCookies('todas')">Aceptar</button>
   </div>
 </div>
 <div class="modal-backdrop" id="modal-backdrop"><div class="modal" role="dialog" aria-modal="true"></div></div>

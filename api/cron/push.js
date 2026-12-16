@@ -33,6 +33,7 @@ const WINDOW_MS = 60 * 60 * 1000; // avisar eventos que empiezan en ≤ 60 min
 
 // "2026-12-13" + "21:00" (hora de Guadalajara) → milisegundos UTC.
 // Devuelve null si la fecha/hora no es válida o falta la hora.
+/* Inicio de inicioEventoMs */
 function inicioEventoMs(evento) {
   const fecha = evento?.start_date;
   const hora = evento?.start_time;
@@ -44,9 +45,11 @@ function inicioEventoMs(evento) {
   if (Number.isNaN(utc)) return null;
   return utc + GUADALAJARA_OFFSET_MS; // hora local UTC-6 → UTC
 }
+/* Fin de inicioEventoMs */
 
 // Lee eventos.json: primero del bundle (vercel.json: functions.includeFiles),
 // luego de rutas relativas por si cambia el cwd, y por último de la web.
+/* Inicio de cargarEventos */
 async function cargarEventos() {
   const candidatos = [
     path.join(process.cwd(), "eventos.json"),
@@ -64,6 +67,7 @@ async function cargarEventos() {
   if (!r.ok) throw new Error(`No se pudo leer eventos.json (${r.status})`);
   return r.json();
 }
+/* Fin de cargarEventos */
 
 export default async function handler(req, res) {
   if (req.method !== "GET") {

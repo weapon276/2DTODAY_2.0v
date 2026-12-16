@@ -430,3 +430,21 @@ línea punteada; paradas patrocinadas van en dorado con etiqueta Patrocinado.
   URL bonita funcionará al publicar en Vercel con el dominio.
 - Service worker **v12**: en Laragon/GitHub Pages haz Ctrl+Shift+R la
   primera vez para salir del caché anterior.
+
+## Novedades v13 (16 dic 2026)
+
+- **Pines de tamaño constante** a cualquier zoom (px fijos, `pitchAlignment/rotationAlignment: 'viewport'`).
+- **Header limpio:** menú, tema, corazón de favoritos y fecha. Sin campanita ni cuenta en el header. Favoritos de eventos pasados se ocultan (no se borran del dispositivo).
+- **Sidebar-top compacta** y `events-scroll` con altura real: solo eventos y publicidad.
+- **Calendario:** rango filtra mapa y lista; días pasados bloqueados; solo cierra con Done (ESC cancela).
+- **Ver Guadalajara / Ver Jalisco** preparado para otros estados (Monterrey, CDMX, Edomex próximamente).
+- **Gastronomía** (`gastronomia/`): solo negocios que pagan publicidad (`rutas-de-comida.json`); hoy vacío honesto, sin restaurantes inventados. Ficha, mapa, Agregar a mi día y reseñas con moderación.
+- **Perfect Day:** fecha por rango en varios días, barra «Mi día · N plan(es)», panel Mi día editable, planear con amigos con código tipo `HKQR5Z`, votos con corazón, propuestas automáticas desde eventos/lugares reales, guardar con .ics/compartir/cómo llegar.
+- **Cuenta** (`cuenta/`): registro, login y dashboard (Perfect Day, grupos, viajes, reseñas, canjear código). Backend en Vercel Functions `api/auth/*`, `api/planes/*`, `api/grupos/*`, `api/resenas/*` con scrypt+salt, cookie httpOnly, validación anti-inyección (sin SQL; claves KV validadas), rate limiting y errores genéricos. **Sin backend** (Laragon/GitHub Pages) funciona en modo local etiquetado; la cuenta real requiere publicar en Vercel y configurar `KV_REST_API_URL`/`KV_REST_API_TOKEN` (o Upstash) y `SESSION_SECRET` — ver `.env.example` paso a paso. Sin KV la API responde 503 honesto, nunca finge guardar.
+- **AdSense:** sin anuncios en app/mapa/login/dashboard/modales; bloque «Publicidad» solo en páginas con contenido editorial, con script comentado y marcador `TODO-PUB-ID`. El pub-ID **no está confirmado** por Alan: al confirmarlo, descomentar el bloque, dejar en `ads.txt` la línea `google.com, pub-XXXX, DIRECT, f08c47fec0942fa0`, publicar en www.2dtoday.com.mx y pedir revisión. Nadie puede garantizar la aprobación de Google. Detalle en `DATOS-SEO-ADSENSE.md`.
+- **Datos Jalisco:** `lugares.json` 114/114 enriquecidos (descripción, ciudad, categoría, audiencia, accesibilidad, cómo llegar; zona/fuente vacías donde no hay dato, sin inventar). `escapadas.json` y `rutas-de-comida.json` siguen `[]` hasta tener pagados reales; plantillas en `escapadas.plantilla.json` y `rutas-de-comida.plantilla.json`.
+- **Código comentado en español:** cada función con `/* Inicio de … */` y `/* Fin de … */` en `js/*.js` y `api/**/*.js`.
+- Aviso de cookies Solo esenciales/Aceptar. Service worker v13: en Laragon/GitHub Pages hacer Ctrl+Shift+R la primera vez.
+
+### Pendientes honestos
+Confirmar pub-ID de AdSense, nombre del responsable en legales (9 huecos `[COMPLETAR]`), variables KV en Vercel para cuenta real, negocios/tours pagados reales para gastronomía/escapadas, moderación de reseñas manual (aprobar en KV), sin recuperación de contraseña (requiere correo transaccional).

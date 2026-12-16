@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bazares en Guadalajara y Jalisco | 2DTODAY</title>
 <meta name="description" content="Bazares en Guadalajara y Jalisco: mercaditos, bazares navideños y bazares de diseño publicados en 2DTODAY.">
-<link rel="canonical" href="https://www.2dtoday.com.mx/bazares">
+<link rel="canonical" href="https://www.2dtoday.com.mx/bazares/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="2DTODAY">
 <meta property="og:title" content="Bazares en Guadalajara y Jalisco | 2DTODAY">
 <meta property="og:description" content="Bazares en Guadalajara y Jalisco: mercaditos, bazares navideños y bazares de diseño publicados en 2DTODAY.">
-<meta property="og:url" content="https://www.2dtoday.com.mx/bazares">
+<meta property="og:url" content="https://www.2dtoday.com.mx/bazares/">
 <meta property="og:image" content="https://www.2dtoday.com.mx/logo.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Bazares en Guadalajara y Jalisco | 2DTODAY">
@@ -34,9 +34,15 @@ body { margin: 0; background: #FDFBF7; color: #18181B;
   font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
   line-height: 1.6; }
 a { color: #1D6A5E; }
-header { background: #1D6A5E; color: #fff; padding: 14px 20px; }
-header a { color: #fff; text-decoration: none; font-weight: 800; font-size: 1.25rem; }
-header nav a { font-size: .95rem; font-weight: 600; margin-left: 18px; }
+header { background: #1D6A5E; color: #fff; padding: 14px 20px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; }
+header .marca { color: #fff; text-decoration: none; font-weight: 800;
+  font-size: 1.35rem; letter-spacing: .02em; }
+header .marca span { color: #F5B027; }
+header nav { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+header nav a { color: #fff; text-decoration: none; font-size: .95rem; font-weight: 600; }
+header nav a:hover { color: #F5B027; }
+header nav a.destacado { background: #E91E63; border-radius: 999px; padding: 3px 12px; }
 main { max-width: 760px; margin: 0 auto; padding: 24px 20px 48px; }
 h1 { font-size: 1.7rem; line-height: 1.25; margin: .4em 0; }
 h2 { color: #1D6A5E; margin-top: 1.6em; }
@@ -61,21 +67,26 @@ dl.datos dt { font-weight: 700; color: #1D6A5E; }
 dl.datos dd { margin: 0; }
 .ad-slot { border: 1px dashed #d6c9a8; border-radius: 14px; padding: 18px;
   text-align: center; color: #8a7d5c; font-size: .85rem; margin: 22px 0; }
+.ad-slot .ad-etiqueta { display: block; text-transform: uppercase;
+  letter-spacing: .12em; font-size: .7rem; font-weight: 700; color: #E91E63; }
+.relacionados { display: grid; gap: 4px; }
 </style>
 </head>
 <body>
 <header>
-  <a href="../../">2DTODAY</a>
+  <a class="marca" href="../../">2D<span>TODAY</span></a>
   <nav>
     <a href="../../dist-seo/hoy/">Hoy</a>
     <a href="../../dist-seo/fin-de-semana/">Fin de semana</a>
     <a href="../../dist-seo/conciertos/">Conciertos</a>
     <a href="../../dist-seo/bazares/">Bazares</a>
-    <a href="../../perfectday/">Perfect Day</a>
+    <a class="destacado" href="../../perfectday/">Perfect Day</a>
+    <a href="../../dist-seo/gastronomia/">Gastronomía</a>
   </nav>
 </header>
 <main>
 <h1>Bazares en Guadalajara y Jalisco | 2DTODAY</h1>
+<p>Los bazares son el punto de encuentro del diseño, la comida y los emprendimientos locales en Guadalajara y Jalisco: mercaditos de temporada, bazares navideños y ferias de autor que cambian cada fin de semana.</p>
 <p>Por ahora no hay bazares publicados para los próximos días en Guadalajara y Jalisco. Esta página se actualiza cada semana con los bazares nuevos que publican las fuentes de 2DTODAY.</p>
 <p><a class="boton" href="../../dist-seo/hoy/">Ver qué hacer hoy</a> <a class="boton secundario" href="../../">Ver el mapa</a></p>
 </main>
@@ -87,6 +98,7 @@ dl.datos dd { margin: 0; }
   <a href="../../legal/terminos-y-condiciones.html">Términos y condiciones</a>
   <a href="../../legal/aviso-legal.html">Aviso legal</a>
   <a href="../../legal/politica-de-cookies.html">Política de cookies</a>
+  <a href="../../dist-seo/gastronomia/">Gastronomía</a>
   <p>2DTODAY — Qué hacer hoy en Guadalajara y Jalisco.</p>
 </footer>
 </body>

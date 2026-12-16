@@ -12,8 +12,8 @@
     "image_url": "",
     "url": "http://reb.jalisco.gob.mx/",
     "category": "library",
-    "categoryLabel": "Bibliotecas",
-    "color": "#CA8A04",
+    "categoryLabel": "Biblioteca",
+    "color": "#004040",
     "audience": {
       "adults": true,
       "teens": true,
@@ -60,7 +60,22 @@
     ],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Academia Municipal Tabachines es una biblioteca en Zapopan, Jalisco. Academia municipal con servicios de biblioteca.",
+    "zona": "",
+    "ciudad": "Zapopan",
+    "categoriaLabel": "Biblioteca",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.74449921, -103.3636017, Zapopan, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": "http://reb.jalisco.gob.mx/"
   },
   {
     "id": "ypid:MON003",
@@ -100,7 +115,22 @@
     "holidays": [],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Arcos Vallarta Guadalajara es un monumento en Guadalajara, Jalisco. Monumento y atracción turística.",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Monumentos",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.6744351, -103.3848251, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": "https://www.google.com/maps?cid=11994117360812394476"
   },
   {
     "id": "ypid:MON008",
@@ -140,7 +170,22 @@
     "holidays": [],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Arcos del Milenio es un monumento en Guadalajara, Jalisco. Monumento histórico y escultura.",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Monumentos",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.6591952, -103.38385009999999, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": "https://www.google.com/maps?cid=3431806053989599173"
   },
   {
     "id": "6",
@@ -156,7 +201,7 @@
     "url": "",
     "category": "museum",
     "categoryLabel": "Museos",
-    "color": "#1D6A5E",
+    "color": "#114711",
     "audience": {
       "adults": true,
       "teens": false,
@@ -203,7 +248,21 @@
     ],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Asociación Cultural del Antiguo Hospital Civil de Guadalajara es un museo en Guadalajara, Jalisco. Lunes a viernes, 09:00–14:00. Entrada Libre. TEMÁTICA: Historia / medicina.",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Museos",
+    "audiencia": [
+      "Adultos",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.685926874843137, -103.34405371531986, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": ""
   },
   {
     "id": "ypid:YNFD0045210AE5CB98",
@@ -218,8 +277,8 @@
     "image_url": "",
     "url": "http://sic.gob.mx/ficha.php?table=biblioteca&table_id=7395",
     "category": "library",
-    "categoryLabel": "Bibliotecas",
-    "color": "#CA8A04",
+    "categoryLabel": "Biblioteca",
+    "color": "#004040",
     "audience": {
       "adults": true,
       "teens": true,
@@ -266,7 +325,22 @@
     ],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Biblioteca \"Fernando del Paso\" es una biblioteca en Guadalajara, Jalisco. Biblioteca pública de acceso general.",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Biblioteca",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.67790031, -103.283699, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": "http://sic.gob.mx/ficha.php?table=biblioteca&table_id=7395"
   },
   {
     "id": "ypid:YN44E985C83C6F0F53",
@@ -281,8 +355,8 @@
     "image_url": "https://www.bing.com/th?id=OLC.SXbf96lHMPlDSA480x360&pid=Local",
     "url": "http://cuci.udg.mx/",
     "category": "library",
-    "categoryLabel": "Bibliotecas",
-    "color": "#CA8A04",
+    "categoryLabel": "Biblioteca",
+    "color": "#004040",
     "audience": {
       "adults": true,
       "teens": true,
@@ -332,7 +406,22 @@
     ],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Biblioteca - Mediateca \"Fernando Del Paso\" es una biblioteca en Guadalajara, Jalisco. Biblioteca y mediateca del CUCI, Universidad de Guadalajara.",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Biblioteca",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.37203217, -102.7695389, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": "http://cuci.udg.mx/"
   },
   {
     "id": "ypid:YNCEAF9CB3D2875E7F",
@@ -347,8 +436,8 @@
     "image_url": "",
     "url": "",
     "category": "library",
-    "categoryLabel": "Bibliotecas",
-    "color": "#CA8A04",
+    "categoryLabel": "Biblioteca",
+    "color": "#004040",
     "audience": {
       "adults": true,
       "teens": true,
@@ -395,7 +484,22 @@
     ],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Biblioteca Agustín Yáñez es una biblioteca en Guadalajara, Jalisco. Biblioteca pública municipal.",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Biblioteca",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.56942558, -103.155098, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": ""
   },
   {
     "id": "ypid:YND6C14BE8392B8C19",
@@ -410,8 +514,8 @@
     "image_url": "https://www.bing.com/th?id=OLC./EAJYOtKAjK4Lg480x360&pid=Local",
     "url": "https://reb.jalisco.gob.mx/biblioteca/biblioteca-central",
     "category": "library",
-    "categoryLabel": "Bibliotecas",
-    "color": "#CA8A04",
+    "categoryLabel": "Biblioteca",
+    "color": "#004040",
     "audience": {
       "adults": true,
       "teens": true,
@@ -461,7 +565,22 @@
     ],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Biblioteca Central Profesor Ramón García Ruiz es una biblioteca en Guadalajara, Jalisco. Biblioteca pública con sala infantil, área juvenil y servicios específicos para personas con discapacidad visual .",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Biblioteca",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.68704605, -103.3505554, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": "https://reb.jalisco.gob.mx/biblioteca/biblioteca-central"
   },
   {
     "id": "ypid:YN5D2415A8EFD28FF3",
@@ -476,8 +595,8 @@
     "image_url": "https://www.bing.com/th?id=OLC.q9qWwOhOJLvm6w480x360&pid=Local",
     "url": "",
     "category": "library",
-    "categoryLabel": "Bibliotecas",
-    "color": "#CA8A04",
+    "categoryLabel": "Biblioteca",
+    "color": "#004040",
     "audience": {
       "adults": true,
       "teens": true,
@@ -524,7 +643,22 @@
     ],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Biblioteca Centro de Información y Comunicación Manuel Rodríguez Lapuente es una biblioteca en Guadalajara, Jalisco. Biblioteca especializada en información y comunicación.",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Biblioteca",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.69437981, -103.3492584, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": ""
   },
   {
     "id": "ypid:YNDD03C38D12FA7B1",
@@ -539,8 +673,8 @@
     "image_url": "",
     "url": "http://www.cutonala.udg.mx/servicios/servicios-biblioteca",
     "category": "library",
-    "categoryLabel": "Bibliotecas",
-    "color": "#CA8A04",
+    "categoryLabel": "Biblioteca",
+    "color": "#004040",
     "audience": {
       "adults": true,
       "teens": true,
@@ -587,7 +721,22 @@
     ],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Biblioteca Cutonalá es una biblioteca en Tonalá, Jalisco. Biblioteca del Centro Universitario de Tonalá, UdeG.",
+    "zona": "",
+    "ciudad": "Tonalá",
+    "categoriaLabel": "Biblioteca",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.56690025, -103.2285004, Tonalá, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": "http://www.cutonala.udg.mx/servicios/servicios-biblioteca"
   },
   {
     "id": "ypid:YN1B6BABB5D02AC96A",
@@ -602,8 +751,8 @@
     "image_url": "",
     "url": "https://biblio.iteso.mx/?refid=gmaps",
     "category": "library",
-    "categoryLabel": "Bibliotecas",
-    "color": "#CA8A04",
+    "categoryLabel": "Biblioteca",
+    "color": "#004040",
     "audience": {
       "adults": true,
       "teens": true,
@@ -653,7 +802,22 @@
     ],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Biblioteca Dr. Jorge Villalobos Padilla S.J. es una biblioteca en Tlaquepaque, Jalisco. Biblioteca del ITESO.",
+    "zona": "",
+    "ciudad": "Tlaquepaque",
+    "categoriaLabel": "Biblioteca",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.60611153, -103.4154968, Tlaquepaque, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": "https://biblio.iteso.mx/?refid=gmaps"
   },
   {
     "id": "ypid:YN8D49E1BBCE6F4E01",
@@ -668,8 +832,8 @@
     "image_url": "",
     "url": "https://dcts.cuaad.udg.mx/acervos/biblioteca-cuaad",
     "category": "library",
-    "categoryLabel": "Bibliotecas",
-    "color": "#CA8A04",
+    "categoryLabel": "Biblioteca",
+    "color": "#004040",
     "audience": {
       "adults": true,
       "teens": true,
@@ -716,7 +880,22 @@
     ],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Biblioteca Horst Hartung Franz es una biblioteca en Guadalajara, Jalisco. Biblioteca universitaria del CUAAD, Universidad de Guadalajara.",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Biblioteca",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.74027824, -103.311615, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": "https://dcts.cuaad.udg.mx/acervos/biblioteca-cuaad"
   },
   {
     "id": "ypid:YN34CEC22881FB5BCB",
@@ -731,8 +910,8 @@
     "image_url": "https://www.bing.com/th?id=OLC.e6skM85lj82BnQ480x360&pid=Local",
     "url": "https://bibliotecaiberoamericana.udg.mx/",
     "category": "library",
-    "categoryLabel": "Bibliotecas",
-    "color": "#CA8A04",
+    "categoryLabel": "Biblioteca",
+    "color": "#004040",
     "audience": {
       "adults": true,
       "teens": true,
@@ -782,7 +961,22 @@
     ],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Biblioteca Iberoamericana Octavio Paz es una biblioteca en Guadalajara, Jalisco. Biblioteca pública con área infantil reabierta en 2025, colección Braille y actividades culturales para todas las edades .",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Biblioteca",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.67572403, -103.3485947, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": "https://bibliotecaiberoamericana.udg.mx/"
   },
   {
     "id": "ypid:YN2418E39BD5CB54B5",
@@ -797,8 +991,8 @@
     "image_url": "",
     "url": "http://tlaquepaque.gob.mx/",
     "category": "library",
-    "categoryLabel": "Bibliotecas",
-    "color": "#CA8A04",
+    "categoryLabel": "Biblioteca",
+    "color": "#004040",
     "audience": {
       "adults": true,
       "teens": true,
@@ -845,7 +1039,22 @@
     ],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Biblioteca Ludoteca El Tapatío es una biblioteca en Tlaquepaque, Jalisco. Biblioteca y ludoteca municipal.",
+    "zona": "",
+    "ciudad": "Tlaquepaque",
+    "categoriaLabel": "Biblioteca",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.60420036, -103.3246994, Tlaquepaque, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": "http://tlaquepaque.gob.mx/"
   },
   {
     "id": "ypid:YNC5591895651A444",
@@ -860,8 +1069,8 @@
     "image_url": "",
     "url": "https://www.colomos.ceti.mx/templates/biblioteca/biblioteca.php",
     "category": "library",
-    "categoryLabel": "Bibliotecas",
-    "color": "#CA8A04",
+    "categoryLabel": "Biblioteca",
+    "color": "#004040",
     "audience": {
       "adults": true,
       "teens": true,
@@ -908,7 +1117,22 @@
     ],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Biblioteca Manuel Sandoval Vallarta es una biblioteca en Guadalajara, Jalisco. Biblioteca del CETI Colomos.",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Biblioteca",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.70267868, -103.3889847, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": "https://www.colomos.ceti.mx/templates/biblioteca/biblioteca.php"
   },
   {
     "id": "ypid:YNA046C5C29DE432B0",
@@ -923,8 +1147,8 @@
     "image_url": "",
     "url": "https://coljal.mx/bibliotecas/",
     "category": "library",
-    "categoryLabel": "Bibliotecas",
-    "color": "#CA8A04",
+    "categoryLabel": "Biblioteca",
+    "color": "#004040",
     "audience": {
       "adults": true,
       "teens": true,
@@ -971,7 +1195,22 @@
     ],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Biblioteca Miguel Mathes es una biblioteca en Guadalajara, Jalisco. Biblioteca del Colegio de Jalisco.",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Biblioteca",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.71949387, -103.3883362, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": "https://coljal.mx/bibliotecas/"
   },
   {
     "id": "ypid:YN979FF2BCA0C61542",
@@ -986,8 +1225,8 @@
     "image_url": "",
     "url": "http://biblioteca.univa.mx/",
     "category": "library",
-    "categoryLabel": "Bibliotecas",
-    "color": "#CA8A04",
+    "categoryLabel": "Biblioteca",
+    "color": "#004040",
     "audience": {
       "adults": true,
       "teens": true,
@@ -1037,7 +1276,22 @@
     ],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Biblioteca Mons. Santiago Méndez Bravo es una biblioteca en Zapopan, Jalisco. Biblioteca de la Universidad del Valle de Atemajac (UNIVA).",
+    "zona": "",
+    "ciudad": "Zapopan",
+    "categoriaLabel": "Biblioteca",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.6589241, -103.419426, Zapopan, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": "http://biblioteca.univa.mx/"
   },
   {
     "id": "ypid:YNDE9D9784A349B9BC",
@@ -1052,8 +1306,8 @@
     "image_url": "",
     "url": "https://bibliotecadigital.uag.mx/",
     "category": "library",
-    "categoryLabel": "Bibliotecas",
-    "color": "#CA8A04",
+    "categoryLabel": "Biblioteca",
+    "color": "#004040",
     "audience": {
       "adults": true,
       "teens": false,
@@ -1103,7 +1357,21 @@
     ],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Biblioteca Médica UAG es una biblioteca en Guadalajara, Jalisco. Biblioteca especializada en ciencias médicas de la Universidad Autónoma de Guadalajara.",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Biblioteca",
+    "audiencia": [
+      "Adultos",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.69156456, -103.3953476, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": "https://bibliotecadigital.uag.mx/"
   },
   {
     "id": "ypid:YNE0DF7EFF888E4FF6",
@@ -1118,8 +1386,8 @@
     "image_url": "",
     "url": "https://sc.jalisco.gob.mx/content/biblioteca-jose-cornejo-franco",
     "category": "library",
-    "categoryLabel": "Bibliotecas",
-    "color": "#CA8A04",
+    "categoryLabel": "Biblioteca",
+    "color": "#004040",
     "audience": {
       "adults": true,
       "teens": true,
@@ -1166,7 +1434,22 @@
     ],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Biblioteca Pública José Cornejo Franco es una biblioteca en Guadalajara, Jalisco. Biblioteca pública municipal.",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Biblioteca",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.66823959, -103.3138351, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": "https://sc.jalisco.gob.mx/content/biblioteca-jose-cornejo-franco"
   },
   {
     "id": "ypid:YN4BB601E2849384A0",
@@ -1181,8 +1464,8 @@
     "image_url": "",
     "url": "",
     "category": "library",
-    "categoryLabel": "Bibliotecas",
-    "color": "#CA8A04",
+    "categoryLabel": "Biblioteca",
+    "color": "#004040",
     "audience": {
       "adults": true,
       "teens": true,
@@ -1229,7 +1512,22 @@
     ],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Biblioteca Pública Municipal Agustín Yáñez es una biblioteca en Guadalajara, Jalisco. Biblioteca pública municipal.",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Biblioteca",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.38260078, -102.9309006, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": ""
   },
   {
     "id": "ypid:YNDF3EF85A92AEA672",
@@ -1244,8 +1542,8 @@
     "image_url": "https://www.bing.com/th?id=OLC.aZEJryf0dToV8A480x360&pid=Local",
     "url": "http://www.bpej.udg.mx/",
     "category": "library",
-    "categoryLabel": "Bibliotecas",
-    "color": "#CA8A04",
+    "categoryLabel": "Biblioteca",
+    "color": "#004040",
     "audience": {
       "adults": true,
       "teens": true,
@@ -1298,7 +1596,23 @@
     ],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Biblioteca Pública del Estado de Jalisco Juan José Arreola es una biblioteca en Zapopan, Jalisco. La biblioteca pública más grande de México, con accesibilidad universal, área de tiflotecnia y colecciones infantil y juvenil para todas las edades .",
+    "zona": "",
+    "ciudad": "Zapopan",
+    "categoriaLabel": "Biblioteca",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Acceso para silla de ruedas",
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.73820496, -103.3814774, Zapopan, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": "http://www.bpej.udg.mx/"
   },
   {
     "id": "ypid:YN185091F39B353642",
@@ -1313,8 +1627,8 @@
     "image_url": "",
     "url": "http://www.bpej.udg.mx/",
     "category": "library",
-    "categoryLabel": "Bibliotecas",
-    "color": "#CA8A04",
+    "categoryLabel": "Biblioteca",
+    "color": "#004040",
     "audience": {
       "adults": true,
       "teens": true,
@@ -1364,7 +1678,22 @@
     ],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Biblioteca Pública del Estado de Jalisco, sede Agua Azul es una biblioteca en Guadalajara, Jalisco. Sede de la Biblioteca Pública del Estado de Jalisco con préstamo externo para todo público .",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Biblioteca",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.66176224, -103.3497849, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": "http://www.bpej.udg.mx/"
   },
   {
     "id": "ypid:YN256830C6869C2A21",
@@ -1379,8 +1708,8 @@
     "image_url": "",
     "url": "https://www.tlajomulco.gob.mx/",
     "category": "library",
-    "categoryLabel": "Bibliotecas",
-    "color": "#CA8A04",
+    "categoryLabel": "Biblioteca",
+    "color": "#004040",
     "audience": {
       "adults": true,
       "teens": true,
@@ -1427,7 +1756,22 @@
     ],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Biblioteca Virtual es una biblioteca en Tlajomulco de Zúñiga, Jalisco. Biblioteca municipal de Tlajomulco de Zúñiga.",
+    "zona": "",
+    "ciudad": "Tlajomulco de Zúñiga",
+    "categoriaLabel": "Biblioteca",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.45781326, -103.4192276, Tlajomulco de Zúñiga, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": "https://www.tlajomulco.gob.mx/"
   },
   {
     "id": "ypid:YNCC5752679EC7212E",
@@ -1442,8 +1786,8 @@
     "image_url": "",
     "url": "",
     "category": "library",
-    "categoryLabel": "Bibliotecas",
-    "color": "#CA8A04",
+    "categoryLabel": "Biblioteca",
+    "color": "#004040",
     "audience": {
       "adults": true,
       "teens": true,
@@ -1490,7 +1834,22 @@
     ],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Biblioteca pública Municipal Dr. en Ing. Rodolfo Neri Vela es una biblioteca en Guadalajara, Jalisco. Biblioteca pública municipal.",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Biblioteca",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.46778488, -102.924942, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": ""
   },
   {
     "id": "ypid:ChIJR6uu1QixKIQR4sv_KICDS6o",
@@ -1530,7 +1889,22 @@
     "holidays": [],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Cabeza de Quetzalcóatl es un monumento en Guadalajara, Jalisco. Monumento histórico.",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Monumentos",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.6769565, -103.3413599, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": "https://www.google.com/maps?cid=12271046196167953378"
   },
   {
     "id": "1",
@@ -1546,7 +1920,7 @@
     "url": "",
     "category": "museum",
     "categoryLabel": "Museos",
-    "color": "#1D6A5E",
+    "color": "#114711",
     "audience": {
       "adults": true,
       "teens": false,
@@ -1596,7 +1970,21 @@
     ],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Casa Museo López Portillo es un museo en Guadalajara, Jalisco. Martes a domingo, 10:00–17:00. Entrada Libre. TEMÁTICA: Historia / patrimonio.",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Museos",
+    "audiencia": [
+      "Adultos",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.679547432588144, -103.34687564876731, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": ""
   },
   {
     "id": "ypid:MON012",
@@ -1657,7 +2045,22 @@
     "holidays": [],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Catedral de Guadalajara es un monumento en Guadalajara, Jalisco. Atracción turística, catedral, iglesia católica y lugar de culto.",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Monumentos",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.6766, -103.3469, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": "https://www.google.com/maps?cid="
   },
   {
     "id": "8",
@@ -1673,7 +2076,7 @@
     "url": "",
     "category": "museum",
     "categoryLabel": "Museos",
-    "color": "#1D6A5E",
+    "color": "#114711",
     "audience": {
       "adults": true,
       "teens": true,
@@ -1721,7 +2124,22 @@
     ],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Centro Cultural NEM (Museo de la Tortura) es un museo en Guadalajara, Jalisco. Lunes a Domingo, 10:00-19:00. De pago. TEMÁTICA: Curiosidades / historia / Arte / experiencia inmersiva.",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Museos",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.67566708633378, -103.34574887575283, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": ""
   },
   {
     "id": "ypid:YNE431C335997A7481",
@@ -1736,8 +2154,8 @@
     "image_url": "https://www.bing.com/th?id=OLC.8xU+pw0xnWtyVg480x360&pid=Local",
     "url": "http://biblioteca.cucei.udg.mx/",
     "category": "library",
-    "categoryLabel": "Bibliotecas",
-    "color": "#CA8A04",
+    "categoryLabel": "Biblioteca",
+    "color": "#004040",
     "audience": {
       "adults": true,
       "teens": true,
@@ -1784,7 +2202,22 @@
     ],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Centro Integral de Documentación | CID es una biblioteca en Guadalajara, Jalisco. Centro de documentación del CUCEI, Universidad de Guadalajara.",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Biblioteca",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.65472031, -103.3256378, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": "http://biblioteca.cucei.udg.mx/"
   },
   {
     "id": "ypid:MON004",
@@ -1824,7 +2257,23 @@
     "holidays": [],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Escudo de Armas de la Ciudad de Guadalajara (Emblema de Guadalajara) es un monumento en Guadalajara, Jalisco. Monumento.",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Monumentos",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Acceso para silla de ruedas",
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.6767397, -103.34182829999999, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": "https://www.google.com/maps?cid=1594734312316591749"
   },
   {
     "id": "ypid:ChIJL-y6qIixKIQR2wixibydJUk",
@@ -1864,7 +2313,22 @@
     "holidays": [],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Escultura de Luis Barragán es un monumento en Guadalajara, Jalisco. Escultura.",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Monumentos",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.677951, -103.3466806, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": "https://www.google.com/maps?cid=5270792371996526811"
   },
   {
     "id": "ypid:ChIJTXq-0fGxKIQR6vJicWEFLQQ",
@@ -1904,7 +2368,23 @@
     "holidays": [],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Estacionamiebto Plaza Fundadores gdl centro es un monumento en Guadalajara, Jalisco. Plaza, monumento y atracción turística.",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Monumentos",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Acceso para silla de ruedas",
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.6770189, -103.34384639999999, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": "https://www.google.com/maps?cid=300902666175967978"
   },
   {
     "id": "ypid:ChIJ72EHaHeuKIQRKS1TK2S2ZsA",
@@ -1944,7 +2424,22 @@
     "holidays": [],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Estampida Glorieta es un monumento en Guadalajara, Jalisco. Monumento, memorial histórico y parque.",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Monumentos",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.666281899999998, -103.3926522, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": "https://www.google.com/maps?cid=13863969044246506793"
   },
   {
     "id": "ypid:ChIJKxRp5PyxKIQRQzolqbuy8E8",
@@ -1984,7 +2479,23 @@
     "holidays": [],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Estatua Francisco I. Madero es un monumento en Guadalajara, Jalisco. Monumento histórico.",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Monumentos",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Acceso para silla de ruedas",
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.675050199999998, -103.35546939999999, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": "https://www.google.com/maps?cid=5760300442473282115"
   },
   {
     "id": "ypid:ChIJmwRl5PyxKIQR1evzD_-DKrc",
@@ -2024,7 +2535,22 @@
     "holidays": [],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Estatua Venustiano Carranza es un monumento en Guadalajara, Jalisco. Monumento histórico.",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Monumentos",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.6747397, -103.3554613, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": "https://www.google.com/maps?cid=13198506789470202837"
   },
   {
     "id": "ypid:ChIJ0eqa_JexKIQRLRYOdVca2TM",
@@ -2064,7 +2590,22 @@
     "holidays": [],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Estatua de Jorge Matute Remus es un monumento en Guadalajara, Jalisco. Monumento histórico.",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Monumentos",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.6751436, -103.3506827, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": "https://www.google.com/maps?cid=3736046328808871469"
   },
   {
     "id": "ypid:ChIJi5OUIACzKIQRfN-xQlfKXF8",
@@ -2104,7 +2645,22 @@
     "holidays": [],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Estatua de José Clemente Orozco es un monumento en Guadalajara, Jalisco. Monumento histórico.",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Monumentos",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.6591883, -103.3482643, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": "https://www.google.com/maps?cid=6871589607590453116"
   },
   {
     "id": "ypid:ChIJDcKwG_KxKIQRLhOJFMaZYow",
@@ -2144,7 +2700,23 @@
     "holidays": [],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Fuente Inmolación De Quetzalcoatl es un monumento en Guadalajara, Jalisco. Atracción turística.",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Monumentos",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Acceso para silla de ruedas",
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.677059699999997, -103.34089089999999, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": "https://www.google.com/maps?cid=10115816789054657326"
   },
   {
     "id": "ypid:ChIJoZkvNQCxKIQRuz-OlELY6DI",
@@ -2184,7 +2756,22 @@
     "holidays": [],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Fuente de los Fundadores es un monumento en Guadalajara, Jalisco. Atracción turística.",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Monumentos",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.6771375, -103.3439865, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": "https://www.google.com/maps?cid=3668419676965060539"
   },
   {
     "id": "2",
@@ -2200,7 +2787,7 @@
     "url": "",
     "category": "museum",
     "categoryLabel": "Museos",
-    "color": "#1D6A5E",
+    "color": "#114711",
     "audience": {
       "adults": true,
       "teens": false,
@@ -2244,7 +2831,21 @@
     ],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Globo, Museo de la Niñez de Guadalajara es un museo en Guadalajara, Jalisco. Jueves a Domingo, 10:00-17:45. Entrada Libre. TEMÁTICA: Infantil / interactivo.",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Museos",
+    "audiencia": [
+      "Adultos",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.661796639775243, -103.34309719109618, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": ""
   },
   {
     "id": "ypid:MON002",
@@ -2284,7 +2885,22 @@
     "holidays": [],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Glorieta de La Minerva es un monumento en Guadalajara, Jalisco. Atracción turística, escultura y monumento histórico.",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Monumentos",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.6743943, -103.38741279999999, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": "https://www.google.com/maps?cid=24303136085402126"
   },
   {
     "id": "ypid:ChIJTWom3_-xKIQRwI4gfY-qUmI",
@@ -2324,7 +2940,23 @@
     "holidays": [],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Glorieta de las y los desaparecidos. es un monumento en Guadalajara, Jalisco. Monumento histórico.",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Monumentos",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Acceso para silla de ruedas",
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.6668192, -103.3684687, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": "https://www.google.com/maps?cid=7084912697063542464"
   },
   {
     "id": "24",
@@ -2340,7 +2972,7 @@
     "url": "",
     "category": "museum",
     "categoryLabel": "Museos",
-    "color": "#1D6A5E",
+    "color": "#114711",
     "audience": {
       "adults": true,
       "teens": true,
@@ -2385,7 +3017,23 @@
     ],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Jalisco Paseo Interactivo (JAPI) es un museo en Guadalajara, Jalisco. Martes a domingo, 09:00–18:00. De pago. Accesible. TEMÁTICA: Ciencia / cultura / interactivo.",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Museos",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Acceso para silla de ruedas",
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.72297103620354, -103.43122663157278, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": ""
   },
   {
     "id": "ypid:ChIJ2by7s-qxKIQRx6jaf9s1JmY",
@@ -2425,7 +3073,23 @@
     "holidays": [],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "La Tormenta (Joaquín Arias, 1956) es un monumento en Guadalajara, Jalisco. Atracción turística.",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Monumentos",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Acceso para silla de ruedas",
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.689048, -103.3358269, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": "https://www.google.com/maps?cid=7360629857842800839"
   },
   {
     "id": "Librería",
@@ -2440,8 +3104,8 @@
     "image_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLeATUwxtG_6tqpiFTBRI5LU6DsIncci9vjD6K0BAFKkPENdPNKoCpIDfUi3hqr-LpwnYNpiQHKPGVyU3LDI2rxjH4quyHivj8rmwQdGS5eqSkXr0j5K6PEBmmvUaxZibtGnsaF82KNfCNio=w408-h541-k-no",
     "url": "",
     "category": "library",
-    "categoryLabel": "Bibliotecas",
-    "color": "#CA8A04",
+    "categoryLabel": "Biblioteca",
+    "color": "#004040",
     "audience": {
       "adults": true,
       "teens": true,
@@ -2489,7 +3153,22 @@
     ],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Librería José Luis Martínez del Fondo De Cultura Económica es una biblioteca en Guadalajara, Jalisco. Biblioteca pública municipal.",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Biblioteca",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.67326676488508, -103.3690948910961, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": ""
   },
   {
     "id": "ypid:ChIJw9fGJiuxKIQRkJEbzQbtHzU",
@@ -2529,7 +3208,22 @@
     "holidays": [],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Memorial a las Mujeres víctimas de feminicidio es un monumento en Guadalajara, Jalisco. Monumento histórico.",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Monumentos",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.6756308, -103.35552299999999, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": "https://www.google.com/maps?cid=3828038821754933648"
   },
   {
     "id": "ypid:ChIJFRfPzvGxKIQREU3MQyTFEGI",
@@ -2569,7 +3263,22 @@
     "holidays": [],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Miguel de Ibarra es un monumento en Guadalajara, Jalisco. Monumento.",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Monumentos",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.676610099999998, -103.3438094, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": "https://www.google.com/maps?cid=7066364574891265297"
   },
   {
     "id": "ypid:ChIJMastsO2xKIQRiOmX38GD6H0",
@@ -2609,7 +3318,23 @@
     "holidays": [],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Monumento A Morelos es un monumento en Guadalajara, Jalisco. Monumento histórico.",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Monumentos",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Acceso para silla de ruedas",
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.680476799999997, -103.33943479999999, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": "https://www.google.com/maps?cid=9072646318041065864"
   },
   {
     "id": "ypid:ChIJn16526GvKIQRslnIO33USMk",
@@ -2649,7 +3374,22 @@
     "holidays": [],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Monumento A Pepe Guizar es un monumento en Guadalajara, Jalisco. Atracción turística.",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Monumentos",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.705354699999997, -103.39049399999999, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": "https://www.google.com/maps?cid=14504076234285668786"
   },
   {
     "id": "ypid:ChIJl90HYXWvKIQRAS0Lb7fSmFU",
@@ -2689,7 +3429,22 @@
     "holidays": [],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Monumento Aguas de Guadalajara 1903 es un monumento en Guadalajara, Jalisco. Monumento histórico.",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Monumentos",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.7082498, -103.3978333, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": "https://www.google.com/maps?cid=6167911374967745793"
   },
   {
     "id": "ypid:ChIJf6K7IjiwKIQR3_8_iUAEwb0",
@@ -2729,7 +3484,22 @@
     "holidays": [],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Monumento División De Zapopan Y Guadalajara es un monumento en Zapopan, Jalisco. Museo · Monumento divisorio entre Zapopan y Guadalajara.",
+    "zona": "",
+    "ciudad": "Zapopan",
+    "categoriaLabel": "Monumentos",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.7260426, -103.3388633, Zapopan, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": "https://www.google.com/maps?cid=13673214618900627423"
   },
   {
     "id": "ypid:ChIJ94g7bH6uKIQR8gYdCHaF_ok",
@@ -2769,7 +3539,23 @@
     "holidays": [],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Monumento IJAS A La Asistencia Social De Jalisco es un monumento en Guadalajara, Jalisco. Monumento.",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Monumentos",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Acceso para silla de ruedas",
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.6661833, -103.4031986, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": "https://www.google.com/maps?cid=9943531769269389042"
   },
   {
     "id": "ypid:ChIJr3s__uSxKIQRuB8Rv3ansyg",
@@ -2809,7 +3595,23 @@
     "holidays": [],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Monumento a Agustín Rivera es un monumento en Guadalajara, Jalisco. Monumento.",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Monumentos",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Acceso para silla de ruedas",
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.6799558, -103.3501371, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": "https://www.google.com/maps?cid=2932871910801874872"
   },
   {
     "id": "ypid:ChIJBcuFKQCvKIQRVkOJOEtE9u4",
@@ -2849,7 +3651,22 @@
     "holidays": [],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Monumento a Arnulfo Villaseñor Saavedra es un monumento en Guadalajara, Jalisco. Monumento histórico.",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Monumentos",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.6646152, -103.3938987, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": "https://www.google.com/maps?cid=17219025315159425878"
   },
   {
     "id": "ypid:MON013",
@@ -2889,7 +3706,23 @@
     "holidays": [],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Monumento a Beatriz Hernández es un monumento en Guadalajara, Jalisco. Monumento histórico.",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Monumentos",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Acceso para silla de ruedas",
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.676735, -103.3440335, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": "https://www.google.com/maps?cid=11498604542672108938"
   },
   {
     "id": "ypid:ChIJLY78RrCvKIQRozAlYD_chvg",
@@ -2929,7 +3762,22 @@
     "holidays": [],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Monumento a Fernando Montes de Oca es un monumento en Guadalajara, Jalisco. Monumento histórico.",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Monumentos",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.6715651, -103.36857599999999, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": "https://www.google.com/maps?cid=17908243133039456419"
   },
   {
     "id": "ypid:ChIJeRvEc32vKIQR8Z6KOCflNLI",
@@ -2969,7 +3817,23 @@
     "holidays": [],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Monumento a Francisco Primo de Verdad y Ramos es un monumento en Guadalajara, Jalisco. Monumento histórico.",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Monumentos",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Acceso para silla de ruedas",
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.7051747, -103.3642663, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": "https://www.google.com/maps?cid=12841140394155220721"
   },
   {
     "id": "ypid:ChIJR2ZSkSuxKIQRE8zw9FYl43U",
@@ -3009,7 +3873,22 @@
     "holidays": [],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Monumento a Francisco Tenamaxtle es un monumento en Guadalajara, Jalisco. Monumento histórico.",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Monumentos",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.6770741, -103.3436107, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": "https://www.google.com/maps?cid=8494674377557724179"
   },
   {
     "id": "ypid:MON009",
@@ -3049,7 +3928,22 @@
     "holidays": [],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Monumento a Francisco Zarco es un monumento en Guadalajara, Jalisco. Monumento.",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Monumentos",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.678044, -103.35832889999999, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": "https://www.google.com/maps?cid=18378402499411543647"
   },
   {
     "id": "ypid:ChIJe_yRMmuxKIQRZj4fbu0tm90",
@@ -3089,7 +3983,22 @@
     "holidays": [],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Monumento a José Antonio \"El Amo\" Torres es un monumento en Guadalajara, Jalisco. Monumento histórico.",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Monumentos",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.677366799999998, -103.34938079999999, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": "https://www.google.com/maps?cid=15968407401550265958"
   },
   {
     "id": "ypid:ChIJcSvCt8KxKIQR5ORuLd660ug",
@@ -3129,7 +4038,22 @@
     "holidays": [],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Monumento a Leona Vicario es un monumento en Guadalajara, Jalisco. Monumento histórico.",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Monumentos",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.6882877, -103.33425009999999, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": "https://www.google.com/maps?cid=16776677025316267236"
   },
   {
     "id": "ypid:MON010",
@@ -3169,7 +4093,23 @@
     "holidays": [],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Monumento a Miguel Hidalgo es un monumento en Guadalajara, Jalisco. Monumento histórico.",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Monumentos",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Acceso para silla de ruedas",
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.677263999999997, -103.3458143, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": "https://www.google.com/maps?cid=13105435264372366570"
   },
   {
     "id": "ypid:ChIJB7SipmazKIQRRNvYfT2rwlE",
@@ -3209,7 +4149,22 @@
     "holidays": [],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Monumento a Miguel Hidalgo es un monumento en Guadalajara, Jalisco. Monumento histórico.",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Monumentos",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.6368002, -103.347207, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": "https://www.google.com/maps?cid=5891459543146748740"
   },
   {
     "id": "ypid:ChIJ0-LWlvGxKIQRVfitmRp_JmQ",
@@ -3249,7 +4204,22 @@
     "holidays": [],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Monumento a Pablo Neruda es un monumento en Guadalajara, Jalisco. Atracción turística.",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Monumentos",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.6758836, -103.3428148, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": "https://www.google.com/maps?cid=7216595205131991125"
   },
   {
     "id": "ypid:ChIJBTRUZLCxKIQRlYwm6d0duCw",
@@ -3289,7 +4259,22 @@
     "holidays": [],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Monumento a Pepe Ortíz es un monumento en Guadalajara, Jalisco. Monumento.",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Monumentos",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.7032876, -103.3263838, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": "https://www.google.com/maps?cid=3222358372320185493"
   },
   {
     "id": "ypid:ChIJm6zHDXaxKIQRF5dO6TQzBew",
@@ -3329,7 +4314,22 @@
     "holidays": [],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Monumento a Ramón Corona es un monumento en Guadalajara, Jalisco. Monumento histórico.",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Monumentos",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.6674413, -103.34604949999999, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": "https://www.google.com/maps?cid=17007055870180103959"
   },
   {
     "id": "ypid:ChIJhdBXZn6uKIQRypWPt2wlKSw",
@@ -3369,7 +4369,22 @@
     "holidays": [],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Monumento a Sor Juana Inés de la Cruz es un monumento en Guadalajara, Jalisco. Atracción turística.",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Monumentos",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.6659701, -103.40259909999999, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": "https://www.google.com/maps?cid=3182115760580302282"
   },
   {
     "id": "ypid:ChIJ1Ty2QACtKIQR5_Ljz5Gpfig",
@@ -3409,7 +4424,22 @@
     "holidays": [],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Monumento a Tecún Umán es un monumento en Guadalajara, Jalisco. Monumento histórico.",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Monumentos",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.6627313, -103.383341, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": "https://www.google.com/maps?cid=2917956052305834727"
   },
   {
     "id": "ypid:ChIJDyQE6USvKIQRowjLTm0Xvm0",
@@ -3449,7 +4479,22 @@
     "holidays": [],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Monumento a Vicente Suárez es un monumento en Guadalajara, Jalisco. Monumento histórico.",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Monumentos",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.675229599999998, -103.3686568, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": "https://www.google.com/maps?cid=7907783753949972643"
   },
   {
     "id": "ypid:MON006",
@@ -3489,7 +4534,22 @@
     "holidays": [],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Monumento al Centenario de la Independencia es un monumento en Guadalajara, Jalisco. Monumento y atracción turística.",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Monumentos",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.6713345, -103.3439489, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": "https://www.google.com/maps?cid=13758405159513690245"
   },
   {
     "id": "ypid:ChIJP4py3eOxKIQRtbiZReaSCN0",
@@ -3529,7 +4589,22 @@
     "holidays": [],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Monumento de La Reforma es un monumento en Guadalajara, Jalisco. Monumento histórico.",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Monumentos",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.6798909, -103.3472139, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": "https://www.google.com/maps?cid=15927141599903594677"
   },
   {
     "id": "ypid:ChIJ_wKfxY-zKIQRTEc87qcBOCA",
@@ -3569,7 +4644,22 @@
     "holidays": [],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Monumento de la Bandera es un monumento en Guadalajara, Jalisco. Monumento histórico.",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Monumentos",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.6636719, -103.3335537, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": "https://www.google.com/maps?cid=2321607428677584716"
   },
   {
     "id": "ypid:ChIJaSb0RfexKIQRjCwmM24ctxE",
@@ -3609,7 +4699,22 @@
     "holidays": [],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Monumento de los Niños de los Elotes es un monumento en Guadalajara, Jalisco. Monumento.",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Monumentos",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.6708972, -103.3461634, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": "https://www.google.com/maps?cid=1276520279012945036"
   },
   {
     "id": "ypid:ChIJWfk6OwCvKIQR6Ud3Jl5ADVM",
@@ -3649,7 +4754,22 @@
     "holidays": [],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Monumento del Inmigrante Libanes es un monumento en Guadalajara, Jalisco. Monumento histórico.",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Monumentos",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.674107, -103.3922247, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": "https://www.google.com/maps?cid=5984510252961712105"
   },
   {
     "id": "ypid:ChIJeScJXQCxKIQR-jNO2oTBePc",
@@ -3712,7 +4832,22 @@
     ],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Monumentos Guadalajara es un monumento en Guadalajara, Jalisco. 11 AM–5:30 PM · Empresa constructora.",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Monumentos",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.7055942, -103.3084985, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": "https://www.google.com/maps?cid=17832215500915880954"
   },
   {
     "id": "3",
@@ -3728,7 +4863,7 @@
     "url": "",
     "category": "museum",
     "categoryLabel": "Museos",
-    "color": "#1D6A5E",
+    "color": "#114711",
     "audience": {
       "adults": true,
       "teens": true,
@@ -3775,7 +4910,23 @@
     ],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Museo Cabañas es un museo en Guadalajara, Jalisco. Martes a domingo, 10:00–17:00. De pago; martes entrada libre. TEMÁTICA: Arte / historia / patrimonio.",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Museos",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Acceso para silla de ruedas",
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.676738160751597, -103.33816037390292, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": ""
   },
   {
     "id": "22",
@@ -3791,7 +4942,7 @@
     "url": "",
     "category": "museum",
     "categoryLabel": "Museos",
-    "color": "#1D6A5E",
+    "color": "#114711",
     "audience": {
       "adults": true,
       "teens": true,
@@ -3839,7 +4990,22 @@
     ],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Museo Etnográfico Huichol Wixárika es un museo en Zapopan, Jalisco. Lunes a Sábado, 10:00–18:00; domingo, 09:00–14:00. De pago. TEMÁTICA: Arte / cultura indígena.",
+    "zona": "",
+    "ciudad": "Zapopan",
+    "categoriaLabel": "Museos",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.72177000340651, -103.39204530725608, Zapopan, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": ""
   },
   {
     "id": "28",
@@ -3855,7 +5021,7 @@
     "url": "",
     "category": "museum",
     "categoryLabel": "Museos",
-    "color": "#1D6A5E",
+    "color": "#114711",
     "audience": {
       "adults": true,
       "teens": true,
@@ -3905,7 +5071,23 @@
     ],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Museo Nacional de la Cerámica Jorge Wilmot es un museo en Tonalá, Jalisco. Martes a domingo, 10:00–18:00. Entrada Libre. Accesible. TEMÁTICA: Arte popular / cerámica.",
+    "zona": "",
+    "ciudad": "Tonalá",
+    "categoriaLabel": "Museos",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Acceso para silla de ruedas",
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.62687095579582, -103.24290021438297, Tonalá, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": ""
   },
   {
     "id": "16",
@@ -3921,7 +5103,7 @@
     "url": "",
     "category": "museum",
     "categoryLabel": "Museos",
-    "color": "#1D6A5E",
+    "color": "#114711",
     "audience": {
       "adults": true,
       "teens": true,
@@ -3969,7 +5151,22 @@
     ],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Museo Palacio Ocampo es un museo en Guadalajara, Jalisco. Todos los días de 10:00 a 18:00. De pago. TEMÁTICA: Arte / exposiciones.",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Museos",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.675480324390016, -103.34949657390301, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": ""
   },
   {
     "id": "17",
@@ -3985,7 +5182,7 @@
     "url": "",
     "category": "museum",
     "categoryLabel": "Museos",
-    "color": "#1D6A5E",
+    "color": "#114711",
     "audience": {
       "adults": true,
       "teens": true,
@@ -4032,7 +5229,22 @@
     ],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Museo Panteón de Belén es un museo en Guadalajara, Jalisco. Diurno y Nocturno. De pago. TEMÁTICA: Historia / patrimonio funerario.",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Museos",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.687617047792227, -103.3453570622595, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": ""
   },
   {
     "id": "18",
@@ -4048,7 +5260,7 @@
     "url": "",
     "category": "museum",
     "categoryLabel": "Museos",
-    "color": "#1D6A5E",
+    "color": "#114711",
     "audience": {
       "adults": true,
       "teens": true,
@@ -4098,7 +5310,22 @@
     ],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Museo Raúl Anguiano (MURA) es un museo en Guadalajara, Jalisco. Martes a viernes, 10:0–18:00; sabado, 10:00-17:00; domingo, 10:00–15:00. Entrada Libre. TEMÁTICA: Arte.",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Museos",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.666163673575635, -103.37024139109631, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": ""
   },
   {
     "id": "19",
@@ -4114,7 +5341,7 @@
     "url": "",
     "category": "museum",
     "categoryLabel": "Museos",
-    "color": "#1D6A5E",
+    "color": "#114711",
     "audience": {
       "adults": true,
       "teens": true,
@@ -4164,7 +5391,22 @@
     ],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Museo Regional de Guadalajara es un museo en Guadalajara, Jalisco. Mar–dom 9:30–17:30 y horario fin de semana 9:00–16:00. De pago; Domingos entrada libre para nacionales; descuentos con credencial vigente. TEMÁTICA: Historia / arqueología / paleontología / arte.",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Museos",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.677882674022584, -103.34610916559275, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": ""
   },
   {
     "id": "26",
@@ -4180,7 +5422,7 @@
     "url": "",
     "category": "museum",
     "categoryLabel": "Museos",
-    "color": "#1D6A5E",
+    "color": "#114711",
     "audience": {
       "adults": true,
       "teens": true,
@@ -4230,7 +5472,22 @@
     ],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Museo Regional de la Cerámica es un museo en Tlaquepaque, Jalisco. Martes a sábado, 11:00–17:00; domingo 11:00–14:00. Entrada Libre. TEMÁTICA: Arte popular / cerámica.",
+    "zona": "",
+    "ciudad": "Tlaquepaque",
+    "categoriaLabel": "Museos",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.639295585803364, -103.31465728924694, Tlaquepaque, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": ""
   },
   {
     "id": "25",
@@ -4246,7 +5503,7 @@
     "url": "",
     "category": "museum",
     "categoryLabel": "Museos",
-    "color": "#1D6A5E",
+    "color": "#114711",
     "audience": {
       "adults": true,
       "teens": true,
@@ -4291,7 +5548,23 @@
     ],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Museo Tequila Lab es un museo en Guadalajara, Jalisco. Martes a domingo, 11:00–17:00. Entrada Libre. Accesible. TEMÁTICA: Cultura del tequila / historia.",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Museos",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Acceso para silla de ruedas",
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.725968202057427, -103.4320541045874, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": ""
   },
   {
     "id": "21",
@@ -4307,7 +5580,7 @@
     "url": "",
     "category": "museum",
     "categoryLabel": "Museos",
-    "color": "#1D6A5E",
+    "color": "#114711",
     "audience": {
       "adults": true,
       "teens": true,
@@ -4357,7 +5630,22 @@
     ],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Museo de Arte de Zapopan (MAZ) es un museo en Zapopan, Jalisco. Martes a Domingo 10:00–18:00 y Jueves Altashoras hasta las 22:00. Entrada Libre. TEMÁTICA: Arte contemporáneo.",
+    "zona": "",
+    "ciudad": "Zapopan",
+    "categoriaLabel": "Museos",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.7205051085772, -103.38963467205133, Zapopan, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": ""
   },
   {
     "id": "4",
@@ -4373,7 +5661,7 @@
     "url": "",
     "category": "museum",
     "categoryLabel": "Museos",
-    "color": "#1D6A5E",
+    "color": "#114711",
     "audience": {
       "adults": true,
       "teens": true,
@@ -4421,7 +5709,22 @@
     ],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Museo de Cera de Guadalajara es un museo en Guadalajara, Jalisco. Todos los días de 11:00 a 20:00. De pago. TEMÁTICA: Entretenimiento / figuras de cera.",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Museos",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.67676946071389, -103.34514753342432, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": ""
   },
   {
     "id": "11",
@@ -4437,7 +5740,7 @@
     "url": "",
     "category": "museum",
     "categoryLabel": "Museos",
-    "color": "#1D6A5E",
+    "color": "#114711",
     "audience": {
       "adults": true,
       "teens": true,
@@ -4487,7 +5790,22 @@
     ],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Museo de Paleontología de Guadalajara Federico A. Solórzano Barreto es un museo en Guadalajara, Jalisco. Martes a viernes, 9:30–16:45; sabado, 10:00-16:45; domingo, 10:30–15:30. Entrada Libre. TEMÁTICA: Ciencia / paleontología.",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Museos",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.659150342749367, -103.34598915061791, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": ""
   },
   {
     "id": "12",
@@ -4503,7 +5821,7 @@
     "url": "",
     "category": "museum",
     "categoryLabel": "Museos",
-    "color": "#1D6A5E",
+    "color": "#114711",
     "audience": {
       "adults": true,
       "teens": true,
@@ -4551,7 +5869,22 @@
     ],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Museo de Ripley Aunque Ud. No lo Crea!!! de Guadalajara es un museo en Guadalajara, Jalisco. Todos los días de 11:00 a 20:00. De pago. TEMÁTICA: Curiosidades / entretenimiento.",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Museos",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.67681991174244, -103.34523720458851, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": ""
   },
   {
     "id": "13",
@@ -4567,7 +5900,7 @@
     "url": "",
     "category": "museum",
     "categoryLabel": "Museos",
-    "color": "#1D6A5E",
+    "color": "#114711",
     "audience": {
       "adults": true,
       "teens": false,
@@ -4617,7 +5950,21 @@
     ],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Museo de Sitio del Palacio de Gobierno es un museo en Guadalajara, Jalisco. Martes a Sabado 11:00 a 17:00; dom: 11:00 a 14:00. Entrada Libre. TEMÁTICA: Historia / patrimonio.",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Museos",
+    "audiencia": [
+      "Adultos",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.676332810027176, -103.34650176226012, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": ""
   },
   {
     "id": "14",
@@ -4633,7 +5980,7 @@
     "url": "",
     "category": "museum",
     "categoryLabel": "Museos",
-    "color": "#1D6A5E",
+    "color": "#114711",
     "audience": {
       "adults": true,
       "teens": false,
@@ -4683,7 +6030,21 @@
     ],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Museo de Sitio del Puente de las Damas es un museo en Guadalajara, Jalisco. Martes a domingo, 09:00–18:00. Entrada Libre. TEMÁTICA: Historia / arqueología urbana.",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Museos",
+    "audiencia": [
+      "Adultos",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.668502908877574, -103.35007808924584, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": ""
   },
   {
     "id": "5",
@@ -4699,7 +6060,7 @@
     "url": "",
     "category": "museum",
     "categoryLabel": "Museos",
-    "color": "#1D6A5E",
+    "color": "#114711",
     "audience": {
       "adults": true,
       "teens": true,
@@ -4746,7 +6107,22 @@
     ],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Museo de la Ciudad de Guadalajara es un museo en Guadalajara, Jalisco. Martes a sábado, 10:00–15:00. Entrada Libre. TEMÁTICA: Historia / patrimonio.",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Museos",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.67826760823465, -103.35214653527468, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": ""
   },
   {
     "id": "7",
@@ -4762,7 +6138,7 @@
     "url": "",
     "category": "museum",
     "categoryLabel": "Museos",
-    "color": "#1D6A5E",
+    "color": "#114711",
     "audience": {
       "adults": true,
       "teens": true,
@@ -4803,7 +6179,22 @@
     ],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Museo de la Memoria LGBTIQ+ es un museo en Guadalajara, Jalisco. Miércoles a sábado 13:00 a 19:00. TEMÁTICA: Memoria / historia social.",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Museos",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.675503124364376, -103.35242011808167, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": ""
   },
   {
     "id": "9",
@@ -4819,7 +6210,7 @@
     "url": "",
     "category": "museum",
     "categoryLabel": "Museos",
-    "color": "#1D6A5E",
+    "color": "#114711",
     "audience": {
       "adults": true,
       "teens": true,
@@ -4869,7 +6260,22 @@
     ],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Museo de las Artes (MUSA) es un museo en Guadalajara, Jalisco. Martes a sábado, 10:00–18:00; domingo, 10:00–15:00. Entrada Libre. TEMÁTICA: Arte.",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Museos",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.674572287492957, -103.35894970273854, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": ""
   },
   {
     "id": "10",
@@ -4885,7 +6291,7 @@
     "url": "",
     "category": "museum",
     "categoryLabel": "Museos",
-    "color": "#1D6A5E",
+    "color": "#114711",
     "audience": {
       "adults": true,
       "teens": true,
@@ -4935,7 +6341,22 @@
     ],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Museo de las Artes Populares de Jalisco es un museo en Guadalajara, Jalisco. Martes a sábado, 11:00–17:00; domingo, 11:00–14:00. Entrada Libre. TEMÁTICA: Arte popular / tradiciones.",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Museos",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.679823857675473, -103.34606060458832, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": ""
   },
   {
     "id": "23",
@@ -4951,7 +6372,7 @@
     "url": "",
     "category": "museum",
     "categoryLabel": "Museos",
-    "color": "#1D6A5E",
+    "color": "#114711",
     "audience": {
       "adults": true,
       "teens": true,
@@ -4999,7 +6420,22 @@
     ],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Museo de las Chivas es un museo en Zapopan, Jalisco. Todos los días de 10:30 a último recorrido 16:30. De pago. TEMÁTICA: Deporte / historia deportiva.",
+    "zona": "",
+    "ciudad": "Zapopan",
+    "categoriaLabel": "Museos",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.681990679081025, -103.46158731993165, Zapopan, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": ""
   },
   {
     "id": "29",
@@ -5015,7 +6451,7 @@
     "url": "",
     "category": "museum",
     "categoryLabel": "Museos",
-    "color": "#1D6A5E",
+    "color": "#114711",
     "audience": {
       "adults": true,
       "teens": true,
@@ -5063,7 +6499,22 @@
     ],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Museo de los Tastoanes de Tonalá (MUTA) es un museo en Tonalá, Jalisco. Todos los días de 10:00 a 18:00. Entrada Libre. TEMÁTICA: Tradiciones / patrimonio inmaterial.",
+    "zona": "",
+    "ciudad": "Tonalá",
+    "categoriaLabel": "Museos",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.62508379539973, -103.23975517374173, Tonalá, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": ""
   },
   {
     "id": "30",
@@ -5079,7 +6530,7 @@
     "url": "",
     "category": "museum",
     "categoryLabel": "Museos",
-    "color": "#1D6A5E",
+    "color": "#114711",
     "audience": {
       "adults": true,
       "teens": false,
@@ -5124,7 +6575,21 @@
     ],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Museo del Ejército y Fuerza Aérea (Cuartel Colorado) es un museo en Guadalajara, Jalisco. Martes a sábado, 10:00–18:00; domingo y festivos, 10:00–16:00. Entrada Libre. TEMÁTICA: Historia.",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Museos",
+    "audiencia": [
+      "Adultos",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.669525216332378, -103.33248606041008, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": ""
   },
   {
     "id": "15",
@@ -5140,7 +6605,7 @@
     "url": "",
     "category": "museum",
     "categoryLabel": "Museos",
-    "color": "#1D6A5E",
+    "color": "#114711",
     "audience": {
       "adults": true,
       "teens": true,
@@ -5190,7 +6655,22 @@
     ],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Museo del Periodismo y las Artes Gráficas (MUPAG) es un museo en Guadalajara, Jalisco. Martes a domingo, 10:00–18:00. Entrada Libre. TEMÁTICA: Historia / comunicación / artes gráficas.",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Museos",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.680192981935363, -103.34786503342414, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": ""
   },
   {
     "id": "27",
@@ -5206,7 +6686,7 @@
     "url": "",
     "category": "museum",
     "categoryLabel": "Museos",
-    "color": "#1D6A5E",
+    "color": "#114711",
     "audience": {
       "adults": true,
       "teens": true,
@@ -5254,7 +6734,22 @@
     ],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Museo del Premio Nacional de la Cerámica Pantaleón Panduro es un museo en Tlaquepaque, Jalisco. Todos los días de 10:00 a 19:00. Entrada Libre. TEMÁTICA: Arte popular / cerámica.",
+    "zona": "",
+    "ciudad": "Tlaquepaque",
+    "categoriaLabel": "Museos",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.642899461070687, -103.31272214691828, Tlaquepaque, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": ""
   },
   {
     "id": "ypid:ChIJCb0oz-2xKIQRuvENy8kgShE",
@@ -5268,9 +6763,9 @@
     "summary": "Abierto las 24 horas · Atracción turística y parque.",
     "image_url": "https://lh3.googleusercontent.com/grass-cs/AABkmLeySBTc65i9SpfqxPaV8Y_8I56wKJ-7pkAr7iiUHeHd-L3g-JI8Xihdn0U7bkBQGXrcziuI1msWMzeSV5UOFsfOzNsKgtB4gytWe69shj86B3XpvkjqTOT57nrXvkpcTk1JZDsQYDoHHcrU",
     "url": "https://www.google.com/maps?cid=1245844297988567482",
-    "category": "monument",
-    "categoryLabel": "Monumentos",
-    "color": "#2979FF",
+    "category": "park",
+    "categoryLabel": "Parques",
+    "color": "#a8e0a8",
     "audience": {
       "adults": true,
       "teens": true,
@@ -5294,7 +6789,23 @@
     "holidays": [],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Parque Morelos es un monumento en Guadalajara, Jalisco. Atracción turística y parque.",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Parques",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Acceso para silla de ruedas",
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.6806189, -103.34057469999999, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": "https://www.google.com/maps?cid=1245844297988567482"
   },
   {
     "id": "ypid:ChIJBeHdgwKuKIQRTqZvCxGuGSM",
@@ -5355,7 +6866,23 @@
     "holidays": [],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Parroquia El Expiatorio Eucarístico es un monumento en Guadalajara, Jalisco. Atracción turística, iglesia católica.",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Monumentos",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Acceso para silla de ruedas",
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.673694599999997, -103.3589671, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": "https://www.google.com/maps?cid=2529244053974787662"
   },
   {
     "id": "20",
@@ -5371,7 +6898,7 @@
     "url": "",
     "category": "museum",
     "categoryLabel": "Museos",
-    "color": "#1D6A5E",
+    "color": "#114711",
     "audience": {
       "adults": true,
       "teens": true,
@@ -5415,7 +6942,23 @@
     ],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Planetario y Centro Interactivo Lunaria es un museo en Guadalajara, Jalisco. Miércoles a viernes, 10:00–17:00; sabado y domingo 11:00-18:00. De pago. Mascotas permitidas. TEMÁTICA: Ciencia / astronomía / interactivo.",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Museos",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Se aceptan mascotas",
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.69521026563602, -103.34512048924528, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": ""
   },
   {
     "id": "ypid:ChIJUbkFs-qxKIQRpZAzrRIKyZk",
@@ -5455,7 +6998,23 @@
     "holidays": [],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Plaza 10 de Mayo es un monumento en Guadalajara, Jalisco. Monumento.",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Monumentos",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Acceso para silla de ruedas",
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.6888385, -103.33539239999999, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": "https://www.google.com/maps?cid=11081399433453342885"
   },
   {
     "id": "ypid:MON011",
@@ -5495,7 +7054,22 @@
     "holidays": [],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Plaza Benito Juárez es un monumento en Guadalajara, Jalisco. Monumento histórico.",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Monumentos",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.658576699999998, -103.35100279999999, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": "https://www.google.com/maps?cid=8977012324642210913"
   },
   {
     "id": "ypid:ChIJIQS5rfqxKIQRS6eln4VK6Ng",
@@ -5535,7 +7109,23 @@
     "holidays": [],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Plaza Guadalajara es un monumento en Guadalajara, Jalisco. Plaza, parque y atracción turística.",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Monumentos",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Acceso para silla de ruedas",
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.6770171, -103.34774209999999, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": "https://www.google.com/maps?cid=15629824444558845771"
   },
   {
     "id": "ypid:MON001",
@@ -5575,7 +7165,23 @@
     "holidays": [],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Plaza Monumento de la República es un monumento en Guadalajara, Jalisco. Monumento y atracción turística.",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Monumentos",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Acceso para silla de ruedas",
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.6791193, -103.37025969999999, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": "https://www.google.com/maps?cid=2033607540676199921"
   },
   {
     "id": "ypid:ChIJWzmsC_CxKIQR3xi3mHfduXI",
@@ -5615,7 +7221,23 @@
     "holidays": [],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Plaza de Armas es un monumento en Guadalajara, Jalisco. Atracción turística, museo patrimonial y parque.",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Monumentos",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Acceso para silla de ruedas",
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.6763238, -103.3469332, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": "https://www.google.com/maps?cid=8266882096748239071"
   },
   {
     "id": "ypid:ChIJLT33UCCyKIQRwYQ4oReCIqg",
@@ -5655,7 +7277,23 @@
     "holidays": [],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Plaza de la Bandera es un monumento en Guadalajara, Jalisco. Plaza y monumento histórico.",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Monumentos",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Acceso para silla de ruedas",
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.6642601, -103.33347289999999, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": "https://www.google.com/maps?cid=12115388985580750017"
   },
   {
     "id": "ypid:ChIJOW-FGPCxKIQRsyrcxxKxG1E",
@@ -5695,7 +7333,23 @@
     "holidays": [],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Plaza de la Liberación es un monumento en Guadalajara, Jalisco. Atracción turística, hito histórico y plaza.",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Monumentos",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Acceso para silla de ruedas",
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.677015, -103.3457694, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": "https://www.google.com/maps?cid=5844459635663973043"
   },
   {
     "id": "ypid:MON005",
@@ -5735,7 +7389,23 @@
     "holidays": [],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Rotonda de los Jaliscienses Ilustres es un monumento en Guadalajara, Jalisco. Monumento, parque y atracción turística.",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Monumentos",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Acceso para silla de ruedas",
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.6778865, -103.3470261, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": "https://www.google.com/maps?cid=2384337431999020599"
   },
   {
     "id": "ypid:YN17F7F957D0D3C0DC",
@@ -5750,8 +7420,8 @@
     "image_url": "",
     "url": "https://bibliotecas.udg.mx/",
     "category": "library",
-    "categoryLabel": "Bibliotecas",
-    "color": "#CA8A04",
+    "categoryLabel": "Biblioteca",
+    "color": "#004040",
     "audience": {
       "adults": true,
       "teens": true,
@@ -5798,7 +7468,22 @@
     ],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Sistema Universitario de Bibliotecas de la Universidad de Guadalajara es una biblioteca en Guadalajara, Jalisco. Sistema coordinador de bibliotecas universitarias de la UdeG.",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Biblioteca",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.67699051, -103.358139, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": "https://bibliotecas.udg.mx/"
   },
   {
     "id": "ypid:ChIJGSPdMhiuKIQRSlvvrJGK-QI",
@@ -5861,7 +7546,23 @@
     ],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Teatro Degollado es un teatro en Guadalajara, Jalisco. Teatro de artes escénicas.",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Teatro",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Acceso para silla de ruedas",
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.6769963, -103.34477, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": "https://www.google.com/maps?cid=214354815553067850"
   },
   {
     "id": "ypid:YN22C5F58E8BD6AD44",
@@ -5876,8 +7577,8 @@
     "image_url": "",
     "url": "",
     "category": "library",
-    "categoryLabel": "Bibliotecas",
-    "color": "#CA8A04",
+    "categoryLabel": "Biblioteca",
+    "color": "#004040",
     "audience": {
       "adults": true,
       "teens": true,
@@ -5927,7 +7628,22 @@
     ],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Wilkes Education Center | Public Library • Biblioteca Pública es una biblioteca en Guadalajara, Jalisco. Biblioteca pública y centro educativo en Chapala.",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Biblioteca",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.29912186, -103.2602844, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": ""
   },
   {
     "id": "ypid:ChIJbz1WWeWxKIQROLcz47jdjxI",
@@ -5967,6 +7683,1948 @@
     "holidays": [],
     "is_sponsored": false,
     "sponsor_level": "",
-    "sponsor_name": ""
+    "sponsor_name": "",
+    "descripcion": "Árbol Adentro es un monumento en Guadalajara, Jalisco. Atracción turística.",
+    "zona": "",
+    "ciudad": "Guadalajara",
+    "categoriaLabel": "Monumentos",
+    "audiencia": [
+      "Adultos",
+      "Adolescentes",
+      "Niñas y niños",
+      "Bebés"
+    ],
+    "accesibilidad": [
+      "Espacio libre de humo"
+    ],
+    "como_llegar": "Ubicación registrada en 2DTODAY: 20.6784324, -103.34751759999999, Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY o la ruta en tu app de mapas para llegar; verifica horario y acceso en la fuente antes de ir.",
+    "fuente": "https://www.google.com/maps?cid=1337531400507864888"
+  },
+  {
+    "id": "lugar-galeria-curro",
+    "name": "Galería Curro",
+    "start_date": "",
+    "start_time": "",
+    "latitude": "20.6874",
+    "longitude": "-103.36793",
+    "venue_name": "Andrés Terán 726, Santa Teresita",
+    "venue_city": "Guadalajara",
+    "summary": "Galería de arte contemporáneo en Santa Teresita.",
+    "descripcion": "Galería de arte contemporáneo en Santa Teresita.",
+    "image_url": "",
+    "url": "https://www.galeriacurro.mx/",
+    "category": "art_gallery",
+    "categoryLabel": "Galerías",
+    "categoriaLabel": "Galerías",
+    "color": "#ca2c92",
+    "audience": {
+      "adults": false,
+      "teens": false,
+      "kids": false,
+      "bebes": false
+    },
+    "audiencia": {
+      "adults": false,
+      "teens": false,
+      "kids": false,
+      "bebes": false
+    },
+    "accessibility": {
+      "wheelchair": false,
+      "pet": false,
+      "smokeFree": false
+    },
+    "accesibilidad": {
+      "wheelchair": false,
+      "pet": false,
+      "smokeFree": false
+    },
+    "ciudad": "Guadalajara",
+    "zona": "",
+    "is_sponsored": false,
+    "sponsor_level": "",
+    "sponsor_name": "",
+    "como_llegar": "https://www.google.com/maps/search/?api=1&query=20.6874,-103.36793",
+    "fuente": "https://www.galeriacurro.mx/"
+  },
+  {
+    "id": "lugar-galeria-paramo",
+    "name": "Galería Páramo",
+    "start_date": "",
+    "start_time": "",
+    "latitude": "20.6772",
+    "longitude": "-103.36364",
+    "venue_name": "Av. Hidalgo 1228, Col. Americana",
+    "venue_city": "Guadalajara",
+    "summary": "Galería de arte contemporáneo fundada en 2012.",
+    "descripcion": "Galería de arte contemporáneo fundada en 2012.",
+    "image_url": "",
+    "url": "http://paramogaleria.com/?lang=es",
+    "category": "art_gallery",
+    "categoryLabel": "Galerías",
+    "categoriaLabel": "Galerías",
+    "color": "#ca2c92",
+    "audience": {
+      "adults": false,
+      "teens": false,
+      "kids": false,
+      "bebes": false
+    },
+    "audiencia": {
+      "adults": false,
+      "teens": false,
+      "kids": false,
+      "bebes": false
+    },
+    "accessibility": {
+      "wheelchair": false,
+      "pet": false,
+      "smokeFree": false
+    },
+    "accesibilidad": {
+      "wheelchair": false,
+      "pet": false,
+      "smokeFree": false
+    },
+    "ciudad": "Guadalajara",
+    "zona": "",
+    "is_sponsored": false,
+    "sponsor_level": "",
+    "sponsor_name": "",
+    "como_llegar": "https://www.google.com/maps/search/?api=1&query=20.6772,-103.36364",
+    "fuente": "http://paramogaleria.com/?lang=es"
+  },
+  {
+    "id": "lugar-galeria-tiro-al-blanco",
+    "name": "Galería Tiro al Blanco",
+    "start_date": "",
+    "start_time": "",
+    "latitude": "20.68465",
+    "longitude": "-103.35703",
+    "venue_name": "Juan Álvarez 833, Sagrada Familia",
+    "venue_city": "Guadalajara",
+    "summary": "Galería de arte contemporáneo.",
+    "descripcion": "Galería de arte contemporáneo.",
+    "image_url": "",
+    "url": "http://galeriatiroalblanco.com/",
+    "category": "art_gallery",
+    "categoryLabel": "Galerías",
+    "categoriaLabel": "Galerías",
+    "color": "#ca2c92",
+    "audience": {
+      "adults": false,
+      "teens": false,
+      "kids": false,
+      "bebes": false
+    },
+    "audiencia": {
+      "adults": false,
+      "teens": false,
+      "kids": false,
+      "bebes": false
+    },
+    "accessibility": {
+      "wheelchair": false,
+      "pet": false,
+      "smokeFree": false
+    },
+    "accesibilidad": {
+      "wheelchair": false,
+      "pet": false,
+      "smokeFree": false
+    },
+    "ciudad": "Guadalajara",
+    "zona": "",
+    "is_sponsored": false,
+    "sponsor_level": "",
+    "sponsor_name": "",
+    "como_llegar": "https://www.google.com/maps/search/?api=1&query=20.68465,-103.35703",
+    "fuente": "http://galeriatiroalblanco.com/"
+  },
+  {
+    "id": "lugar-galeria-vertice",
+    "name": "Galería Vértice",
+    "start_date": "",
+    "start_time": "",
+    "latitude": "20.66769",
+    "longitude": "-103.35982",
+    "venue_name": "Vidrio 1524-108, Col. Americana",
+    "venue_city": "Guadalajara",
+    "summary": "Galería de arte en la Colonia Americana.",
+    "descripcion": "Galería de arte en la Colonia Americana.",
+    "image_url": "",
+    "url": "https://galeriavertice.mx/",
+    "category": "art_gallery",
+    "categoryLabel": "Galerías",
+    "categoriaLabel": "Galerías",
+    "color": "#ca2c92",
+    "audience": {
+      "adults": false,
+      "teens": false,
+      "kids": false,
+      "bebes": false
+    },
+    "audiencia": {
+      "adults": false,
+      "teens": false,
+      "kids": false,
+      "bebes": false
+    },
+    "accessibility": {
+      "wheelchair": false,
+      "pet": false,
+      "smokeFree": false
+    },
+    "accesibilidad": {
+      "wheelchair": false,
+      "pet": false,
+      "smokeFree": false
+    },
+    "ciudad": "Guadalajara",
+    "zona": "",
+    "is_sponsored": false,
+    "sponsor_level": "",
+    "sponsor_name": "",
+    "como_llegar": "https://www.google.com/maps/search/?api=1&query=20.66769,-103.35982",
+    "fuente": "https://galeriavertice.mx/"
+  },
+  {
+    "id": "lugar-masua-casa-de-arte",
+    "name": "MASUA Casa de Arte",
+    "start_date": "",
+    "start_time": "",
+    "latitude": "20.66271",
+    "longitude": "-103.36243",
+    "venue_name": "Av. España 1648, Col. Moderna",
+    "venue_city": "Guadalajara",
+    "summary": "Casa de arte y galería.",
+    "descripcion": "Casa de arte y galería.",
+    "image_url": "",
+    "url": "",
+    "category": "art_gallery",
+    "categoryLabel": "Galerías",
+    "categoriaLabel": "Galerías",
+    "color": "#ca2c92",
+    "audience": {
+      "adults": false,
+      "teens": false,
+      "kids": false,
+      "bebes": false
+    },
+    "audiencia": {
+      "adults": false,
+      "teens": false,
+      "kids": false,
+      "bebes": false
+    },
+    "accessibility": {
+      "wheelchair": false,
+      "pet": false,
+      "smokeFree": false
+    },
+    "accesibilidad": {
+      "wheelchair": false,
+      "pet": false,
+      "smokeFree": false
+    },
+    "ciudad": "Guadalajara",
+    "zona": "",
+    "is_sponsored": false,
+    "sponsor_level": "",
+    "sponsor_name": "",
+    "como_llegar": "https://www.google.com/maps/search/?api=1&query=20.66271,-103.36243",
+    "fuente": "Verificación web 2026-12-16 (sitio oficial/directorio); coordenadas de la fuente citada en README"
+  },
+  {
+    "id": "lugar-galeria-adriana-valdes",
+    "name": "Galería Adriana Valdés",
+    "start_date": "",
+    "start_time": "",
+    "latitude": "20.6798",
+    "longitude": "-103.37627",
+    "venue_name": "Aurelio L. Gallardo 215, Ladrón de Guevara",
+    "venue_city": "Guadalajara",
+    "summary": "Galería de arte.",
+    "descripcion": "Galería de arte.",
+    "image_url": "",
+    "url": "https://galeriaadrianavaldes.com.mx/",
+    "category": "art_gallery",
+    "categoryLabel": "Galerías",
+    "categoriaLabel": "Galerías",
+    "color": "#ca2c92",
+    "audience": {
+      "adults": false,
+      "teens": false,
+      "kids": false,
+      "bebes": false
+    },
+    "audiencia": {
+      "adults": false,
+      "teens": false,
+      "kids": false,
+      "bebes": false
+    },
+    "accessibility": {
+      "wheelchair": false,
+      "pet": false,
+      "smokeFree": false
+    },
+    "accesibilidad": {
+      "wheelchair": false,
+      "pet": false,
+      "smokeFree": false
+    },
+    "ciudad": "Guadalajara",
+    "zona": "",
+    "is_sponsored": false,
+    "sponsor_level": "",
+    "sponsor_name": "",
+    "como_llegar": "https://www.google.com/maps/search/?api=1&query=20.6798,-103.37627",
+    "fuente": "https://galeriaadrianavaldes.com.mx/"
+  },
+  {
+    "id": "lugar-galeria-juan-soriano",
+    "name": "Galería Juan Soriano",
+    "start_date": "",
+    "start_time": "",
+    "latitude": "20.66199",
+    "longitude": "-103.34936",
+    "venue_name": "Av. Constituyentes 21, Centro",
+    "venue_city": "Guadalajara",
+    "summary": "Galería de Museos, Exposiciones y Galerías de Jalisco (MEG).",
+    "descripcion": "Galería de Museos, Exposiciones y Galerías de Jalisco (MEG).",
+    "image_url": "",
+    "url": "",
+    "category": "art_gallery",
+    "categoryLabel": "Galerías",
+    "categoriaLabel": "Galerías",
+    "color": "#ca2c92",
+    "audience": {
+      "adults": false,
+      "teens": false,
+      "kids": false,
+      "bebes": false
+    },
+    "audiencia": {
+      "adults": false,
+      "teens": false,
+      "kids": false,
+      "bebes": false
+    },
+    "accessibility": {
+      "wheelchair": false,
+      "pet": false,
+      "smokeFree": false
+    },
+    "accesibilidad": {
+      "wheelchair": false,
+      "pet": false,
+      "smokeFree": false
+    },
+    "ciudad": "Guadalajara",
+    "zona": "",
+    "is_sponsored": false,
+    "sponsor_level": "",
+    "sponsor_name": "",
+    "como_llegar": "https://www.google.com/maps/search/?api=1&query=20.66199,-103.34936",
+    "fuente": "Verificación web 2026-12-16 (sitio oficial/directorio); coordenadas de la fuente citada en README"
+  },
+  {
+    "id": "lugar-galeria-de-la-casa-iteso-clavigero",
+    "name": "Galería de la Casa ITESO Clavigero",
+    "start_date": "",
+    "start_time": "",
+    "latitude": "20.6707",
+    "longitude": "-103.36998",
+    "venue_name": "Av. Guadalupe Zuno 2083, Col. Americana",
+    "venue_city": "Guadalajara",
+    "summary": "Galería de la Casa ITESO Clavigero.",
+    "descripcion": "Galería de la Casa ITESO Clavigero.",
+    "image_url": "",
+    "url": "",
+    "category": "art_gallery",
+    "categoryLabel": "Galerías",
+    "categoriaLabel": "Galerías",
+    "color": "#ca2c92",
+    "audience": {
+      "adults": false,
+      "teens": false,
+      "kids": false,
+      "bebes": false
+    },
+    "audiencia": {
+      "adults": false,
+      "teens": false,
+      "kids": false,
+      "bebes": false
+    },
+    "accessibility": {
+      "wheelchair": false,
+      "pet": false,
+      "smokeFree": false
+    },
+    "accesibilidad": {
+      "wheelchair": false,
+      "pet": false,
+      "smokeFree": false
+    },
+    "ciudad": "Guadalajara",
+    "zona": "",
+    "is_sponsored": false,
+    "sponsor_level": "",
+    "sponsor_name": "",
+    "como_llegar": "https://www.google.com/maps/search/?api=1&query=20.6707,-103.36998",
+    "fuente": "Verificación web 2026-12-16 (sitio oficial/directorio); coordenadas de la fuente citada en README"
+  },
+  {
+    "id": "lugar-makala-galeria-21",
+    "name": "MAKALÁ Galería 21",
+    "start_date": "",
+    "start_time": "",
+    "latitude": "20.674505",
+    "longitude": "-103.36281",
+    "venue_name": "Av. Ignacio L. Vallarta 1173-1, Col. Americana",
+    "venue_city": "Guadalajara",
+    "summary": "Galería de arte en la Colonia Americana.",
+    "descripcion": "Galería de arte en la Colonia Americana.",
+    "image_url": "",
+    "url": "",
+    "category": "art_gallery",
+    "categoryLabel": "Galerías",
+    "categoriaLabel": "Galerías",
+    "color": "#ca2c92",
+    "audience": {
+      "adults": false,
+      "teens": false,
+      "kids": false,
+      "bebes": false
+    },
+    "audiencia": {
+      "adults": false,
+      "teens": false,
+      "kids": false,
+      "bebes": false
+    },
+    "accessibility": {
+      "wheelchair": false,
+      "pet": false,
+      "smokeFree": false
+    },
+    "accesibilidad": {
+      "wheelchair": false,
+      "pet": false,
+      "smokeFree": false
+    },
+    "ciudad": "Guadalajara",
+    "zona": "",
+    "is_sponsored": false,
+    "sponsor_level": "",
+    "sponsor_name": "",
+    "como_llegar": "https://www.google.com/maps/search/?api=1&query=20.674505,-103.36281",
+    "fuente": "Verificación web 2026-12-16 (sitio oficial/directorio); coordenadas de la fuente citada en README"
+  },
+  {
+    "id": "lugar-ana-romo-art-gallery",
+    "name": "Ana Romo Art Gallery",
+    "start_date": "",
+    "start_time": "",
+    "latitude": "20.29845",
+    "longitude": "-103.26355",
+    "venue_name": "Ocampo 22, Ajijic",
+    "venue_city": "Chapala",
+    "summary": "Galería de arte en Ajijic.",
+    "descripcion": "Galería de arte en Ajijic.",
+    "image_url": "",
+    "url": "",
+    "category": "art_gallery",
+    "categoryLabel": "Galerías",
+    "categoriaLabel": "Galerías",
+    "color": "#ca2c92",
+    "audience": {
+      "adults": false,
+      "teens": false,
+      "kids": false,
+      "bebes": false
+    },
+    "audiencia": {
+      "adults": false,
+      "teens": false,
+      "kids": false,
+      "bebes": false
+    },
+    "accessibility": {
+      "wheelchair": false,
+      "pet": false,
+      "smokeFree": false
+    },
+    "accesibilidad": {
+      "wheelchair": false,
+      "pet": false,
+      "smokeFree": false
+    },
+    "ciudad": "Chapala",
+    "zona": "",
+    "is_sponsored": false,
+    "sponsor_level": "",
+    "sponsor_name": "",
+    "como_llegar": "https://www.google.com/maps/search/?api=1&query=20.29845,-103.26355",
+    "fuente": "Verificación web 2026-12-16 (sitio oficial/directorio); coordenadas de la fuente citada en README"
+  },
+  {
+    "id": "lugar-efren-gonzalez-art-gallery",
+    "name": "Efren Gonzalez Art Gallery",
+    "start_date": "",
+    "start_time": "",
+    "latitude": "20.29879",
+    "longitude": "-103.26162",
+    "venue_name": "Marcos Castellanos 7, Ajijic",
+    "venue_city": "Chapala",
+    "summary": "Galería y tienda de arte en Ajijic.",
+    "descripcion": "Galería y tienda de arte en Ajijic.",
+    "image_url": "",
+    "url": "",
+    "category": "art_gallery",
+    "categoryLabel": "Galerías",
+    "categoriaLabel": "Galerías",
+    "color": "#ca2c92",
+    "audience": {
+      "adults": false,
+      "teens": false,
+      "kids": false,
+      "bebes": false
+    },
+    "audiencia": {
+      "adults": false,
+      "teens": false,
+      "kids": false,
+      "bebes": false
+    },
+    "accessibility": {
+      "wheelchair": false,
+      "pet": false,
+      "smokeFree": false
+    },
+    "accesibilidad": {
+      "wheelchair": false,
+      "pet": false,
+      "smokeFree": false
+    },
+    "ciudad": "Chapala",
+    "zona": "",
+    "is_sponsored": false,
+    "sponsor_level": "",
+    "sponsor_name": "",
+    "como_llegar": "https://www.google.com/maps/search/?api=1&query=20.29879,-103.26162",
+    "fuente": "Verificación web 2026-12-16 (sitio oficial/directorio); coordenadas de la fuente citada en README"
+  },
+  {
+    "id": "lugar-casa-del-arte-cusur",
+    "name": "Casa del Arte CUSur",
+    "start_date": "",
+    "start_time": "",
+    "latitude": "19.72508",
+    "longitude": "-103.46124",
+    "venue_name": "Av. Cristóbal Colón 143 C, Centro, Ciudad Guzmán",
+    "venue_city": "Zapotlán el Grande",
+    "summary": "Casa del Arte del Centro Universitario del Sur, UdeG.",
+    "descripcion": "Casa del Arte del Centro Universitario del Sur, UdeG.",
+    "image_url": "",
+    "url": "http://www.cusur.udg.mx/es/casa-del-arte",
+    "category": "art_gallery",
+    "categoryLabel": "Galerías",
+    "categoriaLabel": "Galerías",
+    "color": "#ca2c92",
+    "audience": {
+      "adults": false,
+      "teens": false,
+      "kids": false,
+      "bebes": false
+    },
+    "audiencia": {
+      "adults": false,
+      "teens": false,
+      "kids": false,
+      "bebes": false
+    },
+    "accessibility": {
+      "wheelchair": false,
+      "pet": false,
+      "smokeFree": false
+    },
+    "accesibilidad": {
+      "wheelchair": false,
+      "pet": false,
+      "smokeFree": false
+    },
+    "ciudad": "Zapotlán el Grande",
+    "zona": "",
+    "is_sponsored": false,
+    "sponsor_level": "",
+    "sponsor_name": "",
+    "como_llegar": "https://www.google.com/maps/search/?api=1&query=19.72508,-103.46124",
+    "fuente": "http://www.cusur.udg.mx/es/casa-del-arte"
+  },
+  {
+    "id": "lugar-parque-agua-azul",
+    "name": "Parque Agua Azul",
+    "start_date": "",
+    "start_time": "",
+    "latitude": "20.659889",
+    "longitude": "-103.348194",
+    "venue_name": "Calz. Independencia Sur 973, Centro",
+    "venue_city": "Guadalajara",
+    "summary": "Parque urbano del centro de Guadalajara.",
+    "descripcion": "Parque urbano del centro de Guadalajara.",
+    "image_url": "",
+    "url": "",
+    "category": "park",
+    "categoryLabel": "Parques",
+    "categoriaLabel": "Parques",
+    "color": "#a8e0a8",
+    "audience": {
+      "adults": false,
+      "teens": false,
+      "kids": false,
+      "bebes": false
+    },
+    "audiencia": {
+      "adults": false,
+      "teens": false,
+      "kids": false,
+      "bebes": false
+    },
+    "accessibility": {
+      "wheelchair": false,
+      "pet": false,
+      "smokeFree": false
+    },
+    "accesibilidad": {
+      "wheelchair": false,
+      "pet": false,
+      "smokeFree": false
+    },
+    "ciudad": "Guadalajara",
+    "zona": "",
+    "is_sponsored": false,
+    "sponsor_level": "",
+    "sponsor_name": "",
+    "como_llegar": "https://www.google.com/maps/search/?api=1&query=20.659889,-103.348194",
+    "fuente": "Verificación web 2026-12-16 (sitio oficial/directorio); coordenadas de la fuente citada en README"
+  },
+  {
+    "id": "lugar-bosque-los-colomos",
+    "name": "Bosque Los Colomos",
+    "start_date": "",
+    "start_time": "",
+    "latitude": "20.707778",
+    "longitude": "-103.392889",
+    "venue_name": "El Chaco 3200, Providencia",
+    "venue_city": "Guadalajara",
+    "summary": "Bosque urbano entre Guadalajara y Zapopan, con jardín japonés.",
+    "descripcion": "Bosque urbano entre Guadalajara y Zapopan, con jardín japonés.",
+    "image_url": "",
+    "url": "https://bosquesamg.mx/",
+    "category": "park",
+    "categoryLabel": "Parques",
+    "categoriaLabel": "Parques",
+    "color": "#a8e0a8",
+    "audience": {
+      "adults": false,
+      "teens": false,
+      "kids": false,
+      "bebes": false
+    },
+    "audiencia": {
+      "adults": false,
+      "teens": false,
+      "kids": false,
+      "bebes": false
+    },
+    "accessibility": {
+      "wheelchair": false,
+      "pet": false,
+      "smokeFree": false
+    },
+    "accesibilidad": {
+      "wheelchair": false,
+      "pet": false,
+      "smokeFree": false
+    },
+    "ciudad": "Guadalajara",
+    "zona": "",
+    "is_sponsored": false,
+    "sponsor_level": "",
+    "sponsor_name": "",
+    "como_llegar": "https://www.google.com/maps/search/?api=1&query=20.707778,-103.392889",
+    "fuente": "https://bosquesamg.mx/"
+  },
+  {
+    "id": "lugar-parque-metropolitano-de-guadalajara",
+    "name": "Parque Metropolitano de Guadalajara",
+    "start_date": "",
+    "start_time": "",
+    "latitude": "20.670468",
+    "longitude": "-103.439923",
+    "venue_name": "Av. Beethoven 5800, La Estancia",
+    "venue_city": "Zapopan",
+    "summary": "Parque metropolitano con áreas deportivas y de convivencia familiar.",
+    "descripcion": "Parque metropolitano con áreas deportivas y de convivencia familiar.",
+    "image_url": "",
+    "url": "",
+    "category": "park",
+    "categoryLabel": "Parques",
+    "categoriaLabel": "Parques",
+    "color": "#a8e0a8",
+    "audience": {
+      "adults": false,
+      "teens": false,
+      "kids": false,
+      "bebes": false
+    },
+    "audiencia": {
+      "adults": false,
+      "teens": false,
+      "kids": false,
+      "bebes": false
+    },
+    "accessibility": {
+      "wheelchair": false,
+      "pet": false,
+      "smokeFree": false
+    },
+    "accesibilidad": {
+      "wheelchair": false,
+      "pet": false,
+      "smokeFree": false
+    },
+    "ciudad": "Zapopan",
+    "zona": "",
+    "is_sponsored": false,
+    "sponsor_level": "",
+    "sponsor_name": "",
+    "como_llegar": "https://www.google.com/maps/search/?api=1&query=20.670468,-103.439923",
+    "fuente": "Verificación web 2026-12-16 (sitio oficial/directorio); coordenadas de la fuente citada en README"
+  },
+  {
+    "id": "lugar-parque-alcalde",
+    "name": "Parque Alcalde",
+    "start_date": "",
+    "start_time": "",
+    "latitude": "20.690833",
+    "longitude": "-103.350556",
+    "venue_name": "Jesús García 700, Alcalde Barranquitas",
+    "venue_city": "Guadalajara",
+    "summary": "Parque urbano junto a La Normal.",
+    "descripcion": "Parque urbano junto a La Normal.",
+    "image_url": "",
+    "url": "",
+    "category": "park",
+    "categoryLabel": "Parques",
+    "categoriaLabel": "Parques",
+    "color": "#a8e0a8",
+    "audience": {
+      "adults": false,
+      "teens": false,
+      "kids": false,
+      "bebes": false
+    },
+    "audiencia": {
+      "adults": false,
+      "teens": false,
+      "kids": false,
+      "bebes": false
+    },
+    "accessibility": {
+      "wheelchair": false,
+      "pet": false,
+      "smokeFree": false
+    },
+    "accesibilidad": {
+      "wheelchair": false,
+      "pet": false,
+      "smokeFree": false
+    },
+    "ciudad": "Guadalajara",
+    "zona": "",
+    "is_sponsored": false,
+    "sponsor_level": "",
+    "sponsor_name": "",
+    "como_llegar": "https://www.google.com/maps/search/?api=1&query=20.690833,-103.350556",
+    "fuente": "Verificación web 2026-12-16 (sitio oficial/directorio); coordenadas de la fuente citada en README"
+  },
+  {
+    "id": "lugar-parque-revolucion-parque-rojo",
+    "name": "Parque Revolución (Parque Rojo)",
+    "start_date": "",
+    "start_time": "",
+    "latitude": "20.675047",
+    "longitude": "-103.355879",
+    "venue_name": "Calz. del Federalismo y Av. Juárez, Col. Americana",
+    "venue_city": "Guadalajara",
+    "summary": "Parque urbano conocido como Parque Rojo.",
+    "descripcion": "Parque urbano conocido como Parque Rojo.",
+    "image_url": "",
+    "url": "",
+    "category": "park",
+    "categoryLabel": "Parques",
+    "categoriaLabel": "Parques",
+    "color": "#a8e0a8",
+    "audience": {
+      "adults": false,
+      "teens": false,
+      "kids": false,
+      "bebes": false
+    },
+    "audiencia": {
+      "adults": false,
+      "teens": false,
+      "kids": false,
+      "bebes": false
+    },
+    "accessibility": {
+      "wheelchair": false,
+      "pet": false,
+      "smokeFree": false
+    },
+    "accesibilidad": {
+      "wheelchair": false,
+      "pet": false,
+      "smokeFree": false
+    },
+    "ciudad": "Guadalajara",
+    "zona": "",
+    "is_sponsored": false,
+    "sponsor_level": "",
+    "sponsor_name": "",
+    "como_llegar": "https://www.google.com/maps/search/?api=1&query=20.675047,-103.355879",
+    "fuente": "Verificación web 2026-12-16 (sitio oficial/directorio); coordenadas de la fuente citada en README"
+  },
+  {
+    "id": "lugar-parque-arcos-de-guadalupe",
+    "name": "Parque Arcos de Guadalupe",
+    "start_date": "",
+    "start_time": "",
+    "latitude": "20.66405",
+    "longitude": "-103.43372",
+    "venue_name": "Arcos de Guadalupe",
+    "venue_city": "Zapopan",
+    "summary": "Parque de la zona de Arcos de Guadalupe.",
+    "descripcion": "Parque de la zona de Arcos de Guadalupe.",
+    "image_url": "",
+    "url": "",
+    "category": "park",
+    "categoryLabel": "Parques",
+    "categoriaLabel": "Parques",
+    "color": "#a8e0a8",
+    "audience": {
+      "adults": false,
+      "teens": false,
+      "kids": false,
+      "bebes": false
+    },
+    "audiencia": {
+      "adults": false,
+      "teens": false,
+      "kids": false,
+      "bebes": false
+    },
+    "accessibility": {
+      "wheelchair": false,
+      "pet": false,
+      "smokeFree": false
+    },
+    "accesibilidad": {
+      "wheelchair": false,
+      "pet": false,
+      "smokeFree": false
+    },
+    "ciudad": "Zapopan",
+    "zona": "",
+    "is_sponsored": false,
+    "sponsor_level": "",
+    "sponsor_name": "",
+    "como_llegar": "https://www.google.com/maps/search/?api=1&query=20.66405,-103.43372",
+    "fuente": "Verificación web 2026-12-16 (sitio oficial/directorio); coordenadas de la fuente citada en README"
+  },
+  {
+    "id": "lugar-cineteca-ficg-universidad-de-guadalajara",
+    "name": "Cineteca FICG Universidad de Guadalajara",
+    "start_date": "",
+    "start_time": "",
+    "latitude": "20.73256",
+    "longitude": "-103.35859",
+    "venue_name": "Av. Periférico Norte 1695, Belenes Norte",
+    "venue_city": "Zapopan",
+    "summary": "Cineteca del Festival Internacional de Cine en Guadalajara, con cinco salas.",
+    "descripcion": "Cineteca del Festival Internacional de Cine en Guadalajara, con cinco salas.",
+    "image_url": "",
+    "url": "https://www.cinetecaficg.com/",
+    "category": "movie_theater",
+    "categoryLabel": "Cines Alternativos",
+    "categoriaLabel": "Cines Alternativos",
+    "color": "#fffaaa",
+    "audience": {
+      "adults": false,
+      "teens": false,
+      "kids": false,
+      "bebes": false
+    },
+    "audiencia": {
+      "adults": false,
+      "teens": false,
+      "kids": false,
+      "bebes": false
+    },
+    "accessibility": {
+      "wheelchair": false,
+      "pet": false,
+      "smokeFree": false
+    },
+    "accesibilidad": {
+      "wheelchair": false,
+      "pet": false,
+      "smokeFree": false
+    },
+    "ciudad": "Zapopan",
+    "zona": "",
+    "is_sponsored": false,
+    "sponsor_level": "",
+    "sponsor_name": "",
+    "como_llegar": "https://www.google.com/maps/search/?api=1&query=20.73256,-103.35859",
+    "fuente": "https://www.cinetecaficg.com/"
+  },
+  {
+    "id": "lugar-sala-cineforo-udeg",
+    "name": "Sala Cineforo UdeG",
+    "start_date": "",
+    "start_time": "",
+    "latitude": "20.675151",
+    "longitude": "-103.358749",
+    "venue_name": "Av. Juárez 976, piso -1, Col. Americana",
+    "venue_city": "Guadalajara",
+    "summary": "Sala de cine alternativo de la Universidad de Guadalajara.",
+    "descripcion": "Sala de cine alternativo de la Universidad de Guadalajara.",
+    "image_url": "",
+    "url": "https://cinetecaficg.com/cineforo",
+    "category": "movie_theater",
+    "categoryLabel": "Cines Alternativos",
+    "categoriaLabel": "Cines Alternativos",
+    "color": "#fffaaa",
+    "audience": {
+      "adults": false,
+      "teens": false,
+      "kids": false,
+      "bebes": false
+    },
+    "audiencia": {
+      "adults": false,
+      "teens": false,
+      "kids": false,
+      "bebes": false
+    },
+    "accessibility": {
+      "wheelchair": false,
+      "pet": false,
+      "smokeFree": false
+    },
+    "accesibilidad": {
+      "wheelchair": false,
+      "pet": false,
+      "smokeFree": false
+    },
+    "ciudad": "Guadalajara",
+    "zona": "",
+    "is_sponsored": false,
+    "sponsor_level": "",
+    "sponsor_name": "",
+    "como_llegar": "https://www.google.com/maps/search/?api=1&query=20.675151,-103.358749",
+    "fuente": "https://cinetecaficg.com/cineforo"
+  },
+  {
+    "id": "lugar-cinema-canta",
+    "name": "Cinema Canta",
+    "start_date": "",
+    "start_time": "",
+    "latitude": "20.6682",
+    "longitude": "-103.3865",
+    "venue_name": "Guadalajara",
+    "venue_city": "Guadalajara",
+    "summary": "Sala de cine independiente.",
+    "descripcion": "Sala de cine independiente.",
+    "image_url": "",
+    "url": "",
+    "category": "movie_theater",
+    "categoryLabel": "Cines Alternativos",
+    "categoriaLabel": "Cines Alternativos",
+    "color": "#fffaaa",
+    "audience": {
+      "adults": false,
+      "teens": false,
+      "kids": false,
+      "bebes": false
+    },
+    "audiencia": {
+      "adults": false,
+      "teens": false,
+      "kids": false,
+      "bebes": false
+    },
+    "accessibility": {
+      "wheelchair": false,
+      "pet": false,
+      "smokeFree": false
+    },
+    "accesibilidad": {
+      "wheelchair": false,
+      "pet": false,
+      "smokeFree": false
+    },
+    "ciudad": "Guadalajara",
+    "zona": "",
+    "is_sponsored": false,
+    "sponsor_level": "",
+    "sponsor_name": "",
+    "como_llegar": "https://www.google.com/maps/search/?api=1&query=20.6682,-103.3865",
+    "fuente": "Verificación web 2026-12-16 (sitio oficial/directorio); coordenadas de la fuente citada en README"
+  },
+  {
+    "id": "lugar-cine-cabanas",
+    "name": "Cine Cabañas",
+    "start_date": "",
+    "start_time": "",
+    "latitude": "20.676738",
+    "longitude": "-103.33816",
+    "venue_name": "Cabañas 8, San Juan de Dios, Museo Cabañas",
+    "venue_city": "Guadalajara",
+    "summary": "Sala de cine del Museo Cabañas, sede de ciclos y festivales.",
+    "descripcion": "Sala de cine del Museo Cabañas, sede de ciclos y festivales.",
+    "image_url": "",
+    "url": "https://museocabanas.jalisco.gob.mx/es/cine/",
+    "category": "movie_theater",
+    "categoryLabel": "Cines Alternativos",
+    "categoriaLabel": "Cines Alternativos",
+    "color": "#fffaaa",
+    "audience": {
+      "adults": false,
+      "teens": false,
+      "kids": false,
+      "bebes": false
+    },
+    "audiencia": {
+      "adults": false,
+      "teens": false,
+      "kids": false,
+      "bebes": false
+    },
+    "accessibility": {
+      "wheelchair": false,
+      "pet": false,
+      "smokeFree": false
+    },
+    "accesibilidad": {
+      "wheelchair": false,
+      "pet": false,
+      "smokeFree": false
+    },
+    "ciudad": "Guadalajara",
+    "zona": "",
+    "is_sponsored": false,
+    "sponsor_level": "",
+    "sponsor_name": "",
+    "como_llegar": "https://www.google.com/maps/search/?api=1&query=20.676738,-103.33816",
+    "fuente": "https://museocabanas.jalisco.gob.mx/es/cine/"
+  },
+  {
+    "id": "lugar-acuario-michin-guadalajara",
+    "name": "Acuario Michin Guadalajara",
+    "start_date": "",
+    "start_time": "",
+    "latitude": "20.692824",
+    "longitude": "-103.351358",
+    "venue_name": "Mariano Bárcena 990, Zona Centro",
+    "venue_city": "Guadalajara",
+    "summary": "Acuario interactivo junto al Parque Alcalde.",
+    "descripcion": "Acuario interactivo junto al Parque Alcalde.",
+    "image_url": "",
+    "url": "https://www.acuariomichin.com/planifica-tu-visita/GDL/horarios-direccion/",
+    "category": "aquarium",
+    "categoryLabel": "Acuarios",
+    "categoriaLabel": "Acuarios",
+    "color": "#a1dede",
+    "audience": {
+      "adults": false,
+      "teens": false,
+      "kids": false,
+      "bebes": false
+    },
+    "audiencia": {
+      "adults": false,
+      "teens": false,
+      "kids": false,
+      "bebes": false
+    },
+    "accessibility": {
+      "wheelchair": false,
+      "pet": false,
+      "smokeFree": false
+    },
+    "accesibilidad": {
+      "wheelchair": false,
+      "pet": false,
+      "smokeFree": false
+    },
+    "ciudad": "Guadalajara",
+    "zona": "",
+    "is_sponsored": false,
+    "sponsor_level": "",
+    "sponsor_name": "",
+    "como_llegar": "https://www.google.com/maps/search/?api=1&query=20.692824,-103.351358",
+    "fuente": "https://www.acuariomichin.com/planifica-tu-visita/GDL/horarios-direccion/"
+  },
+  {
+    "id": "lugar-acuario-del-zoologico-guadalajara",
+    "name": "Acuario del Zoológico Guadalajara",
+    "start_date": "",
+    "start_time": "",
+    "latitude": "20.72883",
+    "longitude": "-103.306972",
+    "venue_name": "Paseo del Zoológico 600, Huentitán El Alto",
+    "venue_city": "Guadalajara",
+    "summary": "Acuario dentro del Zoológico Guadalajara.",
+    "descripcion": "Acuario dentro del Zoológico Guadalajara.",
+    "image_url": "",
+    "url": "",
+    "category": "aquarium",
+    "categoryLabel": "Acuarios",
+    "categoriaLabel": "Acuarios",
+    "color": "#a1dede",
+    "audience": {
+      "adults": false,
+      "teens": false,
+      "kids": false,
+      "bebes": false
+    },
+    "audiencia": {
+      "adults": false,
+      "teens": false,
+      "kids": false,
+      "bebes": false
+    },
+    "accessibility": {
+      "wheelchair": false,
+      "pet": false,
+      "smokeFree": false
+    },
+    "accesibilidad": {
+      "wheelchair": false,
+      "pet": false,
+      "smokeFree": false
+    },
+    "ciudad": "Guadalajara",
+    "zona": "",
+    "is_sponsored": false,
+    "sponsor_level": "",
+    "sponsor_name": "",
+    "como_llegar": "https://www.google.com/maps/search/?api=1&query=20.72883,-103.306972",
+    "fuente": "Verificación web 2026-12-16 (sitio oficial/directorio); coordenadas de la fuente citada en README"
+  },
+  {
+    "id": "lugar-parque-los-valentinos",
+    "name": "Parque Los Valentinos",
+    "start_date": "",
+    "start_time": "",
+    "latitude": "20.696443",
+    "longitude": "-103.350022",
+    "venue_name": "Av. Manuel Ávila Camacho 1012, Observatorio",
+    "venue_city": "Guadalajara",
+    "summary": "Parque de diversiones con juegos mecánicos para toda la familia.",
+    "descripcion": "Parque de diversiones con juegos mecánicos para toda la familia.",
+    "image_url": "",
+    "url": "https://losvalentinos.com.mx/parque-los-valentinos-guadalajara/",
+    "category": "amusement_park",
+    "categoryLabel": "Centro de Diversiones",
+    "categoriaLabel": "Centro de Diversiones",
+    "color": "#801459",
+    "audience": {
+      "adults": false,
+      "teens": false,
+      "kids": false,
+      "bebes": false
+    },
+    "audiencia": {
+      "adults": false,
+      "teens": false,
+      "kids": false,
+      "bebes": false
+    },
+    "accessibility": {
+      "wheelchair": false,
+      "pet": false,
+      "smokeFree": false
+    },
+    "accesibilidad": {
+      "wheelchair": false,
+      "pet": false,
+      "smokeFree": false
+    },
+    "ciudad": "Guadalajara",
+    "zona": "",
+    "is_sponsored": false,
+    "sponsor_level": "",
+    "sponsor_name": "",
+    "como_llegar": "https://www.google.com/maps/search/?api=1&query=20.696443,-103.350022",
+    "fuente": "https://losvalentinos.com.mx/parque-los-valentinos-guadalajara/"
+  },
+  {
+    "id": "lugar-natural-adventure-fun-park",
+    "name": "Natural Adventure Fun Park",
+    "start_date": "",
+    "start_time": "",
+    "latitude": "20.58297",
+    "longitude": "-103.448054",
+    "venue_name": "Av. Adolfo López Mateos Sur 1766, San José del Tajo",
+    "venue_city": "Tlajomulco de Zúñiga",
+    "summary": "Parque de aventura con tirolesas, karts y juegos familiares.",
+    "descripcion": "Parque de aventura con tirolesas, karts y juegos familiares.",
+    "image_url": "",
+    "url": "https://www.naturaladventure.com.mx/",
+    "category": "amusement_park",
+    "categoryLabel": "Centro de Diversiones",
+    "categoriaLabel": "Centro de Diversiones",
+    "color": "#801459",
+    "audience": {
+      "adults": false,
+      "teens": false,
+      "kids": false,
+      "bebes": false
+    },
+    "audiencia": {
+      "adults": false,
+      "teens": false,
+      "kids": false,
+      "bebes": false
+    },
+    "accessibility": {
+      "wheelchair": false,
+      "pet": false,
+      "smokeFree": false
+    },
+    "accesibilidad": {
+      "wheelchair": false,
+      "pet": false,
+      "smokeFree": false
+    },
+    "ciudad": "Tlajomulco de Zúñiga",
+    "zona": "",
+    "is_sponsored": false,
+    "sponsor_level": "",
+    "sponsor_name": "",
+    "como_llegar": "https://www.google.com/maps/search/?api=1&query=20.58297,-103.448054",
+    "fuente": "https://www.naturaladventure.com.mx/"
+  },
+  {
+    "id": "lugar-fun-mountain",
+    "name": "Fun Mountain",
+    "start_date": "",
+    "start_time": "",
+    "latitude": "20.611492",
+    "longitude": "-103.461354",
+    "venue_name": "Blvd. Bugambilias 4460, Plaza Panorámica Bugambilias",
+    "venue_city": "Zapopan",
+    "summary": "Centro de diversiones familiar en Plaza Panorámica Bugambilias.",
+    "descripcion": "Centro de diversiones familiar en Plaza Panorámica Bugambilias.",
+    "image_url": "",
+    "url": "https://www.funmountainparque.com/",
+    "category": "amusement_park",
+    "categoryLabel": "Centro de Diversiones",
+    "categoriaLabel": "Centro de Diversiones",
+    "color": "#801459",
+    "audience": {
+      "adults": false,
+      "teens": false,
+      "kids": false,
+      "bebes": false
+    },
+    "audiencia": {
+      "adults": false,
+      "teens": false,
+      "kids": false,
+      "bebes": false
+    },
+    "accessibility": {
+      "wheelchair": false,
+      "pet": false,
+      "smokeFree": false
+    },
+    "accesibilidad": {
+      "wheelchair": false,
+      "pet": false,
+      "smokeFree": false
+    },
+    "ciudad": "Zapopan",
+    "zona": "",
+    "is_sponsored": false,
+    "sponsor_level": "",
+    "sponsor_name": "",
+    "como_llegar": "https://www.google.com/maps/search/?api=1&query=20.611492,-103.461354",
+    "fuente": "https://www.funmountainparque.com/"
+  },
+  {
+    "id": "lugar-kidzania-guadalajara",
+    "name": "KidZania Guadalajara",
+    "start_date": "",
+    "start_time": "",
+    "latitude": "20.71287",
+    "longitude": "-103.37899",
+    "venue_name": "Av. de las Américas 1950, Plaza Patria",
+    "venue_city": "Zapopan",
+    "summary": "Ciudad interactiva a escala infantil en Plaza Patria.",
+    "descripcion": "Ciudad interactiva a escala infantil en Plaza Patria.",
+    "image_url": "",
+    "url": "https://mexico.kidzania.com/mx-es",
+    "category": "amusement_park",
+    "categoryLabel": "Centro de Diversiones",
+    "categoriaLabel": "Centro de Diversiones",
+    "color": "#801459",
+    "audience": {
+      "adults": false,
+      "teens": false,
+      "kids": false,
+      "bebes": false
+    },
+    "audiencia": {
+      "adults": false,
+      "teens": false,
+      "kids": false,
+      "bebes": false
+    },
+    "accessibility": {
+      "wheelchair": false,
+      "pet": false,
+      "smokeFree": false
+    },
+    "accesibilidad": {
+      "wheelchair": false,
+      "pet": false,
+      "smokeFree": false
+    },
+    "ciudad": "Zapopan",
+    "zona": "",
+    "is_sponsored": false,
+    "sponsor_level": "",
+    "sponsor_name": "",
+    "como_llegar": "https://www.google.com/maps/search/?api=1&query=20.71287,-103.37899",
+    "fuente": "https://mexico.kidzania.com/mx-es"
+  },
+  {
+    "id": "lugar-inflalandia-quack-guadalajara",
+    "name": "Inflalandia Quack Guadalajara",
+    "start_date": "",
+    "start_time": "",
+    "latitude": "20.644573",
+    "longitude": "-103.412187",
+    "venue_name": "Av. Mariano Otero 3000, Centro Comercial La Perla",
+    "venue_city": "Zapopan",
+    "summary": "Parque de inflables dentro de La Perla.",
+    "descripcion": "Parque de inflables dentro de La Perla.",
+    "image_url": "",
+    "url": "https://inflalandia.mx/guadalajara",
+    "category": "amusement_park",
+    "categoryLabel": "Centro de Diversiones",
+    "categoriaLabel": "Centro de Diversiones",
+    "color": "#801459",
+    "audience": {
+      "adults": false,
+      "teens": false,
+      "kids": false,
+      "bebes": false
+    },
+    "audiencia": {
+      "adults": false,
+      "teens": false,
+      "kids": false,
+      "bebes": false
+    },
+    "accessibility": {
+      "wheelchair": false,
+      "pet": false,
+      "smokeFree": false
+    },
+    "accesibilidad": {
+      "wheelchair": false,
+      "pet": false,
+      "smokeFree": false
+    },
+    "ciudad": "Zapopan",
+    "zona": "",
+    "is_sponsored": false,
+    "sponsor_level": "",
+    "sponsor_name": "",
+    "como_llegar": "https://www.google.com/maps/search/?api=1&query=20.644573,-103.412187",
+    "fuente": "https://inflalandia.mx/guadalajara"
+  },
+  {
+    "id": "lugar-skyfun-pabellon",
+    "name": "Skyfun Pabellón",
+    "start_date": "",
+    "start_time": "",
+    "latitude": "20.709059",
+    "longitude": "-103.405856",
+    "venue_name": "Av. Acueducto 2380, Plaza Pabellón",
+    "venue_city": "Zapopan",
+    "summary": "Parque de trampolines en Plaza Pabellón.",
+    "descripcion": "Parque de trampolines en Plaza Pabellón.",
+    "image_url": "",
+    "url": "https://parquessky.com/parque/skyfun-pabellon",
+    "category": "amusement_park",
+    "categoryLabel": "Centro de Diversiones",
+    "categoriaLabel": "Centro de Diversiones",
+    "color": "#801459",
+    "audience": {
+      "adults": false,
+      "teens": false,
+      "kids": false,
+      "bebes": false
+    },
+    "audiencia": {
+      "adults": false,
+      "teens": false,
+      "kids": false,
+      "bebes": false
+    },
+    "accessibility": {
+      "wheelchair": false,
+      "pet": false,
+      "smokeFree": false
+    },
+    "accesibilidad": {
+      "wheelchair": false,
+      "pet": false,
+      "smokeFree": false
+    },
+    "ciudad": "Zapopan",
+    "zona": "",
+    "is_sponsored": false,
+    "sponsor_level": "",
+    "sponsor_name": "",
+    "como_llegar": "https://www.google.com/maps/search/?api=1&query=20.709059,-103.405856",
+    "fuente": "https://parquessky.com/parque/skyfun-pabellon"
+  },
+  {
+    "id": "lugar-skyfun-centro-sur",
+    "name": "Skyfun Centro Sur",
+    "start_date": "",
+    "start_time": "",
+    "latitude": "20.605138",
+    "longitude": "-103.399762",
+    "venue_name": "Plaza Centro Sur, Santa María Tequepexpan",
+    "venue_city": "San Pedro Tlaquepaque",
+    "summary": "Parque de trampolines en Plaza Centro Sur.",
+    "descripcion": "Parque de trampolines en Plaza Centro Sur.",
+    "image_url": "",
+    "url": "https://parquessky.com/parque/skyfun-centrosur",
+    "category": "amusement_park",
+    "categoryLabel": "Centro de Diversiones",
+    "categoriaLabel": "Centro de Diversiones",
+    "color": "#801459",
+    "audience": {
+      "adults": false,
+      "teens": false,
+      "kids": false,
+      "bebes": false
+    },
+    "audiencia": {
+      "adults": false,
+      "teens": false,
+      "kids": false,
+      "bebes": false
+    },
+    "accessibility": {
+      "wheelchair": false,
+      "pet": false,
+      "smokeFree": false
+    },
+    "accesibilidad": {
+      "wheelchair": false,
+      "pet": false,
+      "smokeFree": false
+    },
+    "ciudad": "San Pedro Tlaquepaque",
+    "zona": "",
+    "is_sponsored": false,
+    "sponsor_level": "",
+    "sponsor_name": "",
+    "como_llegar": "https://www.google.com/maps/search/?api=1&query=20.605138,-103.399762",
+    "fuente": "https://parquessky.com/parque/skyfun-centrosur"
+  },
+  {
+    "id": "lugar-flipout-tlaquepaque",
+    "name": "FlipOut Tlaquepaque",
+    "start_date": "",
+    "start_time": "",
+    "latitude": "20.64855",
+    "longitude": "-103.319876",
+    "venue_name": "Av. Río Nilo 1814, Forum Tlaquepaque, Prados del Nilo",
+    "venue_city": "Guadalajara",
+    "summary": "Parque de trampolines en Forum Tlaquepaque.",
+    "descripcion": "Parque de trampolines en Forum Tlaquepaque.",
+    "image_url": "",
+    "url": "https://flipout.com.mx/sucursal-tlaquepaque/",
+    "category": "amusement_park",
+    "categoryLabel": "Centro de Diversiones",
+    "categoriaLabel": "Centro de Diversiones",
+    "color": "#801459",
+    "audience": {
+      "adults": false,
+      "teens": false,
+      "kids": false,
+      "bebes": false
+    },
+    "audiencia": {
+      "adults": false,
+      "teens": false,
+      "kids": false,
+      "bebes": false
+    },
+    "accessibility": {
+      "wheelchair": false,
+      "pet": false,
+      "smokeFree": false
+    },
+    "accesibilidad": {
+      "wheelchair": false,
+      "pet": false,
+      "smokeFree": false
+    },
+    "ciudad": "Guadalajara",
+    "zona": "",
+    "is_sponsored": false,
+    "sponsor_level": "",
+    "sponsor_name": "",
+    "como_llegar": "https://www.google.com/maps/search/?api=1&query=20.64855,-103.319876",
+    "fuente": "https://flipout.com.mx/sucursal-tlaquepaque/"
+  },
+  {
+    "id": "lugar-estadio-akron",
+    "name": "Estadio Akron",
+    "start_date": "",
+    "start_time": "",
+    "latitude": "20.681667",
+    "longitude": "-103.462778",
+    "venue_name": "Circuito JVC 2800, El Bajío",
+    "venue_city": "Zapopan",
+    "summary": "Estadio de fútbol, casa del Club Deportivo Guadalajara.",
+    "descripcion": "Estadio de fútbol, casa del Club Deportivo Guadalajara.",
+    "image_url": "",
+    "url": "",
+    "category": "stadium",
+    "categoryLabel": "Estadios",
+    "categoriaLabel": "Estadios",
+    "color": "#008080",
+    "audience": {
+      "adults": false,
+      "teens": false,
+      "kids": false,
+      "bebes": false
+    },
+    "audiencia": {
+      "adults": false,
+      "teens": false,
+      "kids": false,
+      "bebes": false
+    },
+    "accessibility": {
+      "wheelchair": false,
+      "pet": false,
+      "smokeFree": false
+    },
+    "accesibilidad": {
+      "wheelchair": false,
+      "pet": false,
+      "smokeFree": false
+    },
+    "ciudad": "Zapopan",
+    "zona": "",
+    "is_sponsored": false,
+    "sponsor_level": "",
+    "sponsor_name": "",
+    "como_llegar": "https://www.google.com/maps/search/?api=1&query=20.681667,-103.462778",
+    "fuente": "Verificación web 2026-12-16 (sitio oficial/directorio); coordenadas de la fuente citada en README"
+  },
+  {
+    "id": "lugar-estadio-jalisco",
+    "name": "Estadio Jalisco",
+    "start_date": "",
+    "start_time": "",
+    "latitude": "20.704988",
+    "longitude": "-103.328165",
+    "venue_name": "Siete Colinas 1772, Independencia",
+    "venue_city": "Guadalajara",
+    "summary": "Estadio monumental de fútbol de Guadalajara.",
+    "descripcion": "Estadio monumental de fútbol de Guadalajara.",
+    "image_url": "",
+    "url": "https://estadiojalisco.mx/",
+    "category": "stadium",
+    "categoryLabel": "Estadios",
+    "categoriaLabel": "Estadios",
+    "color": "#008080",
+    "audience": {
+      "adults": false,
+      "teens": false,
+      "kids": false,
+      "bebes": false
+    },
+    "audiencia": {
+      "adults": false,
+      "teens": false,
+      "kids": false,
+      "bebes": false
+    },
+    "accessibility": {
+      "wheelchair": false,
+      "pet": false,
+      "smokeFree": false
+    },
+    "accesibilidad": {
+      "wheelchair": false,
+      "pet": false,
+      "smokeFree": false
+    },
+    "ciudad": "Guadalajara",
+    "zona": "",
+    "is_sponsored": false,
+    "sponsor_level": "",
+    "sponsor_name": "",
+    "como_llegar": "https://www.google.com/maps/search/?api=1&query=20.704988,-103.328165",
+    "fuente": "https://estadiojalisco.mx/"
+  },
+  {
+    "id": "lugar-estadio-3-de-marzo",
+    "name": "Estadio 3 de Marzo",
+    "start_date": "",
+    "start_time": "",
+    "latitude": "20.693775",
+    "longitude": "-103.416146",
+    "venue_name": "Av. Patria 1201, Universidad Autónoma de Guadalajara",
+    "venue_city": "Zapopan",
+    "summary": "Estadio de fútbol de la UAG.",
+    "descripcion": "Estadio de fútbol de la UAG.",
+    "image_url": "",
+    "url": "",
+    "category": "stadium",
+    "categoryLabel": "Estadios",
+    "categoriaLabel": "Estadios",
+    "color": "#008080",
+    "audience": {
+      "adults": false,
+      "teens": false,
+      "kids": false,
+      "bebes": false
+    },
+    "audiencia": {
+      "adults": false,
+      "teens": false,
+      "kids": false,
+      "bebes": false
+    },
+    "accessibility": {
+      "wheelchair": false,
+      "pet": false,
+      "smokeFree": false
+    },
+    "accesibilidad": {
+      "wheelchair": false,
+      "pet": false,
+      "smokeFree": false
+    },
+    "ciudad": "Zapopan",
+    "zona": "",
+    "is_sponsored": false,
+    "sponsor_level": "",
+    "sponsor_name": "",
+    "como_llegar": "https://www.google.com/maps/search/?api=1&query=20.693775,-103.416146",
+    "fuente": "Verificación web 2026-12-16 (sitio oficial/directorio); coordenadas de la fuente citada en README"
+  },
+  {
+    "id": "lugar-estadio-panamericano-charros-de-jalisco",
+    "name": "Estadio Panamericano Charros de Jalisco",
+    "start_date": "",
+    "start_time": "",
+    "latitude": "20.72298",
+    "longitude": "-103.38039",
+    "venue_name": "Santa Lucía 373, Tepeyac",
+    "venue_city": "Zapopan",
+    "summary": "Estadio de béisbol, casa de los Charros de Jalisco.",
+    "descripcion": "Estadio de béisbol, casa de los Charros de Jalisco.",
+    "image_url": "",
+    "url": "https://www.charrosjalisco.com/estadio/guia",
+    "category": "stadium",
+    "categoryLabel": "Estadios",
+    "categoriaLabel": "Estadios",
+    "color": "#008080",
+    "audience": {
+      "adults": false,
+      "teens": false,
+      "kids": false,
+      "bebes": false
+    },
+    "audiencia": {
+      "adults": false,
+      "teens": false,
+      "kids": false,
+      "bebes": false
+    },
+    "accessibility": {
+      "wheelchair": false,
+      "pet": false,
+      "smokeFree": false
+    },
+    "accesibilidad": {
+      "wheelchair": false,
+      "pet": false,
+      "smokeFree": false
+    },
+    "ciudad": "Zapopan",
+    "zona": "",
+    "is_sponsored": false,
+    "sponsor_level": "",
+    "sponsor_name": "",
+    "como_llegar": "https://www.google.com/maps/search/?api=1&query=20.72298,-103.38039",
+    "fuente": "https://www.charrosjalisco.com/estadio/guia"
+  },
+  {
+    "id": "lugar-bolerama-tapatio",
+    "name": "Bolerama Tapatío",
+    "start_date": "",
+    "start_time": "",
+    "latitude": "20.66931",
+    "longitude": "-103.377646",
+    "venue_name": "Francisco Javier Gamboa 274, Arcos Sur",
+    "venue_city": "Guadalajara",
+    "summary": "Boliche tradicional de Guadalajara desde 1973.",
+    "descripcion": "Boliche tradicional de Guadalajara desde 1973.",
+    "image_url": "",
+    "url": "https://boltapatio.com/",
+    "category": "bowling_alley",
+    "categoryLabel": "Boliches",
+    "categoriaLabel": "Boliches",
+    "color": "#228b22",
+    "audience": {
+      "adults": false,
+      "teens": false,
+      "kids": false,
+      "bebes": false
+    },
+    "audiencia": {
+      "adults": false,
+      "teens": false,
+      "kids": false,
+      "bebes": false
+    },
+    "accessibility": {
+      "wheelchair": false,
+      "pet": false,
+      "smokeFree": false
+    },
+    "accesibilidad": {
+      "wheelchair": false,
+      "pet": false,
+      "smokeFree": false
+    },
+    "ciudad": "Guadalajara",
+    "zona": "",
+    "is_sponsored": false,
+    "sponsor_level": "",
+    "sponsor_name": "",
+    "como_llegar": "https://www.google.com/maps/search/?api=1&query=20.66931,-103.377646",
+    "fuente": "https://boltapatio.com/"
+  },
+  {
+    "id": "lugar-bolerama-bugambilias",
+    "name": "Bolerama Bugambilias",
+    "start_date": "",
+    "start_time": "",
+    "latitude": "20.6106",
+    "longitude": "-103.45977",
+    "venue_name": "Blvd. Bugambilias 4460, Plaza Panorámica Bugambilias",
+    "venue_city": "Zapopan",
+    "summary": "Boliche en Plaza Panorámica Bugambilias.",
+    "descripcion": "Boliche en Plaza Panorámica Bugambilias.",
+    "image_url": "",
+    "url": "https://www.boleramabugambilias.com/",
+    "category": "bowling_alley",
+    "categoryLabel": "Boliches",
+    "categoriaLabel": "Boliches",
+    "color": "#228b22",
+    "audience": {
+      "adults": false,
+      "teens": false,
+      "kids": false,
+      "bebes": false
+    },
+    "audiencia": {
+      "adults": false,
+      "teens": false,
+      "kids": false,
+      "bebes": false
+    },
+    "accessibility": {
+      "wheelchair": false,
+      "pet": false,
+      "smokeFree": false
+    },
+    "accesibilidad": {
+      "wheelchair": false,
+      "pet": false,
+      "smokeFree": false
+    },
+    "ciudad": "Zapopan",
+    "zona": "",
+    "is_sponsored": false,
+    "sponsor_level": "",
+    "sponsor_name": "",
+    "como_llegar": "https://www.google.com/maps/search/?api=1&query=20.6106,-103.45977",
+    "fuente": "https://www.boleramabugambilias.com/"
+  },
+  {
+    "id": "lugar-bolerama-la-calma",
+    "name": "Bolerama La Calma",
+    "start_date": "",
+    "start_time": "",
+    "latitude": "20.634547",
+    "longitude": "-103.414054",
+    "venue_name": "Av. López Mateos Sur 3551, La Calma",
+    "venue_city": "Zapopan",
+    "summary": "Boliche en la zona de La Calma.",
+    "descripcion": "Boliche en la zona de La Calma.",
+    "image_url": "",
+    "url": "",
+    "category": "bowling_alley",
+    "categoryLabel": "Boliches",
+    "categoriaLabel": "Boliches",
+    "color": "#228b22",
+    "audience": {
+      "adults": false,
+      "teens": false,
+      "kids": false,
+      "bebes": false
+    },
+    "audiencia": {
+      "adults": false,
+      "teens": false,
+      "kids": false,
+      "bebes": false
+    },
+    "accessibility": {
+      "wheelchair": false,
+      "pet": false,
+      "smokeFree": false
+    },
+    "accesibilidad": {
+      "wheelchair": false,
+      "pet": false,
+      "smokeFree": false
+    },
+    "ciudad": "Zapopan",
+    "zona": "",
+    "is_sponsored": false,
+    "sponsor_level": "",
+    "sponsor_name": "",
+    "como_llegar": "https://www.google.com/maps/search/?api=1&query=20.634547,-103.414054",
+    "fuente": "Verificación web 2026-12-16 (sitio oficial/directorio); coordenadas de la fuente citada en README"
+  },
+  {
+    "id": "lugar-academia-de-baile-creatividanz",
+    "name": "Academia de Baile CREATIVIDANZ",
+    "start_date": "",
+    "start_time": "",
+    "latitude": "20.657453",
+    "longitude": "-103.370101",
+    "venue_name": "Fresno 1962, Guadalajara",
+    "venue_city": "Guadalajara",
+    "summary": "Academia de danza: salsa, bachata, bellydance y más.",
+    "descripcion": "Academia de danza: salsa, bachata, bellydance y más.",
+    "image_url": "",
+    "url": "",
+    "category": "dance",
+    "categoryLabel": "Danza & Baile",
+    "categoriaLabel": "Danza & Baile",
+    "color": "#f7b2dc",
+    "audience": {
+      "adults": false,
+      "teens": false,
+      "kids": false,
+      "bebes": false
+    },
+    "audiencia": {
+      "adults": false,
+      "teens": false,
+      "kids": false,
+      "bebes": false
+    },
+    "accessibility": {
+      "wheelchair": false,
+      "pet": false,
+      "smokeFree": false
+    },
+    "accesibilidad": {
+      "wheelchair": false,
+      "pet": false,
+      "smokeFree": false
+    },
+    "ciudad": "Guadalajara",
+    "zona": "",
+    "is_sponsored": false,
+    "sponsor_level": "",
+    "sponsor_name": "",
+    "como_llegar": "https://www.google.com/maps/search/?api=1&query=20.657453,-103.370101",
+    "fuente": "Verificación web 2026-12-16 (sitio oficial/directorio); coordenadas de la fuente citada en README"
+  },
+  {
+    "id": "lugar-dance-room",
+    "name": "Dance Room",
+    "start_date": "",
+    "start_time": "",
+    "latitude": "20.681555",
+    "longitude": "-103.338587",
+    "venue_name": "Calz. Independencia Norte 425, Guadalajara",
+    "venue_city": "Guadalajara",
+    "summary": "Academia de baile: salsa, bachata, cumbia y ritmos latinos.",
+    "descripcion": "Academia de baile: salsa, bachata, cumbia y ritmos latinos.",
+    "image_url": "",
+    "url": "",
+    "category": "dance",
+    "categoryLabel": "Danza & Baile",
+    "categoriaLabel": "Danza & Baile",
+    "color": "#f7b2dc",
+    "audience": {
+      "adults": false,
+      "teens": false,
+      "kids": false,
+      "bebes": false
+    },
+    "audiencia": {
+      "adults": false,
+      "teens": false,
+      "kids": false,
+      "bebes": false
+    },
+    "accessibility": {
+      "wheelchair": false,
+      "pet": false,
+      "smokeFree": false
+    },
+    "accesibilidad": {
+      "wheelchair": false,
+      "pet": false,
+      "smokeFree": false
+    },
+    "ciudad": "Guadalajara",
+    "zona": "",
+    "is_sponsored": false,
+    "sponsor_level": "",
+    "sponsor_name": "",
+    "como_llegar": "https://www.google.com/maps/search/?api=1&query=20.681555,-103.338587",
+    "fuente": "Verificación web 2026-12-16 (sitio oficial/directorio); coordenadas de la fuente citada en README"
   }
 ]

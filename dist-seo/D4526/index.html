@@ -54,9 +54,15 @@ body { margin: 0; background: #FDFBF7; color: #18181B;
   font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
   line-height: 1.6; }
 a { color: #1D6A5E; }
-header { background: #1D6A5E; color: #fff; padding: 14px 20px; }
-header a { color: #fff; text-decoration: none; font-weight: 800; font-size: 1.25rem; }
-header nav a { font-size: .95rem; font-weight: 600; margin-left: 18px; }
+header { background: #1D6A5E; color: #fff; padding: 14px 20px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; }
+header .marca { color: #fff; text-decoration: none; font-weight: 800;
+  font-size: 1.35rem; letter-spacing: .02em; }
+header .marca span { color: #F5B027; }
+header nav { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+header nav a { color: #fff; text-decoration: none; font-size: .95rem; font-weight: 600; }
+header nav a:hover { color: #F5B027; }
+header nav a.destacado { background: #E91E63; border-radius: 999px; padding: 3px 12px; }
 main { max-width: 760px; margin: 0 auto; padding: 24px 20px 48px; }
 h1 { font-size: 1.7rem; line-height: 1.25; margin: .4em 0; }
 h2 { color: #1D6A5E; margin-top: 1.6em; }
@@ -81,39 +87,110 @@ dl.datos dt { font-weight: 700; color: #1D6A5E; }
 dl.datos dd { margin: 0; }
 .ad-slot { border: 1px dashed #d6c9a8; border-radius: 14px; padding: 18px;
   text-align: center; color: #8a7d5c; font-size: .85rem; margin: 22px 0; }
+.ad-slot .ad-etiqueta { display: block; text-transform: uppercase;
+  letter-spacing: .12em; font-size: .7rem; font-weight: 700; color: #E91E63; }
+.relacionados { display: grid; gap: 4px; }
 </style>
 </head>
 <body>
 <header>
-  <a href="../../">2DTODAY</a>
+  <a class="marca" href="../../">2D<span>TODAY</span></a>
   <nav>
     <a href="../../dist-seo/hoy/">Hoy</a>
     <a href="../../dist-seo/fin-de-semana/">Fin de semana</a>
     <a href="../../dist-seo/conciertos/">Conciertos</a>
     <a href="../../dist-seo/bazares/">Bazares</a>
-    <a href="../../perfectday/">Perfect Day</a>
+    <a class="destacado" href="../../perfectday/">Perfect Day</a>
+    <a href="../../dist-seo/gastronomia/">Gastronomía</a>
   </nav>
 </header>
 <main>
 <h1>Sesión de Dibujo RAYA Y RUIDO — 12 de diciembre de 2026 en Guadalajara | 2DTODAY</h1>
 <p><span class="chip">Museo</span></p>
 <img class="portada" src="https://lh3.googleusercontent.com/rd-d/ALs6j_ED2jyElJjnXUGYd-AJo5ltfY__MWiN8i29RkWFaLBdZxqi25IalGuoXe7x3775haOqM1rAgxidQ_0QsXXTWu03DHQAF-AASjI3s7AtscJR3uWt7JQlaS0bhTCE1f3yLnfGkXeXdoQSMusyc8mRPrU8sLlhjebAYwMOVEPgE3AV76Ib4dKIC_6V9oMrfBBcJmF61CTvtbcySCMWC5p3kgAZAz5cEw-FwfZibe4QVVbj8AfGUkFQjex091Cv9yLWwCrwD97vaBfscKyB6KGE-WaVWhwDNsUi7wNmLzPJjs7NI3MVIX9yOGyqX0t0rf17b6zpRdjajBPNC-fkj1QXGuAfHtGT1r-sji8K5wO0UjKov5AUH6cG4pM0ndkYbmgZCe_L5Wym0kRM-ENYouHs-FNAzf_Yk4pA2-tA_WdfFxHoWoYsVMk-ABXzgWYjgDSdzzzxq85mByay7gYmIYMQwntXWfsk3PInc8FC368jAkQxnyMgADEm0I0LEN4S-F4aMDOQ_wsZcfy0PJ7veEEQsEUmG_mXvjw8CmTbqt68HagTN9ymBPtT-ZAD-E9mcLshSpGGN5VIppNjXgwDnElFUqwYnIgpODXwqwnDNVQKjjHf2UZNql4jBF6YMEpnUfiDRYM8J-lf8TUBMmQvuDBPzpCahh7FqCDkZLij71U7IvaKYbXyPvxlMwF0jJ6F62l2fu_YFO1nsBnepXVRecWuf_B-ajmX5hat6JMXGmbZCkkqlyl2u_GvCyJiD3sqP_O9hFZFAORCELszoX-fBk_cqXX0VevN11hMf4sy1zw3jyFgHxUw5t_OzSGsDRH-053U9ylndkHmNGGlV2SoKZgT9Rkr5CkDUGPBPmB8k66nTuI61V5X11pL6dABRKrwrA1U1JxQaSPUfq1MDERKwZiQgQKHUOgDpLLH0OgKcM5-x83qo-f24ZqwR6QNwzeNSbNjIxznxQYNpvnJFSwbd1tZrvxxxHSgexUT2Xafy20sq9gHJJ7DjRu1aWHOZ-2OnvORSTLHz0NfZmc5JlOSly7IytFwCplY4aJTzJU_I8zkP2BOoLdxFeRQMmMqQBy4Runl8eMo_t2W46YtZAzYq6vedh9dzqP_57k8oj23nPagUV-FLoctGrgoqrbsMANsUqF8CXHxHpVDfiFZttM0jpO5curnA3teiqWLTPqCq8t9bwvhq9YyIaM5EGKmgFWsHiOLqx0WdwJ7KBtQEY1jhqdqr3I9kvV3Z39ZtZkDP7mU0y6r11YjCgW8gyoY=w2000-h4150?auditContext=forDisplay" alt="Sesión de Dibujo RAYA Y RUIDO">
+<h2>Qué es</h2>
+<p>Sesión de Dibujo RAYA Y RUIDO es un plan clasificado en 2DTODAY como Museo en Museo de Arte Raúl Anguiano (MURA), Guadalajara, Jalisco. Se realiza el sábado 12 de diciembre de 2026 a las 12:00. Esta ficha reúne fecha, sede, audiencia, accesibilidad y ubicación verificada para que puedas decidir y llegar sin buscar en varias páginas.</p>
+<h2>Lo que publica la fuente</h2>
 <p>Sesión de dibujo RAYA Y RUIDO: práctica de anatomía humana a través del dibujo, luz, sombra y proporción; musicalizada por Eduardo Rojas y mediada por Tereza Vázquez. Nivel básico. Sábado 12 de diciembre, 12:00-14:00, Museo de Arte Raúl Anguiano (MURA), Av. Mariano Otero 375, Guadalajara. Registro: curaduriamura@guadalajara.gob.mx.</p>
+<h2>Cuándo y dónde</h2>
 <dl class="datos">
 <dt>Fecha</dt><dd>12 de diciembre de 2026 a las 12:00</dd>
 <dt>Lugar</dt><dd>Museo de Arte Raúl Anguiano (MURA)</dd>
-<dt>Ciudad</dt><dd>Guadalajara</dd>
+<dt>Ciudad</dt><dd>Guadalajara, Jalisco</dd>
+<dt>Categoría</dt><dd>Museo</dd>
 </dl>
 <h2>Para quién es</h2>
 <p>Adultos, Adolescentes</p>
 <h2>Accesibilidad</h2>
 <p>Espacio libre de humo, Acceso para silla de ruedas</p>
-<aside class="ad-slot" aria-label="Publicidad">Espacio publicitario</aside>
+<h2>Cómo llegar</h2>
+<p>Museo de Arte Raúl Anguiano (MURA) está en Guadalajara, Jalisco. Abre el pin en el mapa de 2DTODAY para ver la ubicación exacta y trazar tu ruta; confirma horario, acceso y boletos en la fuente oficial antes de ir. <a href="../../?openEvent=D4526">Ver el pin en el mapa de 2DTODAY</a>. <a href="https://www.google.com/maps/dir/?api=1&destination=20.66578,-103.37037" rel="noopener">Cómo llegar en tu app de mapas</a>.</p>
+<h2>Antes de ir</h2>
+<p>El precio no está publicado en esta ficha. Confirma horario, disponibilidad y boletos en la fuente oficial: los organizadores pueden mover o cancelar funciones y 2DTODAY no vende boletos.</p>
+<!-- TODO-PUB-ID: al confirmar Alan su pub-ID de AdSense, descomentar
+     este script, reemplazar ca-pub-XXXXXXXXXXXXXXXX por el pub-ID confirmado
+     y añadir el <ins class="adsbygoogle"> con su data-ad-slot:
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script>
+-->
+<aside class="ad-slot" aria-label="Publicidad">
+<span class="ad-etiqueta">Publicidad</span>
+Espacio publicitario de 2DTODAY
+</aside>
 
 <p><a class="boton" href="../../?openEvent=D4526">Ver en el mapa</a>
 <a class="boton secundario" href="../../perfectday/">Armar mi Perfect Day</a></p>
 <p><a href="https://www.instagram.com/p/Dgu8JX_hSwK/" rel="noopener">Más información en la fuente oficial</a></p>
-<p><a href="../../dist-seo/hoy/">Ver qué hacer hoy en Guadalajara</a> · <a href="../../dist-seo/conciertos/">Conciertos</a> · <a href="../../perfectday/">Armar mi Perfect Day</a> · <a href="../../">Volver al mapa</a></p>
+<h2>También te puede interesar</h2>
+<div class="relacionados"><article class="card">
+<h3><a href="../../dist-seo/Exposicin8220AxolotesdeJalisco8221enelMu43/">Exposición “Axolotes de Jalisco” en el Museo de Paleontología</a></h3>
+<p><span class="chip">Museo</span></p>
+<p class="meta">16 de diciembre de 2026 · Guadalajara</p>
+<p>La exposición “Axolotes de Jalisco” estará del 🗓️ sábado 19 de septiembre hasta el mes de enero de 2027 en el Museo de Paleontología “Federico A.…</p>
+<p><a class="boton" href="../../dist-seo/Exposicin8220AxolotesdeJalisco8221enelMu43/">Ver ficha</a></p>
+</article>
+<article class="card">
+<h3><a href="../../dist-seo/HongosseresocultosyomnipresentesenelMuse21/">Hongos: seres ocultos y omnipresentes en el Museo de Paleontología</a></h3>
+<p><span class="chip">Museo</span></p>
+<p class="meta">16 de diciembre de 2026 · Guadalajara</p>
+<p>La exposición “Hongos: Seres Ocultos y Omnipresentes” estará a partir 🗓️ sábado 21 de noviembre de 2026 en el Museo de Paleontología “Federico A.…</p>
+<p><a class="boton" href="../../dist-seo/HongosseresocultosyomnipresentesenelMuse21/">Ver ficha</a></p>
+</article>
+<article class="card">
+<h3><a href="../../dist-seo/D7826/">Recorrido guiado «Bethlehem Reborn» en JAPI</a></h3>
+<p><span class="chip">Museo</span></p>
+<p class="meta">16 de diciembre de 2026 · 16:30 · Jalisco Paseo Interactivo (JAPI) · Zapopan</p>
+<p>Recorrido guiado por la exposición «Bethlehem Reborn. Palestina: Las maravillas de la Natividad» en la sala de exposiciones temporales del JAPI, en…</p>
+<p><a class="boton" href="../../dist-seo/D7826/">Ver ficha</a></p>
+</article>
+<article class="card">
+<h3><a href="../../dist-seo/D7526/">Tejiendo la tradición: tiempo de Navidad (inauguración)</a></h3>
+<p><span class="chip">Museo</span></p>
+<p class="meta">16 de diciembre de 2026 · 18:00 · Museo Regional de Guadalajara · Guadalajara</p>
+<p>Inauguración de la exposición temporal «Tejiendo la tradición: tiempo de Navidad» en el Museo Regional de Guadalajara, con presentación especial del…</p>
+<p><a class="boton" href="../../dist-seo/D7526/">Ver ficha</a></p>
+</article>
+<article class="card">
+<h3><a href="../../dist-seo/lugares/museo-raul-anguiano-mura/">Museo Raúl Anguiano (MURA)</a></h3>
+<p><span class="chip">Museos</span></p>
+<p class="meta">Guadalajara</p>
+<p>Museo Raúl Anguiano (MURA) es un museo en Guadalajara, Jalisco. Martes a viernes, 10:0–18:00; sabado, 10:00-17:00; domingo, 10:00–15:00. Entrada…</p>
+<p><a class="boton" href="../../dist-seo/lugares/museo-raul-anguiano-mura/">Ver ficha</a></p>
+</article>
+<article class="card">
+<h3><a href="../../dist-seo/lugares/glorieta-de-las-y-los-desaparecidos/">Glorieta de las y los desaparecidos.</a></h3>
+<p><span class="chip">Monumentos</span></p>
+<p class="meta">Guadalajara</p>
+<p>Glorieta de las y los desaparecidos. es un monumento en Guadalajara, Jalisco. Monumento histórico.</p>
+<p><a class="boton" href="../../dist-seo/lugares/glorieta-de-las-y-los-desaparecidos/">Ver ficha</a></p>
+</article>
+<article class="card">
+<h3><a href="../../dist-seo/lugares/monumento-a-fernando-montes-de-oca/">Monumento a Fernando Montes de Oca</a></h3>
+<p><span class="chip">Monumentos</span></p>
+<p class="meta">Guadalajara</p>
+<p>Monumento a Fernando Montes de Oca es un monumento en Guadalajara, Jalisco. Monumento histórico.</p>
+<p><a class="boton" href="../../dist-seo/lugares/monumento-a-fernando-montes-de-oca/">Ver ficha</a></p>
+</article></div>
+<p><a href="../../dist-seo/hoy/">Ver qué hacer hoy en Guadalajara</a> · <a href="../../dist-seo/fin-de-semana/">Fin de semana</a> · <a href="../../dist-seo/conciertos/">Conciertos</a> · <a href="../../dist-seo/gastronomia/">Gastronomía</a> · <a href="../../">Volver al mapa</a></p>
 </main>
 <footer>
   <a href="../../">Mapa de eventos</a>
@@ -123,6 +200,7 @@ dl.datos dd { margin: 0; }
   <a href="../../legal/terminos-y-condiciones.html">Términos y condiciones</a>
   <a href="../../legal/aviso-legal.html">Aviso legal</a>
   <a href="../../legal/politica-de-cookies.html">Política de cookies</a>
+  <a href="../../dist-seo/gastronomia/">Gastronomía</a>
   <p>2DTODAY — Qué hacer hoy en Guadalajara y Jalisco.</p>
 </footer>
 </body>

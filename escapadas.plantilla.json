@@ -1,0 +1,33 @@
+[
+  {
+    "_plantilla": "PLANTILLA — NO es un dato real. Copia esta ficha a escapadas.json solo con un tour pagado real y coordenadas verificadas.",
+    "id": "PLANTILLA-escapada-ejemplo",
+    "name": "PLANTILLA: nombre del tour",
+    "start_date": "",
+    "start_time": "",
+    "end_date": "",
+    "end_time": "",
+    "latitude": "",
+    "longitude": "",
+    "venue_name": "PLANTILLA: punto de salida",
+    "venue_city": "",
+    "origin_city": "Guadalajara",
+    "destination_city": "",
+    "destination_state": "Jalisco",
+    "summary": "PLANTILLA: descripción propia del tour (qué incluye, duración publicada, qué llevar). No inventar precios ni horarios.",
+    "descripcion": "",
+    "image_url": "",
+    "url": "",
+    "category": "escapada",
+    "categoryLabel": "Escapada",
+    "color": "#10B981",
+    "audience": { "adults": false, "teens": false, "kids": false, "bebes": false },
+    "accessibility": { "wheelchair": false, "pet": false, "smokeFree": false },
+    "price": "",
+    "contact": "",
+    "is_sponsored": true,
+    "sponsor_level": "",
+    "sponsor_name": "",
+    "fuente": ""
+  }
+]

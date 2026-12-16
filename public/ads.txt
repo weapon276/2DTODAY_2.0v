@@ -1,5 +1,7 @@
 # 2DTODAY ads.txt
-# TODO Alan: reemplaza esta línea por la de TU cuenta AdSense confirmada:
+# TODO-PUB-ID: Alan, al confirmar el pub-ID de TU cuenta AdSense,
+# deja activa solo esta línea (con tu número, sin ca-):
 # google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0
-# No se inventó un pub-ID: el que apareció en el código del sitio no
-# está confirmado como de tu cuenta. Sin esto AdSense no valida.
+# No se activó ningún pub-ID: el que apareció en el código del sitio
+# no está confirmado como de tu cuenta. Sin la línea activa y
+# publicada en https://www.2dtoday.com.mx/ads.txt, AdSense no valida.

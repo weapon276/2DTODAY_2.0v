@@ -27,6 +27,7 @@ export const ALLOWED_ORIGINS = new Set([
 
 // Devuelve las cabeceras CORS para esta petición (vacío si el origen no es
 // uno de los permitidos) y si es una preflight OPTIONS.
+/* Inicio de cors */
 export function cors(req, res) {
   const origin = req.headers?.origin;
   if (origin && ALLOWED_ORIGINS.has(origin)) {
@@ -41,11 +42,13 @@ export function cors(req, res) {
   }
   return false;
 }
+/* Fin de cors */
 
 // ---------------------------------------------------------------------------
 // Lectura del body JSON (Vercel ya lo parsea a veces; si viene como texto
 // o stream, se parsea aquí).
 // ---------------------------------------------------------------------------
+/* Inicio de readJsonBody */
 export async function readJsonBody(req) {
   if (req.body !== undefined && req.body !== null) {
     if (typeof req.body === "string") {
@@ -58,6 +61,7 @@ export async function readJsonBody(req) {
   const text = Buffer.concat(chunks).toString("utf8");
   return text.trim() ? JSON.parse(text) : {};
 }
+/* Fin de readJsonBody */
 
 // ---------------------------------------------------------------------------
 // Vercel KV por REST API de Upstash (sin dependencia extra).
@@ -65,20 +69,27 @@ export async function readJsonBody(req) {
 const SUBS_KEY = "2dtoday:push:subs"; // array JSON de suscripciones
 const NOTIFIED_KEY = "2dtoday:push:notified"; // objeto JSON { "id@fecha": ISO }
 
+/* Inicio de isKVConfigured */
 export function isKVConfigured() {
   return Boolean(process.env.KV_REST_API_URL && process.env.KV_REST_API_TOKEN);
 }
+/* Fin de isKVConfigured */
 
 // Modo de almacenamiento efectivo: "kv" en producción, "file" solo en local.
+/* Inicio de storageMode */
 export function storageMode() {
   if (isKVConfigured()) return "kv";
   return "file";
 }
+/* Fin de storageMode */
 
+/* Inicio de kvBase */
 function kvBase() {
   return process.env.KV_REST_API_URL.replace(/\/+$/, "");
 }
+/* Fin de kvBase */
 
+/* Inicio de kvGet */
 async function kvGet(key) {
   const r = await fetch(`${kvBase()}/get/${encodeURIComponent(key)}`, {
     headers: { Authorization: `Bearer ${process.env.KV_REST_API_TOKEN}` },
@@ -89,7 +100,9 @@ async function kvGet(key) {
   }
   return data.result ?? null; // string JSON o null si no existe
 }
+/* Fin de kvGet */
 
+/* Inicio de kvSet */
 async function kvSet(key, value) {
   const r = await fetch(`${kvBase()}/set/${encodeURIComponent(key)}`, {
     method: "POST",
@@ -104,15 +117,19 @@ async function kvSet(key, value) {
     throw new Error(`KV SET ${key} falló: ${data.error || r.status}`);
   }
 }
+/* Fin de kvSet */
 
 // ---------------------------------------------------------------------------
 // Archivo local (SOLO desarrollo). En Vercel sin KV se lanza error, nunca
 // se escribe a disco.
 // ---------------------------------------------------------------------------
+/* Inicio de dataFile */
 function dataFile(name) {
   return path.join(process.cwd(), "data", name);
 }
+/* Fin de dataFile */
 
+/* Inicio de readLocalJson */
 function readLocalJson(name, fallback) {
   try {
     return JSON.parse(fs.readFileSync(dataFile(name), "utf8"));
@@ -120,13 +137,17 @@ function readLocalJson(name, fallback) {
     return fallback;
   }
 }
+/* Fin de readLocalJson */
 
+/* Inicio de writeLocalJson */
 function writeLocalJson(name, value) {
   const file = dataFile(name);
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, JSON.stringify(value, null, 2) + "\n", "utf8");
 }
+/* Fin de writeLocalJson */
 
+/* Inicio de assertStorageAvailable */
 function assertStorageAvailable() {
   // En Vercel (VERCEL=1) sin KV no hay almacenamiento válido: fallar claro.
   if (!isKVConfigured() && process.env.VERCEL === "1") {
@@ -135,10 +156,12 @@ function assertStorageAvailable() {
     );
   }
 }
+/* Fin de assertStorageAvailable */
 
 // ---------------------------------------------------------------------------
 // Suscripciones: [{ endpoint, keys: { p256dh, auth }, eventId?, createdAt }]
 // ---------------------------------------------------------------------------
+/* Inicio de loadSubscriptions */
 export async function loadSubscriptions() {
   assertStorageAvailable();
   if (isKVConfigured()) {
@@ -147,7 +170,9 @@ export async function loadSubscriptions() {
   }
   return readLocalJson("subscriptions.json", []);
 }
+/* Fin de loadSubscriptions */
 
+/* Inicio de saveSubscriptions */
 export async function saveSubscriptions(list) {
   assertStorageAvailable();
   if (isKVConfigured()) {
@@ -156,11 +181,13 @@ export async function saveSubscriptions(list) {
   }
   writeLocalJson("subscriptions.json", list);
 }
+/* Fin de saveSubscriptions */
 
 // ---------------------------------------------------------------------------
 // Registro de eventos ya avisados (idempotencia del cron):
 // { "eventId@start_date": "2026-12-13T15:00:00.000Z" }
 // ---------------------------------------------------------------------------
+/* Inicio de loadNotified */
 export async function loadNotified() {
   assertStorageAvailable();
   if (isKVConfigured()) {
@@ -169,7 +196,9 @@ export async function loadNotified() {
   }
   return readLocalJson("notified.json", {});
 }
+/* Fin de loadNotified */
 
+/* Inicio de saveNotified */
 export async function saveNotified(map) {
   assertStorageAvailable();
   if (isKVConfigured()) {
@@ -178,10 +207,12 @@ export async function saveNotified(map) {
   }
   writeLocalJson("notified.json", map);
 }
+/* Fin de saveNotified */
 
 // ---------------------------------------------------------------------------
 // VAPID (web-push). Las claves viven SOLO en variables de entorno de Vercel.
 // ---------------------------------------------------------------------------
+/* Inicio de getVapid */
 export function getVapid() {
   const publicKey = process.env.VAPID_PUBLIC_KEY;
   const privateKey = process.env.VAPID_PRIVATE_KEY;
@@ -190,11 +221,13 @@ export function getVapid() {
   webpush.setVapidDetails(subject, publicKey, privateKey);
   return { publicKey, privateKey, subject };
 }
+/* Fin de getVapid */
 
 // Envía el payload a una lista de suscripciones.
 // Devuelve { sent, failed, expired: [endpoint, ...] }.
 // Las suscripciones 404/410 (navegador dado de baja) se reportan como
 // expiradas para que quien llama las elimine del almacén.
+/* Inicio de sendPushToSubscriptions */
 export async function sendPushToSubscriptions(subs, payload) {
   const body = JSON.stringify(payload);
   let sent = 0;
@@ -217,3 +250,4 @@ export async function sendPushToSubscriptions(subs, payload) {
   );
   return { sent, failed, expired };
 }
+/* Fin de sendPushToSubscriptions */

@@ -7,22 +7,29 @@
    Noto Sans Bold/Regular (Plus Jakarta Sans queda solo para la UI).
    La versión oscura usa las variables dark originales, sin filtro invert.
    Atribución obligatoria: © OpenStreetMap contributors. */
+/* Inicio de fetchLibertyStyle */
 export async function fetchLibertyStyle() {
   const res = await fetch("https://tiles.openfreemap.org/styles/liberty");
   if (!res.ok) throw new Error("No se pudo cargar el estilo base de OpenFreeMap");
   return res.json();
 }
+/* Fin de fetchLibertyStyle */
 
+/* Inicio de paint */
 function paint(layer, patch) {
   if (!layer.paint) layer.paint = {};
   Object.assign(layer.paint, patch);
 }
+/* Fin de paint */
+/* Inicio de layout */
 function layout(layer, patch) {
   if (!layer.layout) layer.layout = {};
   Object.assign(layer.layout, patch);
 }
+/* Fin de layout */
 
 /* Transforma el estilo liberty en el estilo claro "2DTODAY". */
+/* Inicio de to2dtodayStyle */
 export function to2dtodayStyle(base) {
   const s = JSON.parse(JSON.stringify(base));
   s.name = "2DTODAY";
@@ -87,8 +94,10 @@ export function to2dtodayStyle(base) {
   }
   return s;
 }
+/* Fin de to2dtodayStyle */
 
 /* Versión oscura propia, con las variables dark originales. */
+/* Inicio de to2dtodayDarkStyle */
 export function to2dtodayDarkStyle(base) {
   const s = to2dtodayStyle(base);
   s.name = "2DTODAY oscuro";
@@ -115,3 +124,4 @@ export function to2dtodayDarkStyle(base) {
   }
   return s;
 }
+/* Fin de to2dtodayDarkStyle */
