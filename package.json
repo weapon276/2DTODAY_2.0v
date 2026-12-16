@@ -2,13 +2,13 @@
   "dependencies": {
     "web-push": "^3.6.7"
   },
-  "description": "2DTODAY — Qué hacer hoy en Guadalajara y Jalisco: PWA estática en Vercel con mapa, eventos y avisos push sin Cloudflare.",
+  "description": "2DTODAY — Qué hacer hoy en Guadalajara y Jalisco: PWA estática en Vercel con mapa, eventos y avisos push con Cloudflare.",
   "name": "2dtoday-v2",
   "scripts": {
     "dev": "npx serve . -l 3000",
     "limpiar": "python3 scripts/limpiar-datos.py",
     "seo": "python3 scripts/generar-paginas-seo.py",
-    "test": "for f in js/*.js api/*.js api/*/*.js sw.js; do node --check \"$f\" || exit 1; done",
+    "test": "for f in js/*.js api/*.js api/*/*.js cloudflare/index.js sw.js; do node --check \"$f\" || exit 1; done",
     "validar": "python3 scripts/validar-enlaces-mas-detalles.py"
   },
   "type": "module",

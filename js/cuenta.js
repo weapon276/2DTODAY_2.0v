@@ -89,6 +89,7 @@
 
   /* Inicio de numeroAcotado */
   function numeroAcotado(v, min, max) {
+    if (v === null || v === undefined || typeof v === "boolean" || String(v).trim() === "") return null;
     var n = Number(v);
     return Number.isFinite(n) && n >= min && n <= max ? n : null;
   }

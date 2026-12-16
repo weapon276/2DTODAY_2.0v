@@ -3,7 +3,7 @@
    - v2 que le gustó a Alan: MapLibre + OpenFreeMap estilo propio 2DTODAY,
      iconos Material Symbols por categoría, paleta exacta, pines dinámicos,
      carreras.json calle por calle, publicidad, SEO/PWA,
-     push en Vercel (api/push/*) SIN Cloudflare, rutas relativas (Laragon).
+     push con el Worker de Cloudflare de Alan (cloudflare/), rutas relativas (Laragon).
    - Original 2dtoday.com.mx restaurado exacto: sidebar-top centrada,
      botones del header, categorías, toggleEscapaditas(), toggleHelpPanel(),
      toggleDateFilterPanel(event) con calendario de rango, días festivos
@@ -11,14 +11,15 @@
      blanco, X negra, Cómo llegar/Compartir, AUDIENCIA, ACCESIBILIDAD,
      Más Detalles verde), iconos de audiencia (js/audiencia.js) y
      favoritos (localStorage 2dtoday_favorites_v1, pines rojos #E11D48).
-   Favoritos corregido: se eliminó la URL del Worker de Cloudflare;
-   al agregar a favorito la suscripción push va a api/push/subscribe
-   (js/push-client.js). En Laragon/local sin VAPID avisa con toast y
-   el favorito se guarda igual. Sin claves en el frontend. */
+   Favoritos con push de Cloudflare: al dar corazón, js/push-client.js
+   pide permiso, se suscribe con la VAPID pública del Worker
+   cintia.weapon276.workers.dev y programa el aviso del evento; al
+   quitar el favorito avisa al Worker. Si el Worker no responde, el
+   favorito se guarda igual en localStorage. Sin claves privadas aquí. */
 import { CATEGORIES, GROUPS, catOf } from "./categorias.js";
 import { fetchLibertyStyle, to2dtodayStyle, to2dtodayDarkStyle } from "./map-style.js";
 import { estadoCarrera, tieneRuta, distanciaTotalCarrera, pintarCarreras, resaltarTramo, crearPinSalidaMeta } from "./carreras.js";
-import { activarAvisos } from "./push-client.js"; // push intacto en push-client.js (sin botones en el header)
+import { activarAvisos, quitarAvisos } from "./push-client.js"; // push Cloudflare (sin botones en el header)
 import { detectFestiveTheme, applyFestiveTheme, setFestiveLang } from "./festivos.js";
 import { AGE_CATEGORIES, ACCESSIBILITY_CATEGORIES, detectEventAudiences, detectEventAccessibility, buildIconRow } from "./audiencia.js";
 
@@ -39,6 +40,31 @@ const MONTH_NAMES_ES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio'
 const HOY = new Date();
 const imgSegura = (u) => (u && /^https?:\/\//.test(u) && !/instagram|cdninstagram|fbcdn\.net/.test(u)) ? u : "";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* Inicio de numeroCoordenada */
+/* "" o null NO es coordenada: +"" === 0 y el pin caía en 0,0 fuera del mapa. */
+function numeroCoordenada(valor) {
+  if (valor === null || valor === undefined || typeof valor === 'boolean') return null;
+  const texto = String(valor).trim();
+  if (!texto) return null;
+  const numero = Number(texto);
+  return Number.isFinite(numero) ? numero : null;
+}
+/* Fin de numeroCoordenada */
+/* Inicio de coordenadasValidas */
+/* Rango razonable de México (cubre Jalisco y futuros estados). */
+function coordenadasValidas(latitud, longitud) {
+  const lat = numeroCoordenada(latitud), lng = numeroCoordenada(longitud);
+  if (lat === null || lng === null) return null;
+  if (lat < 14 || lat > 33 || lng < -119 || lng > -86) return null;
+  return { lat, lng };
+}
+/* Fin de coordenadasValidas */
+/* Inicio de coordsDe */
+function coordsDe(item) {
+  if (!item) return null;
+  return coordenadasValidas(item.latitude ?? item.lat, item.longitude ?? item.lng);
+}
+/* Fin de coordsDe */
 const fmtFecha = (f) => f ? new Date(`${f}T12:00:00`).toLocaleDateString("es-MX", { weekday: "short", day: "numeric", month: "short" }) : "";
 const keyDe = (d) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const esHoy = (f) => f === keyDe(new Date());
@@ -385,20 +411,44 @@ function scheduleNotificationsForFavorite(rec) {
   }
 }
 /* Fin de scheduleNotificationsForFavorite */
-/* Push de favorito: Vercel api/push/subscribe, NUNCA Cloudflare */
+/* Inicio de eventoParaPush */
+/* Datos mínimos que viajan al Worker de Cloudflare al dar favorito. */
+function eventoParaPush(event) {
+  const inicio = getEventStartDate(event);
+  return {
+    id: String(event.id ?? event.slug ?? event.name ?? event.title),
+    title: event.title || event.name || 'Evento',
+    dateISO: inicio ? inicio.toISOString() : '',
+    start_date: event.start_date || '', start_time: event.start_time || '',
+    venue: event.venue_name || event.venue || '', venue_city: event.venue_city || '',
+    url: eventoPageUrl(event) || new URL(`?openEvent=${encodeURIComponent(String(event.id ?? ''))}`, APP_ROOT).href,
+  };
+}
+/* Fin de eventoParaPush */
 /* Inicio de subscribeAndSchedulePush */
+/* Corazón: permiso + suscripción + aviso programado en Cloudflare. */
 async function subscribeAndSchedulePush(event) {
-  const r = await activarAvisos(String(event.id));
-  if (!r.ok) toast(r.error || 'Favorito guardado. Push no disponible aquí.');
+  const datos = eventoParaPush(event);
+  if (!datos.dateISO) return { ok: true, sinFecha: true }; // lugar/ruta permanente: favorito sin aviso fechado
+  const r = await activarAvisos(datos);
+  if (!r.ok) toast('Favorito guardado ❤️. No pudimos activar el aviso en este dispositivo.');
+  else toast('Favorito guardado ❤️. Te avisaremos antes del evento.');
   return r;
 }
 /* Fin de subscribeAndSchedulePush */
+/* Inicio de unsubscribePushFavorite */
+/* Al quitar el corazón, el Worker deja de avisar ese evento. */
+async function unsubscribePushFavorite(id) {
+  try { await quitarAvisos(String(id)); } catch (e) { /* el favorito local ya se quitó */ }
+}
+/* Fin de unsubscribePushFavorite */
 /* Inicio de toggleFavorite */
 function toggleFavorite(event) {
   const id = String(event.id ?? event.slug ?? event.name ?? event.title);
   const idx = favorites.findIndex(f => String(f.id) === id);
   if (idx >= 0) {
     favorites.splice(idx, 1); saveFavorites(); updateFavoriteUI(id, false);
+    unsubscribePushFavorite(id);
     showToast('Eliminado de favoritos', 'favorite_border');
     if (showingOnlyFavorites) renderLista();
   } else {
@@ -412,10 +462,8 @@ function toggleFavorite(event) {
     };
     favorites.push(rec); saveFavorites(); updateFavoriteUI(id, true);
     showToast('Agregado a favoritos ❤️', 'favorite');
-    requestNotificationPermissionOnce().then(() => {
-      scheduleNotificationsForFavorite(rec);
-      subscribeAndSchedulePush(event).catch(() => toast('Favorito guardado. Push no disponible aquí.'));
-    });
+    scheduleNotificationsForFavorite(rec);
+    subscribeAndSchedulePush(event).catch(() => toast('Favorito guardado ❤️. No pudimos activar el aviso en este dispositivo.'));
   }
 }
 /* Fin de toggleFavorite */
@@ -658,6 +706,22 @@ function visibles() {
     ((a.start_date||'') + (a.start_time||'')).localeCompare((b.start_date||'') + (b.start_time||'')));
 }
 /* Fin de visibles */
+/* Inicio de listaPublicidadScroll */
+/* Alan (16 dic): en events-scroll SOLO eventos/anuncios de
+   publicidad.json; ningún otro evento debe aparecer en la lista.
+   El mapa sigue usando visibles() con categoría/buscador/fecha.
+   Para revertir: en renderLista() usar listaScroll = listaMapa. */
+function listaPublicidadScroll() {
+  const q = textoBusca.trim().toLowerCase();
+  return publicidad
+    .filter(ad => ad && ad.active !== false)
+    .filter(ad => filtroCat === 'all' || ad.category === filtroCat ||
+      (filtroCat === 'events' && /publicidad/i.test(ad.categoryLabel || '')))
+    .filter(ad => !ad.start_date || pasaFecha(ad))
+    .filter(ad => !q || `${ad.name || ''} ${ad.venue_name || ''} ${ad.venue_city || ''} ${ad.categoryLabel || ''} ${ad.summary || ''}`.toLowerCase().includes(q))
+    .map(ad => ({ ...ad, _esPublicidad: true, is_sponsored: true }));
+}
+/* Fin de listaPublicidadScroll */
 /* Inicio de tarjeta */
 function tarjeta(item) {
   const cat = catOf(item.category);
@@ -693,25 +757,29 @@ function tarjeta(item) {
     </div>`;
   el.addEventListener("click", () => openEventDetail(item));
   el.querySelector('.fav-btn').addEventListener('click', (e) => { e.stopPropagation(); toggleFavoriteById(item.id); });
-  el.querySelector('[data-route]').addEventListener('click', (e) => { e.stopPropagation(); openRoute(+item.latitude, +item.longitude, item.name); });
+  el.querySelector('[data-route]').addEventListener('click', (e) => { e.stopPropagation(); const c = coordsDe(item); if (c) openRoute(c.lat, c.lng, item.name); else toast('Este lugar no tiene coordenadas publicadas'); });
   el.querySelector('[data-share]').addEventListener('click', (e) => { e.stopPropagation(); shareEvent(item.id, item.name); });
   el.querySelector('.event-page-link')?.addEventListener('click', (e) => e.stopPropagation());
   return el;
 }
 /* Fin de tarjeta */
 /* Inicio de renderLista */
+/* events-scroll: solo publicidad.json (listaPublicidadScroll).
+   Mapa: visibles() con eventos/lugares/carreras/rutas por filtros.
+   El conteo "Qué hacer" refleja la lista de publicidad. */
 function renderLista() {
-  const lista = visibles();
+  const listaMapa = visibles();
+  const listaScroll = listaPublicidadScroll();
   const box = document.getElementById("list");
-  if (!box) return;
+  if (!box) { renderPines(listaMapa); return; }
   box.innerHTML = "";
   const count = document.getElementById("count");
-  if (count) count.textContent = `${lista.length} ${lista.length === 1 ? "resultado" : "resultados"}`;
-  renderSponsoredSticky();
-  if (!lista.length) box.insertAdjacentHTML("beforeend",
-    `<p style="color:var(--text-2)">${showingOnlyFavorites ? 'No tienes favoritos próximos. Toca el corazón en un evento; los ya pasados se ocultan sin borrarse.' : filtroCat==='rutas_comida' ? 'Por el momento no tenemos rutas de comida disponibles.' : 'No hay resultados con esos filtros. Prueba otra fecha o categoría.'}</p>`);
-  for (const item of lista) box.appendChild(tarjeta(item));
-  renderPines(lista);
+  if (count) count.textContent = `${listaScroll.length} ${listaScroll.length === 1 ? "resultado" : "resultados"}`;
+  renderSponsoredSticky(listaScroll);
+  if (!listaScroll.length) box.insertAdjacentHTML("beforeend",
+    `<p style="color:var(--text-2)">Por el momento no hay anuncios para mostrar con esos filtros. En el mapa puedes seguir explorando eventos y lugares.</p>`);
+  for (const item of listaScroll) box.appendChild(tarjeta(item));
+  renderPines(listaMapa);
 }
 /* Fin de renderLista */
 /* Pines de tamaño CONSTANTE en pantalla a cualquier zoom (Alan, 16 dic):
@@ -733,7 +801,7 @@ function renderPines(lista) {
   const favView = showingOnlyFavorites;
   const soloRango = filtroFecha === 'range'; // rango: nada fuera del rango en el mapa
   for (const item of lista.slice(0, 300)) {
-    if (!Number.isFinite(+item.longitude) || !Number.isFinite(+item.latitude)) continue;
+    const coordsItem = coordsDe(item); if (!coordsItem) continue;
     const cat = catOf(item.category);
     const el = document.createElement("div");
     el.className = "pin" + (esHoy(item.start_date) ? " today" : "") + (item.is_sponsored ? " sponsored" : "") + (favView ? " fav-pin" : "");
@@ -742,30 +810,32 @@ function renderPines(lista) {
     el.dataset.claro = ["#a8e0a8","#fffaaa","#a1dede","#f7b2dc","#cca300"].includes((item.color||cat.color||"").toLowerCase()) ? "1" : "";
     el.innerHTML = `<span class="ms">${favView ? 'favorite' : cat.icon}</span>`;
     el.addEventListener("click", () => openEventDetail(item));
-    markers.push(crearPinConstante(el, +item.longitude, +item.latitude));
+    markers.push(crearPinConstante(el, coordsItem.lng, coordsItem.lat));
   }
   if (!favView && !soloRango && (filtroCat === "all" || filtroCat === "carreras")) {
     for (const l of lugares.slice(0, 200)) {
-      if (!Number.isFinite(+l.longitude) || !Number.isFinite(+l.latitude)) continue;
+      const coordsLugar = coordsDe(l); if (!coordsLugar) continue;
       const cat = catOf(l.category);
       const el = document.createElement("div");
       el.className = "pin lugar"; el.style.background = cat.color; el.dataset.claro = ["#a8e0a8","#fffaaa","#a1dede","#f7b2dc","#cca300"].includes(cat.color.toLowerCase()) ? "1" : "";
       el.innerHTML = `<span class="ms">${cat.icon}</span>`;
       el.addEventListener("click", () => openEventDetail(l));
-      markers.push(crearPinConstante(el, +l.longitude, +l.latitude));
+      markers.push(crearPinConstante(el, coordsLugar.lng, coordsLugar.lat));
     }
   }
   if (!favView && !soloRango) {
     // Pin dorado sí o sí, encima del resto (fuera de rango no).
-    for (const ad of publicidad.filter(a => a.active !== false && a.is_sponsored && Number.isFinite(+a.latitude) && Number.isFinite(+a.longitude))) {
+    for (const ad of publicidad.filter(a => a.active !== false && a.is_sponsored && coordsDe(a))) {
       const el = document.createElement("div");
       el.className = "pin sponsored sponsored-ad"; el.style.background = "#EAB308"; el.style.color = "#EAB308";
       el.title = ad.name;
       el.innerHTML = `<span class="ms">campaign</span><span class="pin-ad-label">Patrocinado</span>`;
       el.addEventListener("click", () => abrirModalPublicidad(ad));
-      markers.push(crearPinConstante(el, +ad.longitude, +ad.latitude));
+      const coordsAd = coordsDe(ad); markers.push(crearPinConstante(el, coordsAd.lng, coordsAd.lat));
     }
-    pintarRutasComida();
+    pintarRutasComida(lista);
+  } else {
+    pintarRutasComida([], true); // favoritos/rango: sin rutas permanentes encima
   }
   if (!favView) for (const c of carreras) {
     if (filtroCat !== "all" && filtroCat !== "carreras") continue;
@@ -784,10 +854,17 @@ function renderPines(lista) {
 /* Patrocinado fijo/sticky justo debajo de "Qué hacer", visible sin scroll.
    Solo anuncios de publicidad.json; ya no se duplica en el footer. */
 /* Inicio de renderSponsoredSticky */
-function renderSponsoredSticky() {
+function renderSponsoredSticky(listaScroll) {
   const box = document.getElementById('sponsoredSticky'); if (!box) return;
-  const ads = (showingOnlyFavorites || filtroFecha === 'range') ? [] : publicidad.filter(a => a.active !== false && a.is_sponsored);
-  box.innerHTML = ads.map(ad => `<button type="button" class="sponsored-sticky-ad" data-sponsored-ad="${esc(ad.id)}"><span class="sponsored-mini-label">Patrocinado</span><span>${esc(ad.name)}</span><span class="ms">chevron_right</span></button>`).join('');
+  const fuente = Array.isArray(listaScroll) ? listaScroll : listaPublicidadScroll();
+  const ads = fuente.slice(0, 1); // principal grande; debajo van las tarjetas de publicidad.json
+  box.innerHTML = ads.map(ad => {
+    const imgAd = imgSegura(ad.image_url || ad.image || ad.logo);
+    return `<button type="button" class="sponsored-sticky-ad" data-sponsored-ad="${esc(ad.id)}" aria-label="Patrocinado: ${esc(ad.name)}">
+      <span class="sponsored-sticky-media">${imgAd ? `<img src="${esc(imgAd)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : '<span class="ms">campaign</span>'}</span>
+      <span class="sponsored-sticky-text"><span class="sponsored-mini-label">Patrocinado</span><strong>${esc(ad.name)}</strong>${ad.summary ? `<small>${esc(ad.summary)}</small>` : ''}</span>
+      <span class="ms sponsored-sticky-chevron">chevron_right</span></button>`;
+  }).join('');
   box.style.display = ads.length ? '' : 'none';
   box.querySelectorAll('[data-sponsored-ad]').forEach(b => b.addEventListener('click', (e) => {
     e.stopPropagation();
@@ -798,30 +875,77 @@ function renderSponsoredSticky() {
 const renderFooterAds = renderSponsoredSticky; // compatibilidad: ya no hay ads en el footer
 let foodRouteMarkers = [];
 /* Inicio de pintarRutasComida */
-function pintarRutasComida() {
+/* Rutas de comida en el mapa: pin principal de la ruta (su latitude/
+   longitude) en Todas y en Rutas de comida, pines numerados de cada
+   parada con coordenadas y línea punteada si hay 2+ paradas. Sin
+   coordenadas válidas no hay pin (nunca 0,0). Son permanentes: el
+   filtro Hoy no las esconde. */
+function pintarRutasComida(listaVisible, ocultar = false) {
   foodRouteMarkers.forEach(m => m.remove()); foodRouteMarkers = [];
-  if (!map || filtroCat !== 'rutas_comida') {
-    if (map?.isStyleLoaded?.()) { try { if (map.getLayer('rutas-comida-linea')) map.removeLayer('rutas-comida-linea'); if (map.getSource('rutas-comida')) map.removeSource('rutas-comida'); } catch(e){} }
-    return;
-  }
+  const quitarLinea = () => {
+    if (map?.isStyleLoaded?.()) {
+      try {
+        if (map.getLayer('rutas-comida-linea')) map.removeLayer('rutas-comida-linea');
+        if (map.getSource('rutas-comida')) map.removeSource('rutas-comida');
+      } catch (e) {}
+    }
+  };
+  if (!map || ocultar || (filtroCat !== 'all' && filtroCat !== 'rutas_comida')) { quitarLinea(); return; }
+  const rutas = filtroCat === 'rutas_comida' && Array.isArray(listaVisible)
+    ? listaVisible.filter(r => r._esRutaComida || r.category === 'rutas_comida')
+    : rutasComida.filter(r => r.active !== false);
   const features = [];
-  for (const ruta of rutasComida.filter(r => r.active !== false)) {
-    const stops = (ruta.stops || []).filter(x => Number.isFinite(+x.latitude) && Number.isFinite(+x.longitude));
-    if (stops.length >= 2) features.push({type:'Feature',properties:{id:ruta.id,name:ruta.name},geometry:{type:'LineString',coordinates:stops.map(x=>[+x.longitude,+x.latitude])}});
-    stops.forEach((stop,i) => {
-      const el=document.createElement('div'); el.className='food-stop-pin'+(stop.is_sponsored?' sponsored':'');
-      el.innerHTML=`<b>${i+1}</b>${stop.is_sponsored?'<span>Patrocinado</span>':''}`; el.title=stop.name||'';
-      el.addEventListener('click',()=>openEventDetail({...stop,id:stop.id||`${ruta.id}-${i}`,_rutaId:ruta.id,category:'rutas_comida',venue_city:stop.venue_city||ruta.venue_city||'Guadalajara'}));
-      foodRouteMarkers.push(crearPinConstante(el, +stop.longitude, +stop.latitude));
+  for (const ruta of rutas) {
+    const paradas = (ruta.stops || [])
+      .map(stop => ({ stop, coords: coordsDe(stop) }))
+      .filter(x => x.coords);
+    if (paradas.length >= 2) {
+      features.push({ type: 'Feature', properties: { id: ruta.id, name: ruta.name },
+        geometry: { type: 'LineString', coordinates: paradas.map(x => [x.coords.lng, x.coords.lat]) } });
+    }
+    // Pin principal: en Todas lo pinta esta función; en Rutas de comida
+    // ya lo pinta renderPines desde la lista (sin duplicar).
+    const coordsRuta = coordsDe(ruta);
+    if (filtroCat === 'all' && coordsRuta) {
+      const el = document.createElement('div');
+      el.className = 'pin ruta-comida' + (ruta.is_sponsored ? ' sponsored' : '');
+      el.style.background = ruta.is_sponsored ? '#EAB308' : (ruta.color || '#EA580C');
+      el.style.color = el.style.background;
+      el.title = ruta.name || 'Ruta de comida';
+      el.innerHTML = `<span class="ms">restaurant</span>${ruta.is_sponsored ? '<span class="pin-ad-label">Patrocinado</span>' : ''}`;
+      el.addEventListener('click', () => openEventDetail({ ...ruta, _esRutaComida: true, category: 'rutas_comida' }));
+      foodRouteMarkers.push(crearPinConstante(el, coordsRuta.lng, coordsRuta.lat));
+    }
+    paradas.forEach(({ stop, coords }, i) => {
+      const el = document.createElement('div');
+      const patrocinada = !!(stop.is_sponsored || ruta.is_sponsored);
+      el.className = 'food-stop-pin' + (patrocinada ? ' sponsored' : '');
+      el.innerHTML = `<b>${i + 1}</b>${patrocinada ? '<span>Patrocinado</span>' : ''}`;
+      el.title = stop.name || '';
+      el.addEventListener('click', () => openEventDetail({
+        ...stop, id: stop.id || `${ruta.id}-${i}`, _rutaId: ruta.id, _esRutaComida: true,
+        category: 'rutas_comida', categoryLabel: stop.categoryLabel || 'Ruta de comida',
+        latitude: coords.lat, longitude: coords.lng,
+        venue_name: stop.venue_name || stop.name || ruta.name,
+        venue_city: stop.venue_city || ruta.venue_city || 'Guadalajara',
+        summary: stop.summary || stop.descripcion || ruta.summary || '',
+        is_sponsored: patrocinada,
+      }));
+      foodRouteMarkers.push(crearPinConstante(el, coords.lng, coords.lat));
     });
   }
+  if (!features.length) { quitarLinea(); return; }
   if (map.isStyleLoaded?.()) {
     try {
-      const data={type:'FeatureCollection',features};
+      const data = { type: 'FeatureCollection', features };
       if (map.getSource('rutas-comida')) map.getSource('rutas-comida').setData(data);
-      else map.addSource('rutas-comida',{type:'geojson',data});
-      if (!map.getLayer('rutas-comida-linea')) map.addLayer({id:'rutas-comida-linea',type:'line',source:'rutas-comida',paint:{'line-color':'#EA580C','line-width':5,'line-dasharray':[2,1.5]}});
-    } catch(e) {}
+      else map.addSource('rutas-comida', { type: 'geojson', data });
+      if (!map.getLayer('rutas-comida-linea')) {
+        map.addLayer({ id: 'rutas-comida-linea', type: 'line', source: 'rutas-comida',
+          layout: { 'line-cap': 'round', 'line-join': 'round' },
+          paint: { 'line-color': '#EA580C', 'line-width': 5, 'line-dasharray': [2, 1.5] } });
+      }
+    } catch (e) {}
   }
 }
 /* Fin de pintarRutasComida */
@@ -858,7 +982,8 @@ function openEventDetail(item) {
   if (item.start_date) html += `<div class="event-detail-meta-row"><span class="ms">calendar_today</span>
     <div><strong>${esc(item.start_date)}${item.start_time ? ' · ' + esc(item.start_time) : ''}${item.end_time ? ' – ' + esc(item.end_time) : ''}</strong></div></div>`;
   html += `</div>`;
-  if (Number.isFinite(+item.latitude) && Number.isFinite(+item.longitude)) {
+  const coordsDetalle = coordsDe(item);
+  if (coordsDetalle) {
     html += `<div class="event-detail-actions-row">
       <button class="event-detail-action-btn route-btn" data-detail-route><span class="ms">directions</span> Cómo llegar</button>
       <button class="event-detail-action-btn map-route-btn" data-detail-map-route><span class="ms">route</span> Ruta</button>
@@ -891,6 +1016,10 @@ function openEventDetail(item) {
     html += `<div class="event-detail-section-title">RECORRIDO</div>
       <p>Recorrido por calles <b>por confirmar</b>: el organizador no lo ha publicado. Salida y meta en ${esc(item.venue_name || '')}. En cuanto se publique, se captura en carreras.json y la ruta se pinta en el mapa.</p>`;
   }
+  if (item._esRutaComida || item._rutaId) {
+    const enlaceResenas = new URL(`gastronomia/?lugar=${encodeURIComponent(String(item.id ?? ''))}`, APP_ROOT).href;
+    html += `<p class="event-source-link"><a href="${esc(enlaceResenas)}">Ver ficha y reseñas en Gastronomía</a></p>`;
+  }
   if (item.url || eventoPageUrl(item)) html += `<p class="event-source-link">${item.url ? `<a href="${esc(item.url)}" target="_blank" rel="noopener">Más información en la fuente oficial</a>` : ''}${item.url && eventoPageUrl(item) ? ' · ' : ''}${eventoPageUrl(item) ? `<a href="${esc(eventoPageUrl(item))}">${esc(paginaEtiqueta(item))}</a>` : ''}</p>`;
   html += `<div class="modal-actions"><button class="btn" data-avisar="${esc(item.id)}"><span class="ms">notifications</span>Avísame</button></div>`;
   body.innerHTML = html;
@@ -900,14 +1029,14 @@ function openEventDetail(item) {
     : item.url
     ? `<a href="${esc(item.url)}" target="_blank" rel="noopener" class="event-detail-cta"><span class="ms fill">confirmation_number</span><span>Más Detalles</span></a>`
     : `<button class="event-detail-cta disabled" disabled><span class="ms">link_off</span><span>Más Detalles</span></button>`;
-  body.querySelector('[data-detail-route]')?.addEventListener('click', (e) => { e.stopPropagation(); openRoute(+item.latitude, +item.longitude, item.name); });
-  body.querySelector('[data-detail-map-route]')?.addEventListener('click', (e) => { e.stopPropagation(); openMapRoutePicker(+item.latitude, +item.longitude, item.name || item.title); });
+  body.querySelector('[data-detail-route]')?.addEventListener('click', (e) => { e.stopPropagation(); const c = coordsDe(item); if (c) openRoute(c.lat, c.lng, item.name); });
+  body.querySelector('[data-detail-map-route]')?.addEventListener('click', (e) => { e.stopPropagation(); const c = coordsDe(item); if (c) openMapRoutePicker(c.lat, c.lng, item.name || item.title); });
   body.querySelector('[data-detail-share]')?.addEventListener('click', (e) => { e.stopPropagation(); shareEvent(item.id, item.name); });
   body.querySelectorAll('.route-seg').forEach(b => b.addEventListener('click', () => {
     resaltarTramo(map, b.dataset.carrera, +b.dataset.tramo); toast('Tramo resaltado en amarillo en el mapa');
   }));
   body.querySelector('[data-avisar]')?.addEventListener('click', async () => {
-    const r = await activarAvisos(String(item.id));
+    const r = await activarAvisos(eventoParaPush(item));
     toast(r.ok ? 'Aviso activado para este evento' : (r.error || 'No se pudo activar el aviso'));
   });
   modal.classList.add('open');
@@ -928,6 +1057,9 @@ function closeEventDetail() {
 /* ---------- Ruta / compartir (original) ---------- */
 /* Inicio de openRoute */
 function openRoute(lat, lng, title) {
+  const coords = coordenadasValidas(lat, lng);
+  if (!coords) { toast('Este lugar no tiene coordenadas publicadas'); return; }
+  lat = coords.lat; lng = coords.lng;
   closeAllPanels('route');
   routeTarget = { lat, lng, title };
   const sub = document.getElementById('routePickerSubtitle');
@@ -961,7 +1093,9 @@ function executeRoute(app) {
    como inicio o el Cómo llegar externo de siempre. */
 /* Inicio de openMapRoutePicker */
 function openMapRoutePicker(lat, lng, title) {
-  if (!Number.isFinite(lat) || !Number.isFinite(lng)) { toast('Este lugar no tiene coordenadas para dibujar la ruta'); return; }
+  const coordsRutaMapa = coordenadasValidas(lat, lng);
+  if (!coordsRutaMapa) { toast('Este lugar no tiene coordenadas para dibujar la ruta'); return; }
+  lat = coordsRutaMapa.lat; lng = coordsRutaMapa.lng;
   closeAllPanels('maproute'); // se abre sobre el detalle, como Cómo llegar
   mapRouteTarget = { lat, lng, title: title || 'este lugar' };
   const sub = document.getElementById('mapRouteSubtitle');
@@ -1515,7 +1649,7 @@ function cerrarModal() { document.getElementById("modal-backdrop")?.classList.re
 /* Fin de cerrarModal */
 /* Inicio de abrirModalPublicidad */
 function abrirModalPublicidad(ad) {
-  const conCoordenadas = Number.isFinite(+ad.latitude) && Number.isFinite(+ad.longitude);
+  const coordsAdModal = coordsDe(ad); const conCoordenadas = !!coordsAdModal;
   mostrarModal(`<div class="modal-body">
     <span class="badge sponsored">Patrocinado</span>
     <h2>${esc(ad.name)}</h2><p>${esc(ad.summary || "")}</p>
@@ -1530,8 +1664,8 @@ function abrirModalPublicidad(ad) {
       <button class="btn gold" id="btn-anunciate"><span class="ms">campaign</span>Quiero anunciarme</button>
       <button class="btn" id="btn-cerrar-modal">Cerrar</button>
     </div></div>`);
-  document.querySelector('[data-ad-route]')?.addEventListener('click', (e) => { e.stopPropagation(); openRoute(+ad.latitude, +ad.longitude, ad.name); });
-  document.querySelector('[data-ad-map-route]')?.addEventListener('click', (e) => { e.stopPropagation(); openMapRoutePicker(+ad.latitude, +ad.longitude, ad.name); });
+  document.querySelector('[data-ad-route]')?.addEventListener('click', (e) => { e.stopPropagation(); if (coordsAdModal) openRoute(coordsAdModal.lat, coordsAdModal.lng, ad.name); });
+  document.querySelector('[data-ad-map-route]')?.addEventListener('click', (e) => { e.stopPropagation(); if (coordsAdModal) openMapRoutePicker(coordsAdModal.lat, coordsAdModal.lng, ad.name); });
   document.querySelector('[data-ad-share]')?.addEventListener('click', (e) => { e.stopPropagation(); shareEvent(ad.id, ad.name); });
   document.getElementById("btn-anunciate").addEventListener("click", openAdsModal);
   document.getElementById("btn-cerrar-modal").addEventListener("click", cerrarModal);

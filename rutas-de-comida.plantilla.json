@@ -5,8 +5,8 @@
     "name": "PLANTILLA: nombre de la ruta (p. ej. Ruta de tacos)",
     "start_date": "",
     "start_time": "",
-    "latitude": "",
-    "longitude": "",
+    "latitude": "20.52249294449453",
+    "longitude": "-103.3012559242563",
     "venue_name": "PLANTILLA: zona o primera parada",
     "venue_city": "Guadalajara",
     "zona": "",
@@ -19,8 +19,17 @@
     "category": "ruta-de-comida",
     "categoryLabel": "Ruta de comida",
     "color": "#E91E63",
-    "audience": { "adults": false, "teens": false, "kids": false, "bebes": false },
-    "accessibility": { "wheelchair": false, "pet": false, "smokeFree": false },
+    "audience": {
+      "adults": false,
+      "teens": false,
+      "kids": false,
+      "bebes": false
+    },
+    "accessibility": {
+      "wheelchair": false,
+      "pet": false,
+      "smokeFree": false
+    },
     "stops": [
       {
         "name": "PLANTILLA: negocio patrocinado",
@@ -28,7 +37,34 @@
         "longitude": "",
         "is_sponsored": true,
         "summary": "",
-        "url": ""
+        "url": "",
+        "id": "PLANTILLA-negocio-1",
+        "venue_city": "Guadalajara",
+        "zona": "",
+        "cuisine": "",
+        "descripcion": "",
+        "image_url": "",
+        "photos": [],
+        "rating": "",
+        "reviews_count": "",
+        "editorial_review": "",
+        "address": "",
+        "ticket": "",
+        "hours": "",
+        "audience": {
+          "adults": false,
+          "teens": false,
+          "kids": false,
+          "bebes": false
+        },
+        "accessibility": {
+          "wheelchair": false,
+          "pet": false,
+          "smokeFree": false
+        },
+        "price": "",
+        "contact": "",
+        "fuente": ""
       }
     ],
     "price": "",
@@ -36,6 +72,13 @@
     "is_sponsored": true,
     "sponsor_level": "",
     "sponsor_name": "",
-    "fuente": ""
+    "fuente": "",
+    "rating": "",
+    "reviews_count": "",
+    "editorial_review": "",
+    "photos": [],
+    "address": "",
+    "ticket": "",
+    "hours": ""
   }
 ]

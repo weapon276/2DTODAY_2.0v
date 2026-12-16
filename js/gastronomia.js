@@ -19,6 +19,16 @@ async function loadJson(name){try{const r=await fetch('../'+name);return r.ok?aw
 const esGastro=x=>/comida|restaurante|taquer|birrier|cantina|gastronom|pizza|hamburgues|mariscos|caf[eé]|cocina|tortas|bar\b/i
   .test(`${x.category||''} ${x.categoryLabel||''} ${x.name||''} ${x.summary||''} ${x.cuisine||x.cocina||''}`);
 
+/* Inicio de coordenadasValidasGastro */
+/* "" no es coordenada (+"" === 0): sin pin, nunca en 0,0. */
+function coordenadasValidasGastro(latitud,longitud){
+  const textoLat=String(latitud??'').trim(),textoLng=String(longitud??'').trim();
+  if(!textoLat||!textoLng)return{lat:null,lng:null};
+  const lat=Number(textoLat),lng=Number(textoLng);
+  return Number.isFinite(lat)&&Number.isFinite(lng)&&lat>=14&&lat<=33&&lng>=-119&&lng<=-86
+    ?{lat,lng}:{lat:null,lng:null};
+}
+/* Fin de coordenadasValidasGastro */
 /* Inicio de normalizar */
 function normalizar(x,rutaNombre){
   const fotos=[x.image_url,x.photo,x.foto,...(Array.isArray(x.photos)?x.photos:[]),...(Array.isArray(x.gallery)?x.gallery:[]),...(Array.isArray(x.galeria)?x.galeria:[])]
@@ -26,7 +36,7 @@ function normalizar(x,rutaNombre){
   return {
     id:String(x.id||x.name||''),name:x.name||'',ruta:rutaNombre||x.route_name||x.ruta||'',
     zona:x.zone||x.zona||x.venue_name||'',ciudad:x.venue_city||x.city||x.ciudad||'',
-    lat:+x.latitude,lng:+x.longitude,
+    ...coordenadasValidasGastro(x.latitude??x.lat,x.longitude??x.lng),
     rating:Number.isFinite(+x.rating)?+x.rating:(Number.isFinite(+x.stars)?+x.stars:null),
     reviewsCount:Number.isFinite(+x.reviews_count)?+x.reviews_count:(Number.isFinite(+x.reviews)?+x.reviews:null),
     editorial:x.editorial_review||x.resena_editorial||x.editorial||'',

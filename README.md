@@ -82,18 +82,12 @@ legal/                6 páginas legales (con huecos [COMPLETAR])
    la web en vivo.
 4. Variables de entorno en Vercel (**Settings → Environment Variables**,
    nunca en el repo; ver `.env.example`):
-   - `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`: genera con
-     `npx web-push generate-vapid-keys`.
-   - `VAPID_SUBJECT`: `mailto:contacto@2dtoday.com.mx`
    - `TICKETMASTER_KEY`: clave nueva, ya rotada.
-   - `KV_REST_API_URL`, `KV_REST_API_TOKEN`: se crean solas al conectar
-     **Storage → Create → KV** en Vercel. Sin ellas, el push devuelve
-     503 en producción; en local se usa `data/subscriptions.json`
-     (solo desarrollo, ignorado por git).
-   - Opcional: `PUSH_ADMIN_TOKEN`, `CRON_SECRET`.
+   - Push: ya no va por Vercel; se despliega el Worker de
+     `cloudflare/` con su secreto VAPID (ver `cloudflare/README.md`).
 5. Dominio: conecta `www.2dtoday.com.mx` en Vercel → Domains.
-6. Prueba: abre la preview, activa avisos, pulsa el botón de prueba
-   de push y abre un evento con `?openEvent=<id>`.
+6. Prueba: abre la preview, da corazón a un evento futuro, acepta
+   notificaciones y abre un evento con `?openEvent=<id>`.
 
 ## Datos: cómo correr la limpieza y el SEO
 
@@ -121,22 +115,24 @@ npm test   # node --check de todos los JS
   `scripts/actualizar-lugares.py` las fusiona y deduplica.
   Atribución obligatoria en el mapa: © OpenStreetMap contributors.
 
-## Push, sin Cloudflare
+## Push con Cloudflare (favoritos con corazón)
 
-Se retiró el Worker de Cloudflare (`index.js` / `wrangler.json` ya no
-existen en este proyecto). Motivo: `index.js` tenía un error de sintaxis
-en la línea 420 — un `await writeIndex(...)` duplicado fuera de la
-función del cron — y `node --check` fallaba, así que el Worker no se
-desplegaba y el cron nunca disparaba. Por eso las notificaciones no
-llegaban, además de un cron cada minuto y límites de escritura de KV.
+El push principal es el Worker de Cloudflare de Alan, corregido en
+`cloudflare/` (ver `cloudflare/README.md` para desplegarlo paso a
+paso). El Worker original no entregaba porque su `index.js` tenía un
+error de sintaxis en la línea 420 — un `await writeIndex(...)`
+duplicado fuera de `scheduled()` — y no se desplegaba.
 
-Ahora: Web Push estándar (VAPID) con Vercel Functions
-(`api/push/subscribe`, `unsubscribe`, `send`) y Vercel Cron
-(`api/cron/push`, cada 15 min, en `vercel.json`) que avisa los eventos
-que empiezan en la próxima hora. El frontend tiene "Activar avisos",
-"Avísame de este evento" (por evento), botón de prueba y manejo de
-permiso denegado. `sw.js` muestra la notificación y al tocarla abre
-el evento con `?openEvent=<id>`.
+Ahora: corazón en un evento → permiso → suscripción con la VAPID
+pública del Worker (`cintia.weapon276.workers.dev`, URL configurable
+en `CLOUDFLARE_PUSH_URL` de `js/push-client.js`) → `POST /schedule`
+con el evento favorito. El cron avisa **1 día antes** y **1 hora
+antes**, sin duplicar; quitar el corazón manda `/unsubscribe` de ese
+evento. La VAPID privada vive solo como secreto en Cloudflare
+(`wrangler secret put VAPID_PRIVATE_KEY`), nunca en el repo ni en el
+frontend. CORS solo para los dominios de Alan y localhost.
+`api/push/*` de Vercel queda como código anterior sin usar por el
+frontend; ya no hacen falta variables VAPID/KV en Vercel para push.
 
 ## Publicidad patrocinada
 
@@ -249,7 +245,7 @@ se restauró exacto, funcionando sobre el mapa y colores de la v2:
   descripción y botón verde grande "Más Detalles" a todo el ancho.
   También idioma, ciudad, publicidad, ruta (Google Maps/Waze/Apple Maps),
   ayuda e instalar. ESC y clic en fondo cierran.
-- **Favoritos corregido sin Cloudflare**: modo exacto original
+- **Favoritos (en v16 volvió a Cloudflare, ver Novedades v16)**: modo exacto original
   (`2dtoday_favorites_v1` en localStorage, `isFavorite`, `toggleFavorite`,
   `toggleFavoriteById`, `toggleFavoritesView` con pines rojos `#E11D48`,
   corazón favorite/favorite_border, toast "Agregado a favoritos ❤️").
@@ -491,3 +487,46 @@ JSON publicitarios: `escapadas.json` y `rutas-de-comida.json` siguen `[]` en pro
   o a un proveedor con clave y cambiar solo la URL base en `js/app.js`.
 - Service worker **v15**: en Laragon/GitHub Pages hacer Ctrl+Shift+R la
   primera vez.
+
+## Novedades v16 (16 dic 2026) — rutas en mapa, tarjetas compactas, push Cloudflare, patrocinado grande, scroll solo publicidad
+
+- **Rutas de comida en el mapa:** coordenadas validadas de verdad en
+  toda la app (`""` ya no se convierte en 0,0; rango de México). La
+  ruta pinta su pin principal con su `latitude/longitude` en Todas y
+  en Rutas de comida, pines numerados de cada parada con coordenadas
+  y línea punteada si hay 2+ paradas; el filtro Hoy no las esconde
+  (son permanentes). Tocar pin/parada abre detalle con Cómo llegar,
+  Compartir, Ruta a pie/carro, Más Detalles y enlace a ficha/reseñas
+  de Gastronomía. `rutas-de-comida.json` de producción sigue `[]`
+  hasta que exista un negocio real; la plantilla va separada.
+- **Tarjetas compactas en events-scroll:** foto angosta, título y
+  descripción con límite de líneas, iconos audiencia/accesibilidad
+  pequeños, badges y botones compactos; se ven varias en celular y
+  computadora sin quitar información ni botones.
+- **Push con Cloudflare:** Worker original de Alan recuperado y
+  corregido en `cloudflare/` (error de sintaxis línea 420), con
+  `wrangler.json` (KV `SUBSCRIPTIONS`, cron cada minuto, VAPID
+  pública que ya tenía) y guía de despliegue. Corazón → permiso →
+  suscripción → `/schedule`; avisos 1 día antes y 1 hora antes sin
+  duplicar; quitar corazón → `/unsubscribe` de ese evento. Falta que
+  Alan despliegue con `wrangler deploy` y ponga el secreto
+  `VAPID_PRIVATE_KEY` en su Cloudflare (ver `cloudflare/README.md`).
+- **Patrocinado grande:** `sponsored-sticky-ad` prominente sticky
+  bajo "Qué hacer": alto, degradado dorado/ámbar, imagen/logo si
+  `publicidad.json` lo trae o icono, texto grande, letrerito
+  Patrocinado y sombra; es lo que más resalta, sin tapar lista/footer.
+- **events-scroll solo publicidad:** en la lista del scroll solo se
+  muestran eventos/anuncios de `publicidad.json` activos
+  (`listaPublicidadScroll()` en `js/app.js`), con tarjeta compacta y
+  letrerito Patrocinado, y el conteo "Qué hacer N resultados" refleja
+  eso. El sticky grande muestra el principal y debajo van las
+  tarjetas de `publicidad.json`, en orden. El mapa sigue mostrando
+  eventos, lugares, carreras y rutas según categoría/buscador/fecha
+  (`visibles()`); si buscador/categoría no coincide con publicidad,
+  la lista muestra mensaje neutro sin meter eventos ajenos.
+  **Para revertirlo:** en `renderLista()` cambiar
+  `const listaScroll = listaPublicidadScroll();` por
+  `const listaScroll = listaMapa;` y el conteo/lista vuelven a ser
+  los eventos filtrados como antes.
+- Service worker **v16**: en Laragon/GitHub Pages hacer Ctrl+Shift+R
+  la primera vez.

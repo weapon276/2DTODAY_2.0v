@@ -1,0 +1,29 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "cintia",
+  "main": "index.js",
+  "compatibility_date": "2026-11-21",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "workers_dev": true,
+  "observability": {
+    "enabled": true
+  },
+  "kv_namespaces": [
+    {
+      "binding": "SUBSCRIPTIONS",
+      "id": "183658e95d6d4482b3eeff3ef29722ae"
+    }
+  ],
+  "triggers": {
+    "crons": [
+      "* * * * *"
+    ]
+  },
+  "vars": {
+    "VAPID_PUBLIC_KEY": "BGwcVTH8w7Q4VRtDqc_KlfcYt1xYTV_iC9C7TTGbubT_eeGcyerWbRzqOexf1svDyxVgG9L655KW9oqFCoyGQME",
+    "VAPID_SUBJECT": "mailto:contacto@2dtoday.com.mx",
+    "ALLOWED_ORIGINS": "https://www.2dtoday.com.mx,https://2dtoday.com.mx,https://weapon276.github.io"
+  }
+}

@@ -60,8 +60,17 @@ function priceOf(item){
  const m=String(item.summary||'').match(/\$\s?([\d,]+(?:\.\d+)?)\s*(?:MXN|pesos)?/i);return m?+m[1].replace(/,/g,''):null;
 }
 /* Fin de priceOf */
+/* Inicio de coordenadasValidasPerfectDay */
+/* "" no es coordenada (+"" === 0): queda null y no se pinta ni se mide. */
+function coordenadasValidasPerfectDay(latitud,longitud){
+ const textoLat=String(latitud??'').trim(),textoLng=String(longitud??'').trim();
+ if(!textoLat||!textoLng)return{lat:null,lng:null};
+ const lat=Number(textoLat),lng=Number(textoLng);
+ return Number.isFinite(lat)&&Number.isFinite(lng)&&lat>=14&&lat<=33&&lng>=-119&&lng<=-86?{lat,lng}:{lat:null,lng:null};
+}
+/* Fin de coordenadasValidasPerfectDay */
 /* Inicio de norm */
-function norm(item,source){return {...item,source,lat:+item.latitude,lng:+item.longitude,priceValue:(item.priceValue!==undefined&&item.priceValue!==null)?item.priceValue:priceOf(item),image:imgSegura(item.image_url)}}
+function norm(item,source){return {...item,source,...coordenadasValidasPerfectDay(item.latitude??item.lat,item.longitude??item.lng),priceValue:(item.priceValue!==undefined&&item.priceValue!==null)?item.priceValue:priceOf(item),image:imgSegura(item.image_url)}}
 /* Fin de norm */
 /* Inicio de hav */
 function hav(a,b){const R=6371,r=x=>x*Math.PI/180;const dLa=r(b.lat-a.lat),dLo=r(b.lng-a.lng);const h=Math.sin(dLa/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(h));}
@@ -368,7 +377,7 @@ function guardarMiNombre(nombre){const limpio=String(nombre||'').trim().slice(0,
 function textoSeguro(v,max){return typeof v==='string'?v.trim().slice(0,max):''}
 /* Fin de textoSeguro */
 /* Inicio de numeroAcotado */
-function numeroAcotado(v,min,max){const n=Number(v);return Number.isFinite(n)&&n>=min&&n<=max?n:null}
+function numeroAcotado(v,min,max){if(v===null||v===undefined||typeof v==='boolean'||String(v).trim()==='')return null;const n=Number(v);return Number.isFinite(n)&&n>=min&&n<=max?n:null}
 /* Fin de numeroAcotado */
 /* Inicio de urlSeguraGrupo */
 function urlSeguraGrupo(v,esImagen){const u=textoSeguro(v,500);if(!/^https?:\/\//i.test(u))return'';if(esImagen&&/instagram|cdninstagram|fbcdn\.net/i.test(u))return'';return u;}
