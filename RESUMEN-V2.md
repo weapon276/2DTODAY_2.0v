@@ -347,3 +347,23 @@ Coordenadas validadas en toda la app ("" nunca es 0,0; rango México): ruta de c
 
 ## v17 (2026-12-16) — Mapa que se mueve en toda su superficie
 Causa exacta: `.overlay.show` a pantalla completa con pointer-events:auto + blur cuando sidebar/escapaditas estaban abiertas en celular; la mitad visible del mapa no recibía arrastre/zoom. Overlay neutralizado (nunca show, pointer-events:none, sin dim/blur); clic en mapa sigue cerrando sidebar/modales. Auditoría de capas: header/header-actions/main-categories/view-btns/toast/banner festivo/confetti pointer-events:none con botones auto; paneles y modales cerrados none+hidden; cookie/map-route-info/install solo botones auto; pestañita solo su franja 24x76; controles MapLibre contenedor none, controles auto; canvas touch-action:none. Capas fullscreen restantes justificadas: splash inicial (hide=none), #app/#map, overlays dentro de modal abierto. MapLibre: dragPan, scrollZoom, touchZoomRotate, doubleClickZoom, keyboard, boxZoom true, cooperativeGestures false, sin maxBounds, minZoom 4, handlers re-activados tras crear el mapa. Verificado node --check todos los JS, auditoría CSS/DOM de capas, servido /2d2.0/ y /cintia/ 200 en index/app.js/CSS/sw/manifest/perfectday/gastronomía/cuenta. sw v17. No publicado; falta prueba de Alan en celular/computadora con Ctrl+Shift+R.
+
+## v18 (2026-12-18) — SW 206, carrera demo visible, MapLibre sin null
+SW v18: solo cachea 200 completas; Range/video/audio directo a red; todo cache.put en try/catch (antes resp.ok incluía 206 del logo.mp4 y tronaba Uncaught). Carrera ejemplo Chapultepec actualizada a 2026-12-20 07:00-10:00 con id nuevo, SEO/sitemap regenerados (704 URLs); esCarreraDemo() la muestra siempre Próxima punteada con pin A/meta en Todas/Carreras y en la lista de Carreras, Hoy no la esconde; reales pasadas ocultas, Circuito histórico sin ruta inventada. Coordenadas validadas (coordenadasRutaValidas) en carreras/tramos/OSRM/Perfect Day y limpieza de null en estilo base: ningún null numérico a MapLibre. content.*.js es extensión del navegador. Verificado node --check todos los JS, JSON, validar-carreras 0 errores, 691 enlaces Más Detalles, pruebas lógicas SW/carrera demo, servido /2d2.0/ y /cintia/ 22/22 en 200. No publicado; falta prueba de Alan con Ctrl+Shift+R.
+
+## v19 (2026-12-18)
+Monumentos `account_balance`; JSON auto-actualizable sin recargar (no-store + revisión 60 s/foco + SW v19 network-first, 206 sigue corregido); optimización PWA (lazy, debounce, iconos 192/512 reales, preconnect); categoría exclusiva en mapa; búsqueda vuela al pin con pulso; cerca de mí 5 km con círculo y distancias; `bazares.json` zona/calles tipo carreras + plantilla + 1 demo marcado; header claro imagen 1 y tarjetas imagen 3 en hubs/páginas; URLs limpias sin `dist-seo` en raíz (hoy/, fin-de-semana/, conciertos/, bazares/, <id>/), canonical www intacto, sitemap 705; espacios publicitarios propios en `espacios-publicitarios.json` (10 slots, tamaños en README) respetando AdSense; cuenta dashboard accesible; `ciudades.json` enabled/disabled; letrero negocio en mapa/hubs; negocio con horarios/días/teléfono/WhatsApp/redes y Abierto ahora; gastronomía con reseñas/fotos y promedio ponderado; calificar solo estrellas tras asistencia GPS o modal Perfect Day; campanita de actividad entre calendario y cuenta. Reseñas/calificaciones/actividad públicas vía Worker Cloudflare (`/resenas`, `/calificaciones`, `/actividad`) con fallback localStorage: requiere desplegar Worker actualizado. Seguridad honesta F12: frontend no ocultable, sin secretos en cliente, CSP Report-Only + headers en vercel.json. Datos: 533 eventos, 155 lugares, 2 carreras, 1 publicidad, 1 bazar demo, escapadas/rutas [] honestos. Nada publicado.
+
+## v20 (2026-12-18): cero carpetas por evento, una plantilla + una función
+Corrección de Alan a la v19 (una carpeta por link no escala). Antes: 553
+carpetas raíz / 1,313 archivos. Después: 16 carpetas fijas (+.github) / 91
+archivos; 692 fichas sin carpeta. Vercel: rewrite `/:id` -> `api/evento.js`
+(lee JSON, HTML server-rendered con canonical www/<id>/, OG, JSON-LD,
+editorial, header imagen 1, AdSense/espacio propio, 404 real, caché borde).
+Laragon/GitHub: única plantilla `evento/?id=<id>` en subruta real, mismo
+render `js/detalle.js`, canonical www intacto. Hubs 4 fijos con tarjetas
+imagen 3 a `../evento/?id=`; generador solo hubs+sitemap 705+robots/ads y
+limpieza v19; agregar 20 mil eventos = JSON + regenerar sitemap. SW v20.
+Verificado: node --check todo, api simulada evento/lugar/carrera/bazar/
+publicidad 200 + 404, validador v20 OK, subrutas /2d2.0/ y /cintia/ 36/36 200.
+Nada publicado.

@@ -12,6 +12,11 @@
   var CLAVE_BORRADORES = "2dtoday_resenas_borrador_v1";
   var CLAVE_FAVORITOS = "2dtoday_favorites_v1";
   var CLAVE_NOMBRE = "2dtoday_nombre_v1";
+  var CLAVE_CALIFICACIONES = "2dtoday_calificaciones_v1";
+  var CLAVE_ASISTENCIAS = "2dtoday_asistencias_v1";
+  var CLAVE_ACTIVIDAD = "2dtoday_actividad_v1";
+  /* Worker base: la misma URL Cloudflare existente de js/push-client.js. */
+  var WORKER_BASE = "https://cintia.weapon276.workers.dev";
   var MAX_ENLACE = 12000; // caracteres máximos del plan codificado en el hash
   var estado = { grupoCodigo: null };
 
@@ -423,8 +428,8 @@
   function pintarResenas() {
     var resenas = resenasLocales();
     $("lista-resenas").innerHTML = resenas.length ? resenas.map(function (r) {
-      var estrellas = Math.max(0, Math.min(5, +r.calificacion || +r.rating || 0));
-      return '<div class="item"><b>' + esc(r.lugar_nombre || r.lugarNombre || r.lugar || r.place || "Lugar") +
+      var estrellas = Math.max(0, Math.min(5, +r.estrellas || +r.calificacion || +r.rating || 0));
+      return '<div class="item"><b>' + esc(r.itemNombre || r.lugar_nombre || r.lugarNombre || r.lugar || r.place || "Lugar") +
         '</b><small>' + esc("★".repeat(estrellas)) + " " + esc(r.texto || r.text || "") +
         (r.guardadoEn ? " · " + esc(String(r.guardadoEn).slice(0, 10)) : "") + "</small></div>";
     }).join("") : '<div class="item"><small>Aún no escribes reseñas. Pásate por Gastronomía y cuenta cómo te fue.</small></div>';
@@ -438,13 +443,16 @@
     $("resumen-local").innerHTML =
       '<div class="item"><b>' + planes.length + " plan(es) · " + grupos.length +
       " salida(s) en grupo · " + resenas.length + " reseña(s) · " + favoritos +
-      ' favorito(s)</b><small>Guardado en este dispositivo, listo para cuando vuelvas.</small></div>';
+      ' favorito(s)</b><small>Listo para cuando vuelvas.</small></div>';
   }
   /* Fin de pintarResumen */
 
   /* Inicio de pintarTodo */
   function pintarTodo() {
-    pintarResumen(pintarPlanes(), pintarGrupos(), pintarResenas());
+    var planes = pintarPlanes(), grupos = pintarGrupos(), resenas = pintarResenas();
+    pintarResumen(planes, grupos, resenas);
+    pintarFavoritos(); pintarCalificaciones(); pintarActividad();
+    pintarConteos(planes, grupos, resenas);
   }
   /* Fin de pintarTodo */
 
@@ -699,5 +707,171 @@
   }
   /* Fin de iniciarCuenta */
 
+
+  // ---- v19: favoritos, calificaciones, actividad, slot y auto-actualización --
+  /* Inicio de debounceCuenta */
+  function debounceCuenta(fn, ms) {
+    var t; return function () { var a = arguments; clearTimeout(t);
+      t = setTimeout(function () { fn.apply(null, a); }, ms); };
+  }
+  /* Fin de debounceCuenta */
+
+  /* Inicio de workerFetchCuenta */
+  function workerFetchCuenta(ruta, opciones) {
+    opciones = opciones || {};
+    var ctrl = ("AbortController" in window) ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 4500) : null;
+    var init = { method: opciones.method || "GET",
+      headers: { "Content-Type": "application/json" } };
+    if (opciones.body) init.body = opciones.body;
+    if (ctrl) init.signal = ctrl.signal;
+    return fetch(WORKER_BASE + ruta, init).then(function (r) {
+      if (timer) clearTimeout(timer);
+      if (!r.ok) throw new Error("Worker " + r.status);
+      return r.json().catch(function () { return {}; });
+    }, function (e) { if (timer) clearTimeout(timer); throw e; });
+  }
+  /* Fin de workerFetchCuenta */
+
+  /* Inicio de estrellasTexto */
+  function estrellasTexto(n) {
+    n = Math.max(0, Math.min(5, Math.round(+n || 0)));
+    return '<span class="estrellas" role="img" aria-label="' + n + ' de 5 estrellas">' +
+      "★".repeat(n) + "☆".repeat(5 - n) + "</span>";
+  }
+  /* Fin de estrellasTexto */
+
+  /* Inicio de pintarConteos */
+  function pintarConteos(planes, grupos, resenas) {
+    var conteos = {
+      favoritos: comoLista(leerLocal(CLAVE_FAVORITOS)).length,
+      planes: planes.length, grupos: grupos.length, resenas: resenas.length,
+      calificaciones: comoLista(leerLocal(CLAVE_CALIFICACIONES)).length,
+      actividad: comoLista(leerLocal(CLAVE_ACTIVIDAD)).length
+    };
+    document.querySelectorAll("[data-conteo]").forEach(function (el) {
+      var k = el.getAttribute("data-conteo");
+      if (conteos[k] != null) el.textContent = conteos[k];
+    });
+  }
+  /* Fin de pintarConteos */
+
+  /* Inicio de pintarFavoritos */
+  function pintarFavoritos() {
+    var caja = $("lista-favoritos"); if (!caja) return;
+    var hoy = hoyISO();
+    var favoritos = comoLista(leerLocal(CLAVE_FAVORITOS)).filter(function (f) {
+      var fecha = String(f.dateISO || f.fecha || "").slice(0, 10);
+      return !fecha || fecha >= hoy; /* favoritos ya pasados no se muestran */
+    });
+    caja.innerHTML = favoritos.length ? favoritos.map(function (f) {
+      return '<div class="item"><b>' + esc(f.title || f.name || f.nombre || "Favorito") +
+        "</b><small>" + esc([String(f.dateISO || "").slice(0, 10), f.venue || ""]
+          .filter(Boolean).join(" · ")) + "</small></div>";
+    }).join("") : '<div class="item"><small>Aún no marcas favoritos. Toca el corazón en un evento o lugar y aparecerá aquí.</small></div>';
+  }
+  /* Fin de pintarFavoritos */
+
+  /* Inicio de pintarCalificaciones */
+  function pintarCalificaciones() {
+    var caja = $("lista-calificaciones"); if (!caja) return;
+    var calificaciones = comoLista(leerLocal(CLAVE_CALIFICACIONES));
+    var asistencias = comoLista(leerLocal(CLAVE_ASISTENCIAS))
+      .filter(function (a) { return a.asistio; });
+    var filas = calificaciones.map(function (c) {
+      return '<div class="item"><b>' + esc(c.itemNombre || c.itemId || "Actividad") +
+        "</b><small>" + estrellasTexto(c.estrellas) + " " +
+        esc(String(c.fecha || "").slice(0, 10)) + "</small></div>";
+    });
+    if (!filas.length && asistencias.length) filas = asistencias.map(function (a) {
+      return '<div class="item"><b>' + esc(a.itemNombre || a.itemId || "Actividad") +
+        "</b><small>Asististe" + (a.estrellas ? " · " + estrellasTexto(a.estrellas) : "") +
+        " · " + esc(String(a.fecha || "").slice(0, 10)) + "</small></div>";
+    });
+    caja.innerHTML = filas.length ? filas.join("") :
+      '<div class="item"><small>Aún no calificas nada. Al terminar un plan en Perfect Day te preguntamos si asististe y qué tal te pareció.</small></div>';
+  }
+  /* Fin de pintarCalificaciones */
+
+  /* Inicio de textoActividad */
+  function textoActividad(a) {
+    var quien = esc(a.nombre || "Alguien"), accion = esc(a.accion || "participó en"),
+        que = esc(a.itemNombre || a.itemId || "");
+    return "<b>" + quien + "</b> " + accion + (que ? " <b>" + que + "</b>" : "");
+  }
+  /* Fin de textoActividad */
+
+  /* Inicio de pintarActividad */
+  /* Feed: actividad del Worker + la propia guardada, sin duplicar. */
+  function pintarActividad() {
+    var caja = $("lista-actividad"); if (!caja) return;
+    var locales = comoLista(leerLocal(CLAVE_ACTIVIDAD));
+    var pintar = function (delWorker) {
+      var vistas = {}, todas = [];
+      delWorker.concat(locales).forEach(function (a) {
+        if (!a || typeof a !== "object") return;
+        var clave = [a.nombre, a.accion, a.itemId, String(a.fecha || "").slice(0, 16)].join("|");
+        if (!vistas[clave]) { vistas[clave] = 1; todas.push(a); }
+      });
+      todas.sort(function (a, b) {
+        return String(b.fecha || "").localeCompare(String(a.fecha || "")); });
+      caja.innerHTML = todas.length ? todas.slice(0, 20).map(function (a) {
+        return '<div class="item"><small>' + textoActividad(a) +
+          (a.fecha ? " · " + esc(String(a.fecha).slice(0, 10)) : "") + "</small></div>";
+      }).join("") : '<div class="item"><small>Todavía no hay actividad. Califica un lugar o termina un plan y aparecerá aquí.</small></div>';
+      var conteo = document.querySelector('[data-conteo="actividad"]');
+      if (conteo) conteo.textContent = todas.length;
+    };
+    pintar([]);
+    workerFetchCuenta("/actividad").then(function (d) {
+      var lista = Array.isArray(d) ? d : (Array.isArray(d.actividad) ? d.actividad : []);
+      pintar(lista);
+    }).catch(function () { /* sin Worker: queda la actividad guardada */ });
+  }
+  /* Fin de pintarActividad */
+
+  /* Inicio de pintarSlotPublicitarioCuenta */
+  function pintarSlotPublicitarioCuenta() {
+    var caja = $("slotPublicitario"); if (!caja) return;
+    var id = caja.getAttribute("data-slot") || "cuenta";
+    fetch("../espacios-publicitarios.json", { cache: "no-store" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (datos) {
+        var slot = datos && Array.isArray(datos.slots) ? datos.slots.filter(function (x) {
+          return x && x.id === id && x.activo !== false; })[0] : null;
+        if (slot && slot.vendido && (slot.imagen || slot.titulo)) {
+          var img = urlSegura(slot.imagen, true), url = urlSegura(slot.url, false);
+          var contenido = (img ? '<img src="' + esc(img) + '" alt="' +
+              esc(slot.titulo || slot.anunciante || "Publicidad") +
+              '" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">' : "") +
+            (slot.titulo ? '<p class="slot-titulo">' + esc(slot.titulo) + "</p>" : "") +
+            (slot.texto ? "<p>" + esc(slot.texto) + "</p>" : "");
+          caja.innerHTML = url ? '<a href="' + esc(url) +
+            '" target="_blank" rel="noopener sponsored">' + contenido + "</a>" : contenido;
+        } else {
+          caja.innerHTML = '<p class="slot-titulo">Espacio publicitario disponible</p>' +
+            '<a href="../legal/contacto.html">Anúnciate aquí</a>';
+        }
+      }).catch(function () { /* placeholder ya visible en el HTML */ });
+  }
+  /* Fin de pintarSlotPublicitarioCuenta */
+
+  /* Inicio de autoActualizarCuenta */
+  /* Re-fetch no-store cada 60 s y al volver a la pestaña: slot y feed repintan
+     sin recargar si hay algo nuevo. */
+  function autoActualizarCuenta() {
+    var revisar = debounceCuenta(function () {
+      pintarSlotPublicitarioCuenta(); pintarActividad();
+      pintarConteos(planesLocales(), Object.keys(leerGrupos()).map(function (k) {
+        return leerGrupos()[k]; }), resenasLocales());
+    }, 300);
+    setInterval(function () { if (!document.hidden) revisar(); }, 60000);
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden) revisar(); });
+  }
+  /* Fin de autoActualizarCuenta */
+
   iniciarCuenta();
+  pintarSlotPublicitarioCuenta();
+  autoActualizarCuenta();
 })();

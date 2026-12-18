@@ -28,6 +28,26 @@ function layout(layer, patch) {
 }
 /* Fin de layout */
 
+
+/* Inicio de limpiarNulosEstilo */
+// Guarda contra "Expected value to be of type number, but found null":
+// si el estilo base trae null en paint/layout/minzoom/maxzoom, se quita
+// la propiedad (MapLibre usa su valor por defecto) en vez de pasarlo.
+function limpiarNulosEstilo(estilo) {
+  for (const capa of estilo.layers || []) {
+    for (const grupo of ["paint", "layout"]) {
+      if (!capa[grupo]) continue;
+      for (const clave of Object.keys(capa[grupo])) {
+        if (capa[grupo][clave] === null || capa[grupo][clave] === undefined) delete capa[grupo][clave];
+      }
+    }
+    if (!Number.isFinite(capa.minzoom)) delete capa.minzoom;
+    if (!Number.isFinite(capa.maxzoom)) delete capa.maxzoom;
+  }
+  return estilo;
+}
+/* Fin de limpiarNulosEstilo */
+
 /* Transforma el estilo liberty en el estilo claro "2DTODAY". */
 /* Inicio de to2dtodayStyle */
 export function to2dtodayStyle(base) {
@@ -92,7 +112,7 @@ export function to2dtodayStyle(base) {
       default: break;
     }
   }
-  return s;
+  return limpiarNulosEstilo(s);
 }
 /* Fin de to2dtodayStyle */
 

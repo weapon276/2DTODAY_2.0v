@@ -25,32 +25,90 @@
           "value": "public, max-age=3600, must-revalidate"
         }
       ]
+    },
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "Content-Security-Policy-Report-Only",
+          "value": "default-src 'self'; script-src 'self' 'unsafe-inline' https://pagead2.googlesyndication.com https://*.googlesyndication.com https://*.googleadservices.com https://*.doubleclick.net https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://tiles.openfreemap.org https://*.openfreemap.org https://router.project-osrm.org https://cintia.weapon276.workers.dev https://pagead2.googlesyndication.com https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com; worker-src 'self' blob:; child-src 'self' blob: https://*.googlesyndication.com https://*.doubleclick.net; frame-src https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; manifest-src 'self'; upgrade-insecure-requests"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "geolocation=(self), notifications=(self), camera=(), microphone=()"
+        },
+        {
+          "key": "Cross-Origin-Opener-Policy",
+          "value": "same-origin-allow-popups"
+        }
+      ]
+    },
+    {
+      "source": "/(.*).json",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, must-revalidate"
+        }
+      ]
     }
   ],
   "rewrites": [
     {
       "source": "/hoy",
-      "destination": "/dist-seo/hoy/index.html"
+      "destination": "/hoy/index.html"
     },
     {
       "source": "/fin-de-semana",
-      "destination": "/dist-seo/fin-de-semana/index.html"
+      "destination": "/fin-de-semana/index.html"
     },
     {
       "source": "/conciertos",
-      "destination": "/dist-seo/conciertos/index.html"
+      "destination": "/conciertos/index.html"
     },
     {
       "source": "/bazares",
-      "destination": "/dist-seo/bazares/index.html"
+      "destination": "/bazares/index.html"
+    },
+    {
+      "source": "/evento",
+      "destination": "/evento/index.html"
     },
     {
       "source": "/eventos/:id",
-      "destination": "/dist-seo/eventos/:id/index.html"
+      "destination": "/api/evento?id=:id&tipo=evento"
     },
     {
-      "source": "/lugares/:slug",
-      "destination": "/dist-seo/lugares/:slug/index.html"
+      "source": "/lugares/:id",
+      "destination": "/api/evento?id=:id&tipo=lugar"
+    },
+    {
+      "source": "/carreras/:id",
+      "destination": "/api/evento?id=:id&tipo=carrera"
+    },
+    {
+      "source": "/bazares/:id",
+      "destination": "/api/evento?id=:id&tipo=bazar"
+    },
+    {
+      "source": "/publicidad/:id",
+      "destination": "/api/evento?id=:id&tipo=publicidad"
+    },
+    {
+      "source": "/escapadas/:id",
+      "destination": "/api/evento?id=:id&tipo=escapada"
+    },
+    {
+      "source": "/rutas-de-comida/:id",
+      "destination": "/api/evento?id=:id&tipo=ruta"
     },
     {
       "source": "/acerca-de",
@@ -81,31 +139,7 @@
       "destination": "/perfectday/index.html"
     },
     {
-      "source": "/perfectday/",
-      "destination": "/perfectday/index.html"
-    },
-    {
-      "source": "/carreras/:id",
-      "destination": "/dist-seo/carreras/:id/index.html"
-    },
-    {
-      "source": "/publicidad/:id",
-      "destination": "/dist-seo/publicidad/:id/index.html"
-    },
-    {
-      "source": "/escapadas/:id",
-      "destination": "/dist-seo/escapadas/:id/index.html"
-    },
-    {
-      "source": "/rutas-de-comida/:id",
-      "destination": "/dist-seo/rutas-de-comida/:id/index.html"
-    },
-    {
       "source": "/gastronomia",
-      "destination": "/gastronomia/index.html"
-    },
-    {
-      "source": "/gastronomia/",
       "destination": "/gastronomia/index.html"
     },
     {
@@ -113,12 +147,8 @@
       "destination": "/cuenta/index.html"
     },
     {
-      "source": "/cuenta/",
-      "destination": "/cuenta/index.html"
-    },
-    {
       "source": "/:id",
-      "destination": "/dist-seo/:id/index.html"
+      "destination": "/api/evento?id=:id"
     }
   ],
   "crons": [
@@ -130,6 +160,9 @@
   "functions": {
     "api/cron/push.js": {
       "includeFiles": "eventos.json"
+    },
+    "api/evento.js": {
+      "includeFiles": "{eventos,lugares,carreras,bazares,publicidad,escapadas,rutas-de-comida,espacios-publicitarios}.json"
     }
   }
 }

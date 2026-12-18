@@ -17,17 +17,10 @@
 <link rel="stylesheet" href="../styles/gastronomia.css">
 </head>
 <body>
-<header class="pd-header">
-  <a href="../" class="brand"><img src="../logo.png" alt="2DTODAY"><span><b>2DTODAY</b><small>Eventos en Guadalajara</small></span></a>
-  <nav class="top-nav" aria-label="Secciones de 2DTODAY">
-    <a href="../dist-seo/hoy/">Hoy</a>
-    <a href="../dist-seo/fin-de-semana/">Fin de semana</a>
-    <a href="../dist-seo/conciertos/">Conciertos</a>
-    <a href="../dist-seo/bazares/">Bazares</a>
-    <a href="../perfectday/">Perfect Day</a>
-    <a href="./" aria-current="page" class="active">Gastronomía</a>
-  </nav>
-</header>
+<!-- Inicio de header imagen 1: crema claro, logo y navegacion limpia -->
+<header class="pd-header"><a href="../" class="brand" aria-label="2DTODAY, ir al mapa"><img src="../logo.png" alt="2DTODAY" width="44" height="44"><span><b>2DTODAY</b><small>Eventos en Guadalajara</small></span></a>
+<nav class="top-nav" aria-label="Secciones de 2DTODAY"><a href="../hoy/">Hoy</a><a href="../fin-de-semana/">Fin de semana</a><a href="../conciertos/">Conciertos</a><a href="../bazares/">Bazares</a><a href="../perfectday/" class="nav-rosa">Perfect Day</a><a href="../gastronomia/" class="active" aria-current="page">Gastronomía</a></nav></header>
+<!-- Fin de header imagen 1 -->
 <main>
   <section class="hero">
     <p class="eyebrow"><span class="ms" aria-hidden="true">restaurant</span> Dónde comer</p>
@@ -35,6 +28,17 @@
     <p>Restaurantes y rutas de comida en Guadalajara y Jalisco, con ficha, mapa, reseñas y cómo llegar.</p>
   </section>
 
+  
+  <!-- Inicio de letrero para negocios y espacio publicitario propio de 2DTODAY -->
+  <section class="anunciate-negocio" aria-label="Anuncia tu negocio en 2DTODAY">
+    <p><span class="ms" aria-hidden="true">storefront</span> <b>¿Tienes un negocio?</b> Anúnciate con nosotros y aparece en Gastronomía de 2DTODAY.</p>
+    <a class="btn-sec" href="../legal/contacto.html">Anúnciate aquí</a>
+  </section>
+  <aside id="slotPublicitario" class="slot-publicitario" data-slot="gastronomia" aria-label="Espacio publicitario">
+    <p class="slot-titulo">Espacio publicitario disponible</p>
+    <a href="../legal/contacto.html">Anúnciate aquí</a>
+  </aside>
+  <!-- Fin de letrero para negocios y espacio publicitario propio -->
   <section id="gastroLista" aria-live="polite"><p class="note">Cargando lugares…</p></section>
   <section id="gastroFicha" hidden aria-live="polite"></section>
 

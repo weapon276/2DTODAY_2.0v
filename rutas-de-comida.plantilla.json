@@ -50,7 +50,15 @@
         "editorial_review": "",
         "address": "",
         "ticket": "",
-        "hours": "",
+        "hours": {
+          "lunes": "09:00-18:00",
+          "martes": "09:00-18:00",
+          "miercoles": "09:00-18:00",
+          "jueves": "09:00-18:00",
+          "viernes": "09:00-18:00",
+          "sabado": "09:00-18:00",
+          "domingo": "cerrado"
+        },
         "audience": {
           "adults": false,
           "teens": false,
@@ -64,7 +72,24 @@
         },
         "price": "",
         "contact": "",
-        "fuente": ""
+        "fuente": "",
+        "telefono": "",
+        "whatsapp": "",
+        "web": "",
+        "redes": {
+          "instagram": "",
+          "facebook": "",
+          "tiktok": ""
+        },
+        "dias": [
+          "lunes",
+          "martes",
+          "miercoles",
+          "jueves",
+          "viernes",
+          "sabado"
+        ],
+        "_comentario_abierto_ahora": "No guardar abierto_ahora en el JSON: la app lo calcula con hours."
       }
     ],
     "price": "",
@@ -79,6 +104,31 @@
     "photos": [],
     "address": "",
     "ticket": "",
-    "hours": ""
+    "hours": {
+      "lunes": "09:00-18:00",
+      "martes": "09:00-18:00",
+      "miercoles": "09:00-18:00",
+      "jueves": "09:00-18:00",
+      "viernes": "09:00-18:00",
+      "sabado": "09:00-18:00",
+      "domingo": "cerrado"
+    },
+    "telefono": "",
+    "whatsapp": "",
+    "web": "",
+    "redes": {
+      "instagram": "",
+      "facebook": "",
+      "tiktok": ""
+    },
+    "dias": [
+      "lunes",
+      "martes",
+      "miercoles",
+      "jueves",
+      "viernes",
+      "sabado"
+    ],
+    "_comentario_abierto_ahora": "No guardar abierto_ahora en el JSON: la app lo calcula con hours."
   }
 ]

@@ -16,7 +16,7 @@ export const CATEGORIES = {
   arts_centre:    { color: "#EAB308", bg: "#FEF9C3", icon: "handyman",         label: "Centro de arte / Taller", group: "Cultura" },
   library:        { color: "#004040", bg: "#E0F2F2", icon: "local_library",    label: "Biblioteca",          group: "Cultura" },
   church:         { color: "#8B5CF6", bg: "#EDE9FE", icon: "church",           label: "Iglesias",             group: "Cultura" },
-  monument:       { color: "#2979FF", bg: "#E3F2FD", icon: "attractions",      label: "Monumentos",           group: "Cultura" },
+  monument:       { color: "#2979FF", bg: "#E3F2FD", icon: "account_balance",  label: "Monumentos",           group: "Cultura" },
   memorial:       { color: "#2979FF", bg: "#E3F2FD", icon: "account_balance",  label: "Memoriales",           group: "Cultura" },
   park:           { color: "#a8e0a8", bg: "#D1FAE5", icon: "park",             label: "Parques",              group: "Aire libre" },
   zoo:            { color: "#E91E63", bg: "#FCE4EC", icon: "pets",             label: "Zoológicos",           group: "Aire libre" },
@@ -33,6 +33,9 @@ export const CATEGORIES = {
      de lugar, es un tipo de evento con ruta calle por calle. */
   carreras:       { color: "#DC2626", bg: "#FEE2E2", icon: "directions_run",  label: "Carreras",             group: "Entretenimiento" },
   rutas_comida:   { color: "#EA580C", bg: "#FFEDD5", icon: "restaurant",      label: "Rutas de comida",      group: "Entretenimiento" },
+  /* Bazares y tianguis (js/bazares.js, bazares.json): zona + calles en
+     el mapa, categoría exclusiva como Carreras. */
+  bazar:          { color: "#B45309", bg: "#FEF3C7", icon: "storefront",      label: "Bazares y tianguis",   group: "Entretenimiento" },
 };
 export const GROUPS = ["General", "Cultura", "Aire libre", "Entretenimiento"];
 /* Inicio de catOf */

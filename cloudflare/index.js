@@ -7,7 +7,12 @@
    evento favorito -> cron avisa 1 día antes y 1 hora antes, sin
    duplicar -> quitar corazón -> POST /unsubscribe de ese evento.
    La clave VAPID privada vive SOLO como secreto de Cloudflare
-   (wrangler secret put VAPID_PRIVATE_KEY), nunca en este código. */
+   (wrangler secret put VAPID_PRIVATE_KEY), nunca en este código.
+   v19 añade, en el mismo KV SUBSCRIPTIONS con prefijos separados,
+   reseñas públicas (/resenas), calificaciones con estrellas
+   (/calificaciones) y feed de actividad (/actividad). Esos endpoints
+   no necesitan VAPID ni guardan datos sensibles: solo nombre visible
+   opcional, estrellas, texto limpio y URLs de fotos. */
 import webpush from 'web-push';
 /* Fin de encabezado del Worker */
 
@@ -23,6 +28,19 @@ const ORIGENES_FIJOS = [
   'https://2dtoday.com.mx',
   'https://weapon276.github.io',
 ];
+/* Prefijos KV de la v19, separados de sub:/evt:/idx: del push. */
+const resenasKeyFor = (itemId) => `res:${itemId}`;
+const calificacionKeyFor = (itemId) => `cal:${itemId}`;
+const ACTIVIDAD_KEY = 'act:feed';
+const MAX_RESENAS_POR_ITEM = 100;
+const MAX_ACTIVIDAD = 50;
+const MAX_NOMBRE = 40;
+const MAX_TEXTO_RESENA = 1000;
+const MAX_FOTOS_RESENA = 5;
+const MAX_URL_FOTO = 500;
+const ACCIONES_ACTIVIDAD = new Set(['va-a-asistir', 'asistio', 'califico', 'reseno']);
+/* Límite básico por IP y ruta (POST públicos): peticiones por minuto. */
+const RATE_LIMIT_POR_MINUTO = { '/resenas': 10, '/calificaciones': 30, '/actividad': 30 };
 /* Fin de constantes del Worker */
 
 /* Inicio de origenPermitido */
@@ -309,20 +327,286 @@ async function programarEvento(env, subscription, event) {
 /* Fin de programarEvento */
 
 /* Inicio de leerJsonSeguro */
-async function leerJsonSeguro(request) {
+/* Lee el cuerpo JSON con límite de tamaño (20 KB por defecto; los
+   endpoints públicos de la v19 piden límites menores). */
+async function leerJsonSeguro(request, maximo = 20000) {
+  const declarado = Number(request.headers.get('Content-Length') || 0);
+  if (declarado > maximo) return null;
   const texto = await request.text();
-  if (!texto || texto.length > 20000) return null;
-  try { return JSON.parse(texto); } catch { return null; }
+  if (!texto || texto.length > maximo) return null;
+  try {
+    const datos = JSON.parse(texto);
+    return datos && typeof datos === 'object' && !Array.isArray(datos) ? datos : null;
+  } catch { return null; }
 }
 /* Fin de leerJsonSeguro */
+
+/* Inicio de textoLimpio */
+/* Texto visible seguro: sin caracteres de control, sin < > (nada de
+   HTML inyectado), espacios colapsados y recortado al máximo. El
+   frontend además debe pintarlo con textContent, nunca innerHTML. */
+function textoLimpio(valor, maximo, conservarSaltos = false) {
+  if (typeof valor !== 'string') return '';
+  let limpio = valor.replace(/[<>]/g, '');
+  limpio = conservarSaltos
+    ? limpio.replace(/\r\n?/g, '\n').replace(/[^\S\n]+/g, ' ')
+        .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '')
+        .replace(/\n{3,}/g, '\n\n')
+    : limpio.replace(/[\u0000-\u001F\u007F]/g, ' ').replace(/\s+/g, ' ');
+  return limpio.trim().slice(0, maximo);
+}
+/* Fin de textoLimpio */
+
+/* Inicio de nombreVisible */
+/* Nombre opcional (máx. 40); sin nombre se muestra «Anónimo». */
+function nombreVisible(valor) {
+  return textoLimpio(valor, MAX_NOMBRE) || 'Anónimo';
+}
+/* Fin de nombreVisible */
+
+/* Inicio de estrellasValidas */
+/* Estrellas: entero de 1 a 5, sin decimales ni textos. */
+function estrellasValidas(valor) {
+  return Number.isInteger(valor) && valor >= 1 && valor <= 5 ? valor : null;
+}
+/* Fin de estrellasValidas */
+
+/* Inicio de fotosValidas */
+/* Fotos: solo URLs http/https (sin credenciales incrustadas), máx. 5.
+   No hay almacenamiento de archivos: la foto vive donde la suba el
+   usuario y aquí solo se guarda su URL. Devuelve null si algo falla. */
+function fotosValidas(valor) {
+  if (valor === undefined || valor === null) return [];
+  if (!Array.isArray(valor) || valor.length > MAX_FOTOS_RESENA) return null;
+  const fotos = [];
+  for (const foto of valor) {
+    if (typeof foto !== 'string' || foto.length > MAX_URL_FOTO) return null;
+    let u;
+    try { u = new URL(foto.trim()); } catch { return null; }
+    if (u.protocol !== 'https:' && u.protocol !== 'http:') return null;
+    if (u.username || u.password) return null;
+    fotos.push(u.href);
+  }
+  return fotos;
+}
+/* Fin de fotosValidas */
+
+/* Inicio de tipoSeguro */
+/* Tipo de item (evento, lugar, restaurante, bazar...): slug corto. */
+function tipoSeguro(valor) {
+  const tipo = textoLimpio(valor, 40).toLowerCase();
+  return /^[a-z0-9-]{1,40}$/.test(tipo) ? tipo : '';
+}
+/* Fin de tipoSeguro */
+
+/* Inicio de nuevoId */
+/* Id único para reseñas/actividad (crypto.randomUUID en Workers y Node). */
+function nuevoId() {
+  return typeof crypto.randomUUID === 'function'
+    ? crypto.randomUUID()
+    : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
+}
+/* Fin de nuevoId */
+
+/* Inicio de leerJsonKv */
+async function leerJsonKv(env, key, respaldo) {
+  try {
+    const raw = await env.SUBSCRIPTIONS.get(key);
+    return raw ? JSON.parse(raw) : respaldo;
+  } catch {
+    return respaldo;
+  }
+}
+/* Fin de leerJsonKv */
+
+/* Inicio de registrarActividad */
+/* Añade una entrada al feed público (máx. 50, la más reciente primero).
+   Solo nombre visible, acción, item y fecha: ningún dato sensible. */
+async function registrarActividad(env, { nombre, accion, itemId, itemNombre, tipo }) {
+  const entrada = {
+    id: nuevoId(),
+    nombre: nombreVisible(nombre),
+    accion,
+    itemId,
+    itemNombre: textoLimpio(itemNombre, 160),
+    tipo: tipoSeguro(tipo),
+    fecha: new Date().toISOString(),
+  };
+  const feed = await leerJsonKv(env, ACTIVIDAD_KEY, []);
+  const lista = Array.isArray(feed) ? feed : [];
+  lista.unshift(entrada);
+  await env.SUBSCRIPTIONS.put(
+    ACTIVIDAD_KEY,
+    JSON.stringify(lista.slice(0, MAX_ACTIVIDAD))
+  );
+  return entrada;
+}
+/* Fin de registrarActividad */
+
+/* Inicio de limiteExcedido */
+/* Rate limit básico por IP (hasheada, nunca se guarda la IP en claro)
+   y ruta, ventana de 1 minuto en KV con expiración automática.
+   Es una barrera anti-spam sencilla, no un límite exacto: KV es
+   eventualmente consistente y escrituras simultáneas pueden colarse. */
+async function limiteExcedido(env, request, ruta) {
+  const maximo = RATE_LIMIT_POR_MINUTO[ruta];
+  if (!maximo) return false;
+  const ip = request.headers.get('CF-Connecting-IP') || 'sin-ip';
+  const hash = await endpointHash(`${ruta}:${ip}`);
+  const ventana = Math.floor(Date.now() / 60000);
+  const key = `rl:${hash}:${ventana}`;
+  const actual = Number(await env.SUBSCRIPTIONS.get(key)) || 0;
+  if (actual >= maximo) return true;
+  await env.SUBSCRIPTIONS.put(key, String(actual + 1), { expirationTtl: 120 });
+  return false;
+}
+/* Fin de limiteExcedido */
+
+/* Inicio de manejarResenas */
+/* GET  /resenas?itemId=  -> { resenas: [...] } máx. 100, recientes primero.
+   POST /resenas { itemId, nombre?, estrellas, texto?, fotos?,
+                   itemNombre?, tipo? } -> 201 { resena } y registra
+                   actividad «reseno». */
+async function manejarResenas(request, env, url, json) {
+  if (request.method === 'GET') {
+    const itemId = idSeguro(url.searchParams.get('itemId') ?? '');
+    if (!itemId) return json({ error: 'Falta itemId válido' }, 400);
+    const guardadas = await leerJsonKv(env, resenasKeyFor(itemId), []);
+    const resenas = (Array.isArray(guardadas) ? guardadas : [])
+      .slice(0, MAX_RESENAS_POR_ITEM);
+    return json({ resenas }, 200, { 'Cache-Control': 'no-store' });
+  }
+  if (request.method !== 'POST') return json({ error: 'Método no permitido' }, 405);
+  if (await limiteExcedido(env, request, '/resenas')) {
+    return json({ error: 'Demasiadas reseñas seguidas, espera un minuto' }, 429,
+      { 'Retry-After': '60' });
+  }
+  const body = await leerJsonSeguro(request, 8000);
+  if (!body) return json({ error: 'Datos incompletos o demasiado grandes' }, 400);
+  const itemId = idSeguro(body.itemId ?? '');
+  const estrellas = estrellasValidas(body.estrellas);
+  const fotos = fotosValidas(body.fotos);
+  if (!itemId) return json({ error: 'itemId no válido' }, 400);
+  if (estrellas === null) return json({ error: 'estrellas debe ser un entero de 1 a 5' }, 400);
+  if (fotos === null) return json({ error: 'fotos debe ser una lista de hasta 5 URLs http/https' }, 400);
+  if (body.texto !== undefined && typeof body.texto !== 'string') {
+    return json({ error: 'texto debe ser texto' }, 400);
+  }
+  if (body.nombre !== undefined && typeof body.nombre !== 'string') {
+    return json({ error: 'nombre debe ser texto' }, 400);
+  }
+  const resena = {
+    id: nuevoId(),
+    itemId,
+    nombre: nombreVisible(body.nombre),
+    estrellas,
+    texto: textoLimpio(body.texto, MAX_TEXTO_RESENA, true),
+    fotos,
+    fecha: new Date().toISOString(),
+  };
+  const guardadas = await leerJsonKv(env, resenasKeyFor(itemId), []);
+  const lista = Array.isArray(guardadas) ? guardadas : [];
+  lista.unshift(resena);
+  await env.SUBSCRIPTIONS.put(
+    resenasKeyFor(itemId),
+    JSON.stringify(lista.slice(0, MAX_RESENAS_POR_ITEM))
+  );
+  await registrarActividad(env, {
+    nombre: resena.nombre, accion: 'reseno', itemId,
+    itemNombre: body.itemNombre, tipo: body.tipo,
+  });
+  return json({ resena }, 201, { 'Cache-Control': 'no-store' });
+}
+/* Fin de manejarResenas */
+
+/* Inicio de manejarCalificaciones */
+/* GET  /calificaciones?itemId= -> { promedio, total, suma }.
+   POST /calificaciones { itemId, estrellas, nombre?, itemNombre?,
+                          tipo? } -> agregado actualizado y actividad
+                          «califico». El promedio general del item sale
+                          de este agregado (suma/total). */
+async function manejarCalificaciones(request, env, url, json) {
+  if (request.method === 'GET') {
+    const itemId = idSeguro(url.searchParams.get('itemId') ?? '');
+    if (!itemId) return json({ error: 'Falta itemId válido' }, 400);
+    const agg = await leerJsonKv(env, calificacionKeyFor(itemId), null);
+    const total = Number.isInteger(agg?.total) && agg.total > 0 ? agg.total : 0;
+    const suma = Number.isInteger(agg?.suma) && agg.suma > 0 ? agg.suma : 0;
+    const promedio = total > 0 ? Math.round((suma / total) * 100) / 100 : 0;
+    return json({ promedio, total, suma }, 200, { 'Cache-Control': 'no-store' });
+  }
+  if (request.method !== 'POST') return json({ error: 'Método no permitido' }, 405);
+  if (await limiteExcedido(env, request, '/calificaciones')) {
+    return json({ error: 'Demasiadas calificaciones seguidas, espera un minuto' }, 429,
+      { 'Retry-After': '60' });
+  }
+  const body = await leerJsonSeguro(request, 2000);
+  if (!body) return json({ error: 'Datos incompletos o demasiado grandes' }, 400);
+  const itemId = idSeguro(body.itemId ?? '');
+  const estrellas = estrellasValidas(body.estrellas);
+  if (!itemId) return json({ error: 'itemId no válido' }, 400);
+  if (estrellas === null) return json({ error: 'estrellas debe ser un entero de 1 a 5' }, 400);
+  if (body.nombre !== undefined && typeof body.nombre !== 'string') {
+    return json({ error: 'nombre debe ser texto' }, 400);
+  }
+  const agg = await leerJsonKv(env, calificacionKeyFor(itemId), null);
+  const total = (Number.isInteger(agg?.total) && agg.total > 0 ? agg.total : 0) + 1;
+  const suma = (Number.isInteger(agg?.suma) && agg.suma > 0 ? agg.suma : 0) + estrellas;
+  await env.SUBSCRIPTIONS.put(calificacionKeyFor(itemId), JSON.stringify({ total, suma }));
+  await registrarActividad(env, {
+    nombre: body.nombre, accion: 'califico', itemId,
+    itemNombre: body.itemNombre, tipo: body.tipo,
+  });
+  const promedio = Math.round((suma / total) * 100) / 100;
+  return json({ promedio, total, suma }, 200, { 'Cache-Control': 'no-store' });
+}
+/* Fin de manejarCalificaciones */
+
+/* Inicio de manejarActividad */
+/* GET  /actividad -> { actividad: [...] } máx. 50, recientes primero.
+   POST /actividad { nombre?, accion, itemId, itemNombre?, tipo? }
+   con accion en va-a-asistir|asistio|califico|reseno. */
+async function manejarActividad(request, env, url, json) {
+  if (request.method === 'GET') {
+    const feed = await leerJsonKv(env, ACTIVIDAD_KEY, []);
+    const actividad = (Array.isArray(feed) ? feed : []).slice(0, MAX_ACTIVIDAD);
+    return json({ actividad }, 200, { 'Cache-Control': 'no-store' });
+  }
+  if (request.method !== 'POST') return json({ error: 'Método no permitido' }, 405);
+  if (await limiteExcedido(env, request, '/actividad')) {
+    return json({ error: 'Demasiada actividad seguida, espera un minuto' }, 429,
+      { 'Retry-After': '60' });
+  }
+  const body = await leerJsonSeguro(request, 3000);
+  if (!body) return json({ error: 'Datos incompletos o demasiado grandes' }, 400);
+  const itemId = idSeguro(body.itemId ?? '');
+  if (!itemId) return json({ error: 'itemId no válido' }, 400);
+  if (!ACCIONES_ACTIVIDAD.has(body.accion)) {
+    return json({ error: 'accion debe ser va-a-asistir, asistio, califico o reseno' }, 400);
+  }
+  if (body.nombre !== undefined && typeof body.nombre !== 'string') {
+    return json({ error: 'nombre debe ser texto' }, 400);
+  }
+  const entrada = await registrarActividad(env, {
+    nombre: body.nombre, accion: body.accion, itemId,
+    itemNombre: body.itemNombre, tipo: body.tipo,
+  });
+  return json({ actividad: entrada }, 201, { 'Cache-Control': 'no-store' });
+}
+/* Fin de manejarActividad */
 
 /* Inicio de fetch del Worker */
 export default {
   async fetch(request, env, ctx) {
     const origin = request.headers.get('Origin') || '';
     const cors = corsHeaders(env, origin);
-    const json = (body, status = 200) => new Response(JSON.stringify(body), {
-      status, headers: { ...cors, 'Content-Type': 'application/json' },
+    const json = (body, status = 200, extraHeaders = {}) => new Response(JSON.stringify(body), {
+      status,
+      headers: {
+        ...cors, ...extraHeaders,
+        'Content-Type': 'application/json',
+        'X-Content-Type-Options': 'nosniff',
+      },
     });
     const url = new URL(request.url);
 
@@ -337,6 +621,14 @@ export default {
     }
     // Todo lo demás exige origen permitido (la app de Alan).
     if (!origenPermitido(env, origin)) return json({ error: 'Origen no permitido' }, 403);
+
+    // --- v19: reseñas, calificaciones y actividad pública ---
+    // Van ANTES del requisito VAPID: funcionan aunque el secreto de
+    // push aún no esté configurado. Mismo CORS y mismo KV.
+    if (url.pathname === '/resenas') return manejarResenas(request, env, url, json);
+    if (url.pathname === '/calificaciones') return manejarCalificaciones(request, env, url, json);
+    if (url.pathname === '/actividad') return manejarActividad(request, env, url, json);
+
     if (!configurarVapid(env)) {
       return json({ error: 'Faltan claves VAPID: configura VAPID_PRIVATE_KEY como secreto' }, 500);
     }

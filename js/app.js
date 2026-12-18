@@ -18,22 +18,30 @@
    favorito se guarda igual en localStorage. Sin claves privadas aquí. */
 import { CATEGORIES, GROUPS, catOf } from "./categorias.js";
 import { fetchLibertyStyle, to2dtodayStyle, to2dtodayDarkStyle } from "./map-style.js";
-import { estadoCarrera, tieneRuta, distanciaTotalCarrera, pintarCarreras, resaltarTramo, crearPinSalidaMeta } from "./carreras.js";
-import { activarAvisos, quitarAvisos } from "./push-client.js"; // push Cloudflare (sin botones en el header)
+import { estadoCarrera, esCarreraDemo, coordenadasRutaValidas, tieneRuta, distanciaTotalCarrera, pintarCarreras, ocultarCarreras, resaltarTramo, crearPinSalidaMeta } from "./carreras.js";
+import { activarAvisos, quitarAvisos, CLOUDFLARE_PUSH_URL } from "./push-client.js"; // push + actividad/calificaciones: misma base del Worker
+import { esBazarDemo, pintarBazares, ocultarBazares } from "./bazares.js";
 import { detectFestiveTheme, applyFestiveTheme, setFestiveLang } from "./festivos.js";
 import { AGE_CATEGORIES, ACCESSIBILITY_CATEGORIES, detectEventAudiences, detectEventAccessibility, buildIconRow } from "./audiencia.js";
+import { construirIndice } from "./detalle.js"; // v20: índice único de fichas, sin carpetas por evento
 
 const ESCAPADITAS_ENABLED = false; // ← Cambia a true para activar Escapaditas (como el original)
 const FAVORITES_KEY = '2dtoday_favorites_v1';
 const NOTIF_LOG_KEY = '2dtoday_notif_log_v1';
 const NOTIF_SETTINGS_KEY = '2dtoday_notif_settings_v1';
-const CITIES = [
-  { id: 'gdl', name: 'Guadalajara', active: true, center: { lat: 20.6736, lng: -103.3440 } },
-  { id: 'mty', name: 'Monterrey', active: false, center: { lat: 25.6866, lng: -100.3161 } },
-  { id: 'cdmx', name: 'Ciudad de México', active: false, center: { lat: 19.4326, lng: -99.1332 } },
-  { id: 'edomex', name: 'Estado de México', active: false, center: { lat: 19.2826, lng: -99.6557 } }
+/* Inicio de ciudades (ciudades.json) */
+/* Contrato: {ciudades:[{id,nombre,estado,pais,paisCodigo,enabled,
+   centro:[lng,lat],zoom}]}. Solo enabled se muestran y filtran; agregar
+   una ciudad = editar ciudades.json. Sin archivo, fallback Guadalajara.
+   El filtro por ciudad solo se aplica cuando Alan elige una en el
+   selector (al abrir se ve todo Jalisco, como siempre). */
+const CIUDADES_FALLBACK = [
+  { id: 'guadalajara', nombre: 'Guadalajara', estado: 'Jalisco', pais: 'México', paisCodigo: 'MX', enabled: true, centro: [-103.3440, 20.6736], zoom: 12 },
 ];
-let currentCity = CITIES[0];
+let ciudades = CIUDADES_FALLBACK.slice();
+let currentCity = ciudades[0];
+let ciudadFiltroActiva = false;
+/* Fin de ciudades (ciudades.json) */
 let currentLang = 'es';
 const MONTH_NAMES_ES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
 
@@ -73,6 +81,11 @@ const dateToKey = keyDe;
 const keyToDate = (k) => new Date(`${k}T12:00:00`);
 
 let map, eventos = [], lugares = [], carreras = [], publicidad = [], escapadas = [], rutasComida = [];
+let bazares = [], espaciosPublicitarios = [];
+let cercaDeMi = null; // {lat,lng,radioKm:5} cuando "Buscar cerca de mí" está activo
+let pinSeleccionado = null, firmaPines = '';
+let temporizadorBusqueda = null, temporizadorFiltro = null, temporizadorRevisionDatos = null, revisandoDatos = false;
+const textosDatos = new Map(); // archivo -> último texto, para detectar cambios sin parpadeo
 let filtroFecha = "hoy", filtroCat = "all", textoBusca = "", markers = [], raceMarkers = [];
 let temaOscuro = false; // Alan: siempre claro al abrir; oscuro solo con el botón de tema.
 let baseStyle = null, currentOpenEvent = null, routeTarget = null;
@@ -82,96 +95,119 @@ let rangeStart = null, rangeEnd = null, calViewDate = new Date();
 let pendingFiltroFecha = null, pendingRangeStart = null, pendingRangeEnd = null, calendarOpen = false;
 let deferredInstallPrompt = null;
 
+/* Inicio de fuentes de datos JSON */
+/* Todos los JSON de la app. Se leen con cache:"no-store" para que la
+   auto-actualización vea el archivo nuevo sin cerrar/reabrir la PWA.
+   Si un archivo aún no existe (bazares/ciudades/espacios los crea otro
+   frente), se usa su fallback y la app sigue igual. */
+const FUENTES_DATOS = [
+  { archivo: 'eventos.json', fallback: [], asignar: (d) => { eventos = Array.isArray(d) ? d : []; } },
+  { archivo: 'lugares.json', fallback: [], asignar: (d) => { lugares = Array.isArray(d) ? d : []; } },
+  { archivo: 'carreras.json', fallback: [], asignar: (d) => { carreras = Array.isArray(d) ? d : []; } },
+  { archivo: 'bazares.json', fallback: [], asignar: (d) => { bazares = Array.isArray(d) ? d : []; } },
+  { archivo: 'publicidad.json', fallback: [], asignar: (d) => { publicidad = Array.isArray(d) ? d : []; } },
+  { archivo: 'escapadas.json', fallback: [], asignar: (d) => { escapadas = Array.isArray(d) ? d : []; } },
+  { archivo: 'rutas-de-comida.json', fallback: [], asignar: (d) => { rutasComida = Array.isArray(d) ? d : []; } },
+  { archivo: 'ciudades.json', fallback: null, asignar: (d) => aplicarCiudades(d) },
+  { archivo: 'espacios-publicitarios.json', fallback: null, asignar: (d) => aplicarEspaciosPublicitarios(d) },
+];
+/* Fin de fuentes de datos JSON */
+/* Inicio de aplicarCiudades */
+function aplicarCiudades(datos) {
+  const lista = Array.isArray(datos?.ciudades) ? datos.ciudades.filter(c => c && c.enabled) : [];
+  if (!lista.length) return;
+  const idPrevio = currentCity?.id;
+  ciudades = lista;
+  currentCity = ciudades.find(c => c.id === idPrevio) || ciudades[0];
+  if (!ciudades.some(c => c.id === idPrevio)) ciudadFiltroActiva = false;
+  const label = document.getElementById('cityLabel');
+  if (label && currentCity) label.textContent = currentCity.nombre;
+}
+/* Fin de aplicarCiudades */
+/* Inicio de aplicarEspaciosPublicitarios */
+function aplicarEspaciosPublicitarios(datos) {
+  espaciosPublicitarios = Array.isArray(datos?.slots) ? datos.slots : [];
+  renderSlotMapa();
+}
+/* Fin de aplicarEspaciosPublicitarios */
+/* Inicio de leerFuenteDatos */
+async function leerFuenteDatos(fuente) {
+  try {
+    const r = await fetch(new URL(fuente.archivo, APP_ROOT), { cache: 'no-store' });
+    if (!r.ok) return null;
+    const texto = await r.text();
+    return { texto, datos: JSON.parse(texto) };
+  } catch (e) { return null; }
+}
+/* Fin de leerFuenteDatos */
 /* Inicio de cargarDatos */
 async function cargarDatos() {
-  const [ev, lu, ca, pu, es, rc] = await Promise.all([
-    fetch(new URL("eventos.json", APP_ROOT)).then((r) => r.json()),
-    fetch(new URL("lugares.json", APP_ROOT)).then((r) => r.json()),
-    fetch(new URL("carreras.json", APP_ROOT)).then((r) => r.json()).catch(() => []),
-    fetch(new URL("publicidad.json", APP_ROOT)).then((r) => r.json()).catch(() => []),
-    fetch(new URL("escapadas.json", APP_ROOT)).then((r) => r.json()).catch(() => []),
-    fetch(new URL("rutas-de-comida.json", APP_ROOT)).then((r) => r.json()).catch(() => []),
-  ]);
-  eventos = ev; lugares = lu; carreras = ca; publicidad = pu;
-  escapadas = Array.isArray(es) ? es : []; rutasComida = Array.isArray(rc) ? rc : [];
+  await Promise.all(FUENTES_DATOS.map(async (fuente) => {
+    const leido = await leerFuenteDatos(fuente);
+    if (leido) { textosDatos.set(fuente.archivo, leido.texto); fuente.asignar(leido.datos); }
+    else if (fuente.fallback !== null) fuente.asignar(fuente.fallback);
+  }));
   construirUrlIds();
 }
 /* Fin de cargarDatos */
+/* Inicio de revisarDatosActualizados */
+// Cada 60 s y al volver a la pestaña/app: si algún JSON cambió, se
+// repinta lista/mapa conservando filtros y posición (no se mueve la
+// cámara ni se recrean pines si nada cambió).
+async function revisarDatosActualizados() {
+  if (revisandoDatos || document.hidden) return;
+  revisandoDatos = true;
+  try {
+    let cambio = false;
+    await Promise.all(FUENTES_DATOS.map(async (fuente) => {
+      const leido = await leerFuenteDatos(fuente);
+      if (!leido) return;
+      if (textosDatos.get(fuente.archivo) === leido.texto) return;
+      textosDatos.set(fuente.archivo, leido.texto);
+      fuente.asignar(leido.datos);
+      cambio = true;
+    }));
+    if (cambio) {
+      construirUrlIds();
+      firmaPines = '';
+      renderLista();
+      renderEscapaditasPanel();
+    }
+  } finally { revisandoDatos = false; }
+}
+/* Fin de revisarDatosActualizados */
+/* Inicio de instalarAutoActualizacion */
+function instalarAutoActualizacion() {
+  setInterval(revisarDatosActualizados, 60000);
+  const alVolver = () => {
+    clearTimeout(temporizadorRevisionDatos);
+    temporizadorRevisionDatos = setTimeout(revisarDatosActualizados, 800);
+  };
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) alVolver(); });
+  window.addEventListener('focus', alVolver);
+}
+/* Fin de instalarAutoActualizacion */
 
-/* ---------- URL independiente por evento: www.2dtoday.com.mx/<id>/ ----------
-   Misma sanitización que scripts/generar-paginas-seo.py: sin acentos ni
-   espacios; duplicados se desambiguan con sufijo de fecha (orden fecha/hora/
-   nombre, igual que el generador); ids reservados llevan prefijo evento-. */
-const RESERVED_IDS = new Set(['hoy','fin-de-semana','conciertos','bazares','perfectday','eventos','lugares','api','legal','acerca-de','contacto','aviso-de-privacidad','terminos-y-condiciones','aviso-legal','politica-de-cookies','index','manifest','sw','robots','sitemap','ads','carreras','publicidad','escapadas','rutas-de-comida','gastronomia','cuenta']);
-/* Inicio de sanitizarId */
-function sanitizarId(id) {
-  const s = String(id ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-    .replace(/[^A-Za-z0-9_-]+/g, '-').replace(/-{2,}/g, '-').replace(/^-+|-+$/g, '') || 'evento';
-  return RESERVED_IDS.has(s.toLowerCase()) ? `evento-${s}` : s;
-}
-/* Fin de sanitizarId */
-let urlIdPorEvento = new Map();
+/* ---------- Ficha por ID sin carpetas (v20, escalable) ----------
+   Un solo índice (js/detalle.js) asigna el urlId de cada evento, lugar,
+   carrera, bazar, publicidad, escapada y ruta. En producción la ficha
+   es www.2dtoday.com.mx/<id>/ (api/evento.js la renderiza en servidor);
+   en Laragon/GitHub Pages, sin servidor, Más Detalles/Compartir enlaza
+   a la única plantilla evento/?id=<id> dentro de la subruta real.
+   Cero carpetas por evento: 20 mil eventos = solo JSON. */
 let paginaPorObjeto = new Map();
-/* Raíz real de la app: js/app.js vive en <raíz>/js/, así que ../ desde este
-   módulo es la raíz con o sin barra final, con o sin index.html, en
-   https://localhost/2d2.0, https://localhost/2d2.0/ y en Vercel /.
-   Antes se resolvía contra location.href: sin barra final,
-   dist-seo/<id>/ caía en https://localhost/dist-seo/<id>/ -> 404. */
+let indiceFichas = new Map();
+/* Raíz real de la app: js/app.js vive en <raíz>/js/, así que ../ desde
+   este módulo es la raíz con o sin barra final, en Laragon /2d2.0/,
+   GitHub Pages /cintia/ y Vercel /. */
 const APP_ROOT = new URL('../', import.meta.url);
-/* Inicio de slugify */
-function slugify(texto) {
-  const t = String(texto ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
-  return t || 'evento';
-}
-/* Fin de slugify */
-/* Inicio de slugUnico */
-function slugUnico(base, usados) {
-  let slug = base, n = 2;
-  while (usados.has(slug)) slug = `${base}-${n++}`;
-  usados.add(slug); return slug;
-}
-/* Fin de slugUnico */
 /* Inicio de construirUrlIds */
 function construirUrlIds() {
-  urlIdPorEvento = new Map(); paginaPorObjeto = new Map();
-  const usados = new Set();
-  const ordenados = eventos.filter(e => e.start_date && e.name).slice()
-    .sort((a,b) => (a.start_date + (a.start_time||'') + a.name).localeCompare(b.start_date + (b.start_time||'') + b.name));
-  for (const e of ordenados) {
-    const base = sanitizarId(e.id);
-    let urlId = base;
-    if (usados.has(urlId)) urlId = `${base}-${e.start_date}`;
-    let n = 2;
-    while (usados.has(urlId)) urlId = `${base}-${e.start_date}-${n++}`;
-    usados.add(urlId); urlIdPorEvento.set(e, urlId);
-    paginaPorObjeto.set(e, { path: `${urlId}/`, tipo: 'evento', etiqueta: 'Página del evento' });
-  }
-  // Lugares: misma slugificación que el generador SEO (nombre, único).
-  const usadosLugares = new Set();
-  for (const l of lugares) {
-    if (!l.name) continue;
-    const slug = slugUnico(slugify(l.name), usadosLugares);
-    paginaPorObjeto.set(l, { path: `lugares/${slug}/`, tipo: 'lugar', etiqueta: 'Página del lugar' });
-  }
-  // Carreras / publicidad / escapadas / rutas: prefijo propio, sin chocar
-  // con los ids de eventos en la raíz.
-  /* Inicio de registrar */
-  const registrar = (lista, prefijo, tipo, etiqueta) => {
-    const usadosTipo = new Set();
-    for (const item of lista) {
-      if (!item.name) continue;
-      let id = sanitizarId(item.id), base = id, n = 2;
-      while (usadosTipo.has(id)) id = `${base}-${n++}`;
-      usadosTipo.add(id);
-      paginaPorObjeto.set(item, { path: `${prefijo}/${id}/`, tipo, etiqueta });
-    }
-  }
-  /* Fin de registrar */;
-  registrar(carreras, 'carreras', 'carrera', 'Página de la carrera');
-  registrar(publicidad, 'publicidad', 'publicidad', 'Página del anuncio');
-  registrar(escapadas, 'escapadas', 'escapada', 'Página de la escapada');
-  registrar(rutasComida, 'rutas-de-comida', 'ruta', 'Página de la ruta');
+  const { indice, porObjeto } = construirIndice({
+    eventos, lugares, carreras, bazares, publicidad, escapadas, rutasComida,
+  });
+  indiceFichas = indice;
+  paginaPorObjeto = porObjeto;
 }
 /* Fin de construirUrlIds */
 /* Inicio de paginaDe */
@@ -182,48 +218,43 @@ function paginaDe(item) {
     (!item.name || x.name === item.name || x.title === item.name);
   let real = null;
   if (item._rutaId) real = rutasComida.find(x => String(x.id) === String(item._rutaId));
+  if (!real && (item._esBazar || item.category === 'bazar')) real = bazares.find(mismo);
   if (!real && (item._esCarrera || item.route || item.streets)) real = carreras.find(mismo);
   if (!real && item._esRutaComida) real = rutasComida.find(mismo);
   // Copia sin identidad (favoritos, spread): desempatar ids duplicados
-  // con fecha+hora+sede, no solo id+nombre (11 ids se repiten).
+  // con fecha+hora+sede, no solo id+nombre.
   if (!real) real = eventos.find(e => String(e.id) === String(item.id) &&
     e.start_date === item.start_date && e.name === (item.name || item.title) &&
     (item.start_time === undefined || (e.start_time || '') === (item.start_time || '')) &&
     (item.venue_name === undefined || (e.venue_name || '') === (item.venue_name || '')));
   if (!real) real = eventos.find(e => String(e.id) === String(item.id) && e.start_date === item.start_date && e.name === (item.name || item.title));
-  if (!real) real = lugares.find(mismo) || carreras.find(mismo) || publicidad.find(mismo) ||
+  if (!real) real = lugares.find(mismo) || bazares.find(mismo) || carreras.find(mismo) || publicidad.find(mismo) ||
     escapadas.find(mismo) || rutasComida.find(mismo) || eventos.find(mismo);
   return real ? (paginaPorObjeto.get(real) || null) : null;
 }
 /* Fin de paginaDe */
 /* Inicio de urlIdDe */
 function urlIdDe(item) {
-  const pagina = paginaDe(item);
-  return pagina && pagina.tipo === 'evento' ? pagina.path.replace(/\/$/, '') : null;
+  return paginaDe(item)?.urlId || null;
 }
 /* Fin de urlIdDe */
-/* URL bonita /<id>/ SOLO en el dominio de producción (Vercel + dominio,
-   donde el rewrite /:id -> dist-seo/:id/index.html existe). En cualquier
-   otro host la app puede vivir en subruta (Laragon localhost/2d2.0/,
-   GitHub Pages weapon276.github.io/<repo>/): ahí /<id>/ cae fuera de la
-   subruta y da 404 (DeepPurpleenGuadalajara, 15 dic 2026). En esos casos
-   se enlaza al archivo estático real dist-seo/<...> desde APP_ROOT, que
-   existe dentro de la subruta. Aplica a eventos, lugares, carreras,
-   publicidad, escapadas y rutas de comida. */
-const esProduccion = () =>
-  ['www.2dtoday.com.mx', '2dtoday.com.mx'].includes(location.hostname);
 /* Inicio de eventoPageUrl */
+/* Producción (www/2dtoday.com.mx): /<id>/ limpio, renderizado por
+   api/evento.js. Cualquier otro host/subruta (Laragon, GitHub Pages):
+   evento/?id=<id> desde APP_ROOT, que sí existe sin servidor. */
 function eventoPageUrl(item) {
   const pagina = paginaDe(item);
   if (!pagina) return null;
-  if (esProduccion()) return `${location.origin}/${pagina.path}`;
-  return new URL(`dist-seo/${pagina.path}`, APP_ROOT).href;
+  if (location.hostname === 'www.2dtoday.com.mx' || location.hostname === '2dtoday.com.mx') {
+    return `https://www.2dtoday.com.mx/${pagina.urlId}/`;
+  }
+  return new URL(`evento/?id=${encodeURIComponent(pagina.urlId)}`, APP_ROOT).href;
 }
 /* Fin de eventoPageUrl */
 /* Inicio de eventoCanonicalUrl */
 function eventoCanonicalUrl(item) {
   const pagina = paginaDe(item);
-  return pagina ? `https://www.2dtoday.com.mx/${pagina.path}` : null;
+  return pagina ? `https://www.2dtoday.com.mx/${pagina.urlId}/` : null;
 }
 /* Fin de eventoCanonicalUrl */
 /* Inicio de paginaEtiqueta */
@@ -249,6 +280,8 @@ function closeAllPanels(excepto = '') {
   if (excepto !== 'ads') closeAdsModal();
   if (excepto !== 'city') closeCityModal();
   if (excepto !== 'language') closeLanguageModal();
+  if (excepto !== 'actividad') { document.getElementById('actividadPanel')?.classList.remove('open');
+    document.getElementById('actividadBtn')?.setAttribute('aria-expanded', 'false'); }
   if (excepto !== 'modal') cerrarModal();
   if (excepto !== 'escapaditas') closeEscapaditas();
 }
@@ -271,13 +304,14 @@ const PANELES_CIERRE_FUERA = [
   { nombre:'maproute',    id:'mapRouteModal',     tarjeta:'.map-route-card',     abre:'[data-detail-map-route],[data-ad-map-route]', cierra:() => closeMapRoutePicker() },
   { nombre:'route',       id:'routePickerModal',  tarjeta:'.route-picker-card',  abre:'[data-route],[data-detail-route],[data-ad-route]', cierra:() => closeRoutePicker() },
   { nombre:'event',       id:'eventDetailModal',  tarjeta:'.event-detail-card',  abre:'.pin,.event-card,.food-stop-pin', cierra:() => closeEventDetail() },
-  { nombre:'ads',         id:'adsModal',          tarjeta:'.ads-modal-card',     abre:'.ads-button,#btn-anunciate',      cierra:() => closeAdsModal() },
+  { nombre:'ads',         id:'adsModal',          tarjeta:'.ads-modal-card',     abre:'.ads-button,#btn-anunciate,#anunciateMapaBtn,.mapa-banner-placeholder',      cierra:() => closeAdsModal() },
   { nombre:'city',        id:'cityModal',         tarjeta:'.ads-modal-card',     abre:'#cityBtn,.city-selector',         cierra:() => closeCityModal() },
   { nombre:'language',    id:'languageModal',     tarjeta:'.ads-modal-card',     abre:'.lang-badge',                     cierra:() => closeLanguageModal() },
   { nombre:'modal',       id:'modal-backdrop',    tarjeta:'.modal',              abre:'[data-sponsored-ad],.pin.sponsored-ad', cierra:() => cerrarModal() },
   { nombre:'help',        id:'helpPanel',         tarjeta:null,                  abre:'#helpFab,.help-fab',              cierra:() => document.getElementById('helpPanel')?.classList.remove('open') },
   { nombre:'submenu',     id:'submenu',           tarjeta:null,                  abre:'[data-type="category"],.main-categories', cierra:() => closeSubmenu() },
   { nombre:'escapaditas', id:'sidebarRight',      tarjeta:null,                  abre:'button[onclick*="toggleEscapaditas"]', cierra:() => closeEscapaditas() },
+  { nombre:'actividad',   id:'actividadPanel',    tarjeta:null,                  abre:'#actividadBtn',                       cierra:() => { document.getElementById('actividadPanel')?.classList.remove('open'); document.getElementById('actividadBtn')?.setAttribute('aria-expanded','false'); } },
   { nombre:'view',        id:'viewMenu',          tarjeta:null,                  abre:'#viewMenu',                       cierra:() => { document.getElementById('viewMenu')?.classList.remove('open'); document.getElementById('btn-view-menu')?.setAttribute('aria-expanded','false'); } },
 ];
 /* Inicio de hayPanelAbierto */
@@ -461,6 +495,7 @@ function toggleFavorite(event) {
       url: event.url || '', eventData: event
     };
     favorites.push(rec); saveFavorites(); updateFavoriteUI(id, true);
+    publicarActividad('va-a-asistir', event);
     showToast('Agregado a favoritos ❤️', 'favorite');
     scheduleNotificationsForFavorite(rec);
     subscribeAndSchedulePush(event).catch(() => toast('Favorito guardado ❤️. No pudimos activar el aviso en este dispositivo.'));
@@ -469,7 +504,8 @@ function toggleFavorite(event) {
 /* Fin de toggleFavorite */
 /* Inicio de buscarItem */
 function buscarItem(id) {
-  return eventos.find(e => String(e.id) === String(id)) || carreras.find(c => String(c.id) === String(id)) ||
+  return eventos.find(e => String(e.id) === String(id)) || bazares.find(b => String(b.id) === String(id)) ||
+    carreras.find(c => String(c.id) === String(id)) ||
     lugares.find(l => String(l.id) === String(id)) || publicidad.find(a => String(a.id) === String(id)) ||
     escapadas.find(a => String(a.id) === String(id)) || rutasComida.find(a => String(a.id) === String(id)) ||
     (favorites.find(f => String(f.id) === String(id)) || {}).eventData || null;
@@ -564,7 +600,7 @@ function setDateFilter(v) {
   }
   filtroFecha = valor;
   if (valor !== 'range') { rangeStart = null; rangeEnd = null; }
-  syncChips(); renderCalendar(); renderLista();
+  syncChips(); renderCalendar(); renderListaConDebounce();
 }
 /* Fin de setDateFilter */
 /* Inicio de clearDateFilter */
@@ -688,22 +724,126 @@ function onCalendarDayClick(key) {
 /* Fin de onCalendarDayClick */
 
 /* ---------- Lista, tarjetas originales, pines v2 ---------- */
+/* Inicio de normalizarTexto */
+const normalizarTexto = (v) => String(v ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+/* Fin de normalizarTexto */
+/* Inicio de distanciaKmEntre */
+// Haversine en km entre dos {lat,lng}. Pura: se verifica sin mapa.
+function distanciaKmEntre(a, b) {
+  if (!a || !b) return Infinity;
+  const R = 6371, rad = (g) => g * Math.PI / 180;
+  const h = Math.sin(rad(b.lat - a.lat) / 2) ** 2 +
+    Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(rad(b.lng - a.lng) / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+/* Fin de distanciaKmEntre */
+/* Inicio de distanciaCercaDeMi */
+function distanciaCercaDeMi(item) {
+  if (!cercaDeMi) return null;
+  const c = coordsDe(item);
+  return c ? distanciaKmEntre(cercaDeMi, c) : null;
+}
+/* Fin de distanciaCercaDeMi */
+/* Inicio de pasaCercaDeMi */
+function pasaCercaDeMi(item) {
+  if (!cercaDeMi) return true;
+  const d = distanciaCercaDeMi(item);
+  return d !== null && d <= cercaDeMi.radioKm;
+}
+/* Fin de pasaCercaDeMi */
+/* Inicio de formatearDistanciaKm */
+function formatearDistanciaKm(km) {
+  if (!Number.isFinite(km)) return '';
+  return km < 1 ? `${Math.round(km * 1000)} m` : `${km.toFixed(1)} km`;
+}
+/* Fin de formatearDistanciaKm */
+/* Inicio de pasaCiudad */
+// Filtro por ciudad elegida: venue_city (o ciudad/city) == nombre, o
+// país del item == país de la ciudad cuando el item trae país.
+function pasaCiudad(item) {
+  if (!ciudadFiltroActiva || !currentCity) return true;
+  const ciudadItem = normalizarTexto(item.venue_city || item.ciudad || item.city);
+  if (ciudadItem && ciudadItem === normalizarTexto(currentCity.nombre)) return true;
+  const paisItem = normalizarTexto(item.pais || item.country || item.paisCodigo);
+  return !!paisItem && (paisItem === normalizarTexto(currentCity.pais) ||
+    paisItem === normalizarTexto(currentCity.paisCodigo));
+}
+/* Fin de pasaCiudad */
+/* Inicio de bazarPasaFecha */
+// Demo siempre visible. Recurrente (dias): visible si el filtro es
+// cualquier fecha o si hoy/mañana/finde cae en sus días. Con fecha
+// única manda pasaFecha, como los eventos.
+function bazarPasaFecha(bazar) {
+  if (esBazarDemo(bazar)) return true;
+  const dias = (bazar.dias || []).map(normalizarTexto);
+  if (dias.length && filtroFecha !== 'range') {
+    if (filtroFecha === 'all') return true;
+    const nombres = ['domingo','lunes','martes','miercoles','jueves','viernes','sabado'];
+    const hoy = toDateOnly(new Date());
+    const diasFiltro = [];
+    if (filtroFecha === 'hoy' || filtroFecha === 'today') diasFiltro.push(hoy);
+    else if (filtroFecha === 'manana' || filtroFecha === 'tomorrow') { const m = new Date(hoy); m.setDate(m.getDate() + 1); diasFiltro.push(m); }
+    else if (filtroFecha === 'finde' || filtroFecha === 'this_weekend') {
+      const sab = new Date(hoy); sab.setDate(hoy.getDate() + ((6 - hoy.getDay() + 7) % 7));
+      const dom = new Date(sab); dom.setDate(sab.getDate() + 1); diasFiltro.push(sab, dom);
+    } else return true; // 7 días / este mes: un bazar semanal cae seguro
+    return diasFiltro.some(d => dias.includes(nombres[d.getDay()]));
+  }
+  return !bazar.start_date || pasaFecha(bazar);
+}
+/* Fin de bazarPasaFecha */
+/* Inicio de coincideBusqueda */
+function coincideBusqueda(item, q) {
+  if (!q) return true;
+  return normalizarTexto(`${item.name || item.title || ''} ${item.venue_name || item.venue || ''} ${item.venue_city || ''} ${item.categoryLabel || ''} ${item.summary || ''}`).includes(q);
+}
+/* Fin de coincideBusqueda */
+
 /* Inicio de visibles */
+/* Categoría EXCLUSIVA en el mapa (v19): Museos solo museos (eventos +
+   lugares de esa categoría), Carreras solo carreras, Bazares solo
+   bazares, etc. En Todas va todo. Lugares permanentes no se esconden
+   por Hoy/Mañana (solo el rango de fechas los excluye, como antes).
+   Publicidad en el mapa: solo en Todas o si su categoría coincide
+   (renderPines). events-scroll sigue SOLO publicidad.json. */
 function visibles() {
-  const q = textoBusca.trim().toLowerCase();
+  const q = normalizarTexto(textoBusca);
   if (showingOnlyFavorites) {
     return favorites.map(f => f.eventData || f).filter(Boolean)
-      .filter(e => !favoritoYaPaso(e)) // pasados ocultos, sin borrar localStorage
+      .filter(e => !favoritoYaPaso(e))
       .filter(e => filtroFecha !== 'range' || pasaFecha(e))
-      .filter(e => !q || `${e.name||e.title} ${e.venue_name||e.venue||''}`.toLowerCase().includes(q));
+      .filter(e => coincideBusqueda(e, q) && pasaCiudad(e) && pasaCercaDeMi(e));
   }
-  let lista = eventos.filter((e) => pasaFecha(e));
-  if (filtroCat === "rutas_comida") lista = rutasComida.filter(r => r.active !== false).map(r => ({...r,_esRutaComida:true,category:'rutas_comida',venue_name:(r.stops||[]).map(x=>x.name).join(' → '),summary:r.summary||r.description||''}));
-  else if (filtroCat === "carreras") lista = carreras.map((c) => ({ ...c, _esCarrera: true })).filter(pasaFecha);
-  else if (filtroCat !== "all") lista = lista.filter((e) => e.category === filtroCat);
-  if (q) lista = lista.filter((e) => `${e.name} ${e.venue_name} ${e.venue_city} ${e.categoryLabel}`.toLowerCase().includes(q));
-  return lista.sort((a, b) => ((b.is_sponsored?1:0) - (a.is_sponsored?1:0)) ||
-    ((a.start_date||'') + (a.start_time||'')).localeCompare((b.start_date||'') + (b.start_time||'')));
+  let lista = [];
+  if (filtroCat === 'carreras') {
+    lista = carreras.map(c => ({ ...c, _esCarrera: true }))
+      .filter(c => esCarreraDemo(c) || pasaFecha(c));
+  } else if (filtroCat === 'bazar') {
+    lista = bazares.map(b => ({ ...b, _esBazar: true, category: 'bazar' }))
+      .filter(b => bazarPasaFecha(b));
+  } else if (filtroCat === 'rutas_comida') {
+    lista = rutasComida.filter(r => r.active !== false)
+      .map(r => ({ ...r, _esRutaComida: true, category: 'rutas_comida',
+        venue_name: (r.stops || []).map(x => x.name).join(' → '), summary: r.summary || r.description || '' }));
+  } else {
+    lista = eventos.filter(e => pasaFecha(e) && (filtroCat === 'all' || e.category === filtroCat));
+    if (filtroFecha !== 'range') {
+      lista = lista.concat(lugares
+        .filter(l => filtroCat === 'all' || l.category === filtroCat)
+        .map(l => ({ ...l, _esLugar: true })));
+    }
+    if (filtroCat === 'all' && filtroFecha !== 'range') {
+      lista = lista.concat(
+        carreras.filter(c => esCarreraDemo(c) || pasaFecha(c)).map(c => ({ ...c, _esCarrera: true })),
+        bazares.filter(b => bazarPasaFecha(b)).map(b => ({ ...b, _esBazar: true, category: 'bazar' })));
+    }
+  }
+  lista = lista.filter(e => coincideBusqueda(e, q) && pasaCiudad(e) && pasaCercaDeMi(e));
+  if (cercaDeMi) {
+    return lista.sort((a, b) => (distanciaCercaDeMi(a) ?? Infinity) - (distanciaCercaDeMi(b) ?? Infinity));
+  }
+  return lista.sort((a, b) => ((b.is_sponsored ? 1 : 0) - (a.is_sponsored ? 1 : 0)) ||
+    ((a.start_date || '9999') + (a.start_time || '')).localeCompare((b.start_date || '9999') + (b.start_time || '')));
 }
 /* Fin de visibles */
 /* Inicio de listaPublicidadScroll */
@@ -712,14 +852,16 @@ function visibles() {
    El mapa sigue usando visibles() con categoría/buscador/fecha.
    Para revertir: en renderLista() usar listaScroll = listaMapa. */
 function listaPublicidadScroll() {
-  const q = textoBusca.trim().toLowerCase();
-  return publicidad
+  const q = normalizarTexto(textoBusca);
+  const lista = publicidad
     .filter(ad => ad && ad.active !== false)
     .filter(ad => filtroCat === 'all' || ad.category === filtroCat ||
       (filtroCat === 'events' && /publicidad/i.test(ad.categoryLabel || '')))
     .filter(ad => !ad.start_date || pasaFecha(ad))
-    .filter(ad => !q || `${ad.name || ''} ${ad.venue_name || ''} ${ad.venue_city || ''} ${ad.categoryLabel || ''} ${ad.summary || ''}`.toLowerCase().includes(q))
+    .filter(ad => coincideBusqueda(ad, q) && pasaCiudad(ad) && pasaCercaDeMi(ad))
     .map(ad => ({ ...ad, _esPublicidad: true, is_sponsored: true }));
+  if (cercaDeMi) lista.sort((a, b) => (distanciaCercaDeMi(a) ?? Infinity) - (distanciaCercaDeMi(b) ?? Infinity));
+  return lista;
 }
 /* Fin de listaPublicidadScroll */
 /* Inicio de tarjeta */
@@ -734,7 +876,7 @@ function tarjeta(item) {
     <button class="fav-btn ${favActive ? 'active' : ''}" data-fav-id="${esc(item.id)}" aria-label="Favorito">
       <span class="ms">${favActive ? 'favorite' : 'favorite_border'}</span></button>
     <div class="event-photo" style="background:${cat.bg}">${img
-      ? `<img src="${esc(img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`
+      ? `<img src="${esc(img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`
       : `<span class="placeholder ms">${cat.icon}</span>`}</div>
     <div class="event-body card-body">
       <div class="event-title">${esc(item.name || item.title)}</div>
@@ -746,7 +888,11 @@ function tarjeta(item) {
         ${item.is_sponsored ? `<span class="badge sponsored">Patrocinado</span>` : ""}
         ${esHoy(item.start_date) ? `<span class="badge today">Hoy</span>` : ""}
         ${item._esCarrera ? `<span class="badge" style="background:#FEE2E2;color:#DC2626">Carrera · ${distanciaTotalCarrera(item).toFixed(2)} km</span>` : ""}
+        ${item._esCarrera && esCarreraDemo(item) ? `<span class="badge" style="background:#FEF3C7;color:#92400E">Demo · Próxima</span>` : ""}
         ${item._esRutaComida ? `<span class="badge" style="background:#FFEDD5;color:#9A3412">${(item.stops||[]).length} paradas · ${esc(item.cuisine||item.tipo||'comida')}</span>` : ""}
+        ${item._esBazar ? `<span class="badge" style="background:#FEF3C7;color:#92400E">${item.tipo === 'tianguis' ? 'Tianguis' : 'Bazar'}${(item.dias||[]).length ? ' · ' + esc(item.dias.join(', ')) : ''}${item.horario ? ' · ' + esc(item.horario) : ''}</span>` : ""}
+        ${item._esBazar && esBazarDemo(item) ? `<span class="badge" style="background:#FEF3C7;color:#92400E">Demo</span>` : ""}
+        ${cercaDeMi && distanciaCercaDeMi(item) !== null ? `<span class="badge" style="background:#E6F2F0;color:#1D6A5E"><span class="ms" style="font-size:14px">near_me</span>${formatearDistanciaKm(distanciaCercaDeMi(item))}</span>` : ""}
         <span class="event-date-info card-date">${esc(item.start_date || '')}${item.start_time ? ' · ' + esc(item.start_time) : ''}</span>
       </div>
       <div class="event-action-buttons" style="display:flex;gap:8px;margin-top:10px">
@@ -764,20 +910,24 @@ function tarjeta(item) {
 }
 /* Fin de tarjeta */
 /* Inicio de renderLista */
-/* events-scroll: solo publicidad.json (listaPublicidadScroll).
-   Mapa: visibles() con eventos/lugares/carreras/rutas por filtros.
-   El conteo "Qué hacer" refleja la lista de publicidad. */
+/* events-scroll: solo publicidad.json (listaPublicidadScroll), salvo en
+   la categoría Carreras, donde la lista muestra las carreras (la demo
+   incluida) para poder abrir su detalle y tramos.
+   Mapa: visibles() exclusivo por categoría. Conteo = lista mostrada. */
 function renderLista() {
   const listaMapa = visibles();
-  const listaScroll = listaPublicidadScroll();
+  const listaScroll = filtroCat === "carreras" ? listaMapa : listaPublicidadScroll();
   const box = document.getElementById("list");
+  actualizarBarraCercaDeMi(listaMapa.length);
   if (!box) { renderPines(listaMapa); return; }
   box.innerHTML = "";
   const count = document.getElementById("count");
   if (count) count.textContent = `${listaScroll.length} ${listaScroll.length === 1 ? "resultado" : "resultados"}`;
-  renderSponsoredSticky(listaScroll);
+  renderSponsoredSticky(listaPublicidadScroll());
   if (!listaScroll.length) box.insertAdjacentHTML("beforeend",
-    `<p style="color:var(--text-2)">Por el momento no hay anuncios para mostrar con esos filtros. En el mapa puedes seguir explorando eventos y lugares.</p>`);
+    cercaDeMi
+      ? `<p style="color:var(--text-2)">No hay anuncios en un radio de 5 km de tu ubicación${listaMapa.length ? `, pero en el mapa tienes ${listaMapa.length} lugar(es) cerca` : ''}. <button type="button" class="btn" onclick="quitarCercaDeMi()">Quitar radio</button></p>`
+      : `<p style="color:var(--text-2)">${filtroCat === "carreras" ? "Por el momento no hay carreras para mostrar con esos filtros." : "Por el momento no hay anuncios para mostrar con esos filtros. En el mapa puedes seguir explorando eventos y lugares."}</p>`);
   for (const item of listaScroll) box.appendChild(tarjeta(item));
   renderPines(listaMapa);
 }
@@ -794,60 +944,75 @@ function crearPinConstante(el, lng, lat) {
 }
 /* Fin de crearPinConstante */
 /* Inicio de renderPines */
+/* Pines exclusivos por categoría: la lista ya viene filtrada por
+   visibles(). Publicidad solo en Todas o si su categoría coincide.
+   Rutas de carreras solo en Todas/Carreras y zonas de bazar solo en
+   Todas/Bazares; fuera de ahí se ocultan (antes la ruta de carrera se
+   quedaba pintada en cualquier categoría).
+   Optimización: si la firma de pines no cambió, no se recrean. */
 function renderPines(lista) {
-  markers.forEach((m) => m.remove()); markers = [];
-  raceMarkers.forEach((m) => m.remove()); raceMarkers = [];
   if (!map) return;
   const favView = showingOnlyFavorites;
-  const soloRango = filtroFecha === 'range'; // rango: nada fuera del rango en el mapa
-  for (const item of lista.slice(0, 300)) {
+  const soloRango = filtroFecha === 'range';
+  const adsMapa = (!favView && !soloRango)
+    ? publicidad.filter(a => a.active !== false && a.is_sponsored && coordsDe(a) &&
+        (filtroCat === 'all' || a.category === filtroCat) &&
+        coincideBusqueda(a, normalizarTexto(textoBusca)) && pasaCiudad(a) && pasaCercaDeMi(a))
+    : [];
+  const bazaresMapa = (!favView && (filtroCat === 'all' || filtroCat === 'bazar'))
+    ? lista.filter(i => i._esBazar) : [];
+  const carrerasMapa = (!favView && (filtroCat === 'all' || filtroCat === 'carreras'))
+    ? carreras.filter(c => !soloRango || esCarreraDemo(c) || pasaFecha(c)) : [];
+  // Capas GeoJSON: setData idempotente, sin duplicar fuentes/capas.
+  if (carrerasMapa.length) pintarCarreras(map, carrerasMapa); else ocultarCarreras(map, carreras);
+  if (bazaresMapa.length) pintarBazares(map, bazaresMapa); else ocultarBazares(map);
+  pintarCirculoCercaDeMi();
+  if (!favView && !soloRango) pintarRutasComida(lista);
+  else pintarRutasComida([], true);
+
+  const firma = JSON.stringify([
+    filtroCat, filtroFecha, textoBusca, favView, ciudadFiltroActiva ? currentCity?.id : '',
+    cercaDeMi ? [cercaDeMi.lat.toFixed(5), cercaDeMi.lng.toFixed(5)] : null,
+    lista.map(i => [i.id, i.category, i.latitude, i.longitude, i.is_sponsored ? 1 : 0]),
+    adsMapa.map(a => a.id),
+  ]);
+  if (firma === firmaPines) return; // nada cambió: pines intactos, sin parpadeo
+  firmaPines = firma;
+  markers.forEach((m) => m.remove()); markers = [];
+  raceMarkers.forEach((m) => m.remove()); raceMarkers = [];
+  const topes = { evento: 300, lugar: 200 };
+  for (const item of lista) {
     const coordsItem = coordsDe(item); if (!coordsItem) continue;
+    const tipoTope = item._esLugar ? 'lugar' : 'evento';
+    if (!item._esCarrera && !item._esBazar && topes[tipoTope]-- <= 0) continue;
     const cat = catOf(item.category);
     const el = document.createElement("div");
-    el.className = "pin" + (esHoy(item.start_date) ? " today" : "") + (item.is_sponsored ? " sponsored" : "") + (favView ? " fav-pin" : "");
+    el.className = "pin" + (item._esLugar ? " lugar" : "") + (esHoy(item.start_date) ? " today" : "") +
+      (item.is_sponsored ? " sponsored" : "") + (favView ? " fav-pin" : "") + (item._esBazar ? " bazar" : "");
     el.style.background = favView ? "#E11D48" : item.is_sponsored ? "#EAB308" : (item.color || cat.color);
-    el.style.color = favView ? "#E11D48" : item.is_sponsored ? "#EAB308" : (item.color || cat.color);
+    el.style.color = el.style.background;
     el.dataset.claro = ["#a8e0a8","#fffaaa","#a1dede","#f7b2dc","#cca300"].includes((item.color||cat.color||"").toLowerCase()) ? "1" : "";
-    el.innerHTML = `<span class="ms">${favView ? 'favorite' : cat.icon}</span>`;
+    el.title = item.name || item.title || '';
+    el.innerHTML = `<span class="ms">${favView ? 'favorite' : cat.icon}</span>` +
+      (item._esBazar && esBazarDemo(item) ? '<span class="pin-demo-label">Demo</span>' : '');
     el.addEventListener("click", () => openEventDetail(item));
     markers.push(crearPinConstante(el, coordsItem.lng, coordsItem.lat));
   }
-  if (!favView && !soloRango && (filtroCat === "all" || filtroCat === "carreras")) {
-    for (const l of lugares.slice(0, 200)) {
-      const coordsLugar = coordsDe(l); if (!coordsLugar) continue;
-      const cat = catOf(l.category);
-      const el = document.createElement("div");
-      el.className = "pin lugar"; el.style.background = cat.color; el.dataset.claro = ["#a8e0a8","#fffaaa","#a1dede","#f7b2dc","#cca300"].includes(cat.color.toLowerCase()) ? "1" : "";
-      el.innerHTML = `<span class="ms">${cat.icon}</span>`;
-      el.addEventListener("click", () => openEventDetail(l));
-      markers.push(crearPinConstante(el, coordsLugar.lng, coordsLugar.lat));
-    }
+  for (const ad of adsMapa) {
+    const el = document.createElement("div");
+    el.className = "pin sponsored sponsored-ad"; el.style.background = "#EAB308"; el.style.color = "#EAB308";
+    el.title = ad.name;
+    el.innerHTML = `<span class="ms">campaign</span><span class="pin-ad-label">Patrocinado</span>`;
+    el.addEventListener("click", () => abrirModalPublicidad(ad));
+    const coordsAd = coordsDe(ad); markers.push(crearPinConstante(el, coordsAd.lng, coordsAd.lat));
   }
-  if (!favView && !soloRango) {
-    // Pin dorado sí o sí, encima del resto (fuera de rango no).
-    for (const ad of publicidad.filter(a => a.active !== false && a.is_sponsored && coordsDe(a))) {
-      const el = document.createElement("div");
-      el.className = "pin sponsored sponsored-ad"; el.style.background = "#EAB308"; el.style.color = "#EAB308";
-      el.title = ad.name;
-      el.innerHTML = `<span class="ms">campaign</span><span class="pin-ad-label">Patrocinado</span>`;
-      el.addEventListener("click", () => abrirModalPublicidad(ad));
-      const coordsAd = coordsDe(ad); markers.push(crearPinConstante(el, coordsAd.lng, coordsAd.lat));
-    }
-    pintarRutasComida(lista);
-  } else {
-    pintarRutasComida([], true); // favoritos/rango: sin rutas permanentes encima
-  }
-  if (!favView) for (const c of carreras) {
-    if (filtroCat !== "all" && filtroCat !== "carreras") continue;
-    if (soloRango && !pasaFecha(c)) continue; // carrera fuera del rango: sin pin A/meta
+  for (const c of carrerasMapa) {
     if (tieneRuta(c)) {
       const pines = crearPinSalidaMeta(maplibregl, map, c);
-      // Salida/meta también a tamaño constante (carreras.js no se toca).
       pines.forEach(m => { m.setPitchAlignment?.('viewport'); m.setRotationAlignment?.('viewport'); });
       raceMarkers.push(...pines);
     }
   }
-  pintarCarreras(map, carreras);
 }
 /* Fin de renderPines */
 
@@ -861,7 +1026,7 @@ function renderSponsoredSticky(listaScroll) {
   box.innerHTML = ads.map(ad => {
     const imgAd = imgSegura(ad.image_url || ad.image || ad.logo);
     return `<button type="button" class="sponsored-sticky-ad" data-sponsored-ad="${esc(ad.id)}" aria-label="Patrocinado: ${esc(ad.name)}">
-      <span class="sponsored-sticky-media">${imgAd ? `<img src="${esc(imgAd)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : '<span class="ms">campaign</span>'}</span>
+      <span class="sponsored-sticky-media">${imgAd ? `<img src="${esc(imgAd)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">` : '<span class="ms">campaign</span>'}</span>
       <span class="sponsored-sticky-text"><span class="sponsored-mini-label">Patrocinado</span><strong>${esc(ad.name)}</strong>${ad.summary ? `<small>${esc(ad.summary)}</small>` : ''}</span>
       <span class="ms sponsored-sticky-chevron">chevron_right</span></button>`;
   }).join('');
@@ -950,6 +1115,390 @@ function pintarRutasComida(listaVisible, ocultar = false) {
 }
 /* Fin de pintarRutasComida */
 
+
+/* ---------- Actividad, asistencia y calificaciones (v19) ----------
+   Worker (misma base CLOUDFLARE_PUSH_URL de js/push-client.js):
+   GET/POST /actividad, GET/POST /calificaciones. Si el Worker no
+   responde o aún no tiene las rutas, todo queda en localStorage:
+   2dtoday_actividad_v1, 2dtoday_calificaciones_v1,
+   2dtoday_asistencias_v1, 2dtoday_nombre_v1. */
+const ACTIVIDAD_KEY = '2dtoday_actividad_v1';
+const CALIFICACIONES_KEY = '2dtoday_calificaciones_v1';
+const ASISTENCIAS_KEY = '2dtoday_asistencias_v1';
+const NOMBRE_KEY = '2dtoday_nombre_v1';
+/* Inicio de leerLocalJson */
+function leerLocalJson(clave, fallback) {
+  try { const v = JSON.parse(localStorage.getItem(clave) || 'null'); return v ?? fallback; }
+  catch (e) { return fallback; }
+}
+/* Fin de leerLocalJson */
+/* Inicio de guardarLocalJson */
+function guardarLocalJson(clave, valor) {
+  try { localStorage.setItem(clave, JSON.stringify(valor)); } catch (e) {}
+}
+/* Fin de guardarLocalJson */
+/* Inicio de nombreUsuario */
+function nombreUsuario(pedir = false) {
+  let nombre = '';
+  try { nombre = localStorage.getItem(NOMBRE_KEY) || ''; } catch (e) {}
+  if (!nombre && pedir) {
+    nombre = (window.prompt('¿Cómo te llamas? Se mostrará en la actividad y tus calificaciones.') || '').trim();
+    if (nombre) { try { localStorage.setItem(NOMBRE_KEY, nombre); } catch (e) {} }
+  }
+  return nombre || 'Un visitante';
+}
+/* Fin de nombreUsuario */
+/* Inicio de tipoDeItem */
+function tipoDeItem(item) {
+  if (item?._esBazar || item?.category === 'bazar') return 'bazar';
+  if (item?._esCarrera || item?.route) return 'carrera';
+  if (item?._esRutaComida || item?._rutaId) return 'ruta';
+  if (item?._esPublicidad) return 'publicidad';
+  if (item?._esLugar || lugares.some(l => String(l.id) === String(item?.id))) return 'lugar';
+  return 'evento';
+}
+/* Fin de tipoDeItem */
+/* Inicio de publicarActividad */
+async function publicarActividad(accion, item) {
+  if (!item?.id) return;
+  const registro = {
+    id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+    nombre: nombreUsuario(false), accion,
+    itemId: String(item.id), itemNombre: item.name || item.title || 'Evento',
+    tipo: tipoDeItem(item), fecha: new Date().toISOString(),
+  };
+  const local = leerLocalJson(ACTIVIDAD_KEY, []);
+  if (Array.isArray(local)) guardarLocalJson(ACTIVIDAD_KEY, [registro, ...local].slice(0, 100));
+  try {
+    await fetch(`${CLOUDFLARE_PUSH_URL}/actividad`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ nombre: registro.nombre, accion, itemId: registro.itemId,
+        itemNombre: registro.itemNombre, tipo: registro.tipo }),
+    });
+  } catch (e) { /* queda en localStorage */ }
+}
+/* Fin de publicarActividad */
+/* Inicio de textoActividad */
+function textoActividad(a) {
+  const verbos = { 'va-a-asistir': 'va a asistir a', 'asistio': 'asistió a',
+    'califico': 'calificó', 'reseno': 'reseñó' };
+  return `${a.nombre || 'Alguien'} ${verbos[a.accion] || a.accion || 'visitó'} ${a.itemNombre || 'un lugar'}`;
+}
+/* Fin de textoActividad */
+/* Inicio de cargarActividad */
+async function cargarActividad() {
+  const local = leerLocalJson(ACTIVIDAD_KEY, []);
+  let remota = [];
+  try {
+    const r = await fetch(`${CLOUDFLARE_PUSH_URL}/actividad`, { cache: 'no-store' });
+    if (r.ok) { const d = await r.json(); remota = Array.isArray(d?.actividad) ? d.actividad : []; }
+  } catch (e) { /* solo local */ }
+  const vistos = new Set(), lista = [];
+  for (const a of [...remota, ...(Array.isArray(local) ? local : [])]) {
+    const clave = a.id || `${a.fecha}|${a.nombre}|${a.accion}|${a.itemId}`;
+    if (vistos.has(clave)) continue;
+    vistos.add(clave); lista.push(a);
+  }
+  return lista.sort((a, b) => String(b.fecha || '').localeCompare(String(a.fecha || ''))).slice(0, 50);
+}
+/* Fin de cargarActividad */
+/* Inicio de renderActividad */
+async function renderActividad() {
+  const box = document.getElementById('actividadList');
+  if (!box) return;
+  const lista = await cargarActividad();
+  box.innerHTML = lista.length
+    ? lista.map(a => `<div class="actividad-item"><span class="ms">${a.accion === 'califico' ? 'star' : a.accion === 'asistio' ? 'check_circle' : 'favorite'}</span>
+        <div><b>${esc(textoActividad(a))}</b>${a.fecha ? `<small>${esc(new Date(a.fecha).toLocaleString('es-MX', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))}</small>` : ''}</div></div>`).join('')
+    : '<p class="actividad-empty">Todavía no hay actividad. Da favorito, asiste y califica para que aparezca aquí.</p>';
+}
+/* Fin de renderActividad */
+/* Inicio de toggleActividadPanel */
+function toggleActividadPanel(event) {
+  if (event) event.stopPropagation();
+  const panel = document.getElementById('actividadPanel');
+  if (!panel) return;
+  const abrir = !panel.classList.contains('open');
+  if (abrir) { closeAllPanels('actividad'); renderActividad(); }
+  panel.classList.toggle('open', abrir);
+  document.getElementById('actividadBtn')?.setAttribute('aria-expanded', String(abrir));
+}
+/* Fin de toggleActividadPanel */
+/* Inicio de asistenciasLocales */
+// Tolera array de ids/objetos u objeto {itemId:...} (Perfect Day
+// comparte 2dtoday_asistencias_v1).
+function asistenciasLocales() {
+  const datos = leerLocalJson(ASISTENCIAS_KEY, []);
+  if (Array.isArray(datos)) return datos.map(a => typeof a === 'object' && a !== null
+    ? { ...a, itemId: String(a.itemId ?? a.id ?? '') } : { itemId: String(a) });
+  if (datos && typeof datos === 'object') return Object.entries(datos)
+    .map(([itemId, v]) => ({ ...(typeof v === 'object' && v !== null ? v : {}), itemId: String(itemId) }));
+  return [];
+}
+/* Fin de asistenciasLocales */
+/* Inicio de yaAsistio */
+function yaAsistio(item) {
+  return asistenciasLocales().some(a => a.itemId === String(item?.id));
+}
+/* Fin de yaAsistio */
+/* Inicio de registrarAsistencia */
+function registrarAsistencia(item) {
+  if (yaAsistio(item)) return;
+  const lista = asistenciasLocales();
+  lista.push({ itemId: String(item.id), itemNombre: item.name || item.title || '',
+    tipo: tipoDeItem(item), fecha: new Date().toISOString() });
+  guardarLocalJson(ASISTENCIAS_KEY, lista);
+  publicarActividad('asistio', item);
+}
+/* Fin de registrarAsistencia */
+/* Inicio de ventanaAsistenciaAbierta */
+// Eventos/carreras: durante su ventana (2 h antes del inicio hasta el
+// fin; sin hora de fin, hasta el fin del día). Lugares y bazares
+// recurrentes: cualquier momento (manda el GPS cercano).
+function ventanaAsistenciaAbierta(item) {
+  const tipo = tipoDeItem(item);
+  if (tipo === 'lugar' || tipo === 'bazar' || tipo === 'ruta') return true;
+  if (!item.start_date) return true;
+  const ahora = new Date();
+  const inicio = new Date(`${item.start_date}T${item.start_time || '00:00'}:00-06:00`);
+  const fin = new Date(`${item.end_date || item.start_date}T${item.end_time || '23:59'}:00-06:00`);
+  return ahora >= new Date(inicio.getTime() - 2 * 3600000) && ahora <= fin;
+}
+/* Fin de ventanaAsistenciaAbierta */
+/* Inicio de marcarAsistencia */
+async function marcarAsistencia(item) {
+  const coords = coordsDe(item);
+  if (!coords) { toast('Este lugar no tiene coordenadas para comprobar tu asistencia'); return false; }
+  if (!ventanaAsistenciaAbierta(item)) {
+    toast('La asistencia se registra durante el evento, estando en el lugar'); return false;
+  }
+  let pos;
+  try { pos = await obtenerUbicacionUsuario(); }
+  catch (e) { toast('Activa tu ubicación para registrar que estás aquí'); return false; }
+  const metros = distanciaKmEntre(pos, coords) * 1000;
+  if (metros > 300) {
+    toast(`Estás a ${formatearDistanciaKm(metros / 1000)}; acércate a menos de 300 m para registrar tu asistencia`);
+    return false;
+  }
+  nombreUsuario(true);
+  registrarAsistencia(item);
+  toast('¡Asistencia registrada! Ya puedes calificar con estrellas');
+  return true;
+}
+/* Fin de marcarAsistencia */
+/* Inicio de calificacionesLocales */
+function calificacionesLocales(itemId) {
+  const datos = leerLocalJson(CALIFICACIONES_KEY, {});
+  const valor = datos?.[String(itemId)];
+  if (Array.isArray(valor)) return valor.filter(c => Number(c?.estrellas) >= 1);
+  if (valor && Number(valor.total) > 0) return [{ estrellas: Number(valor.promedio) || 0, _agregado: Number(valor.total) }];
+  return [];
+}
+/* Fin de calificacionesLocales */
+/* Inicio de promedioLocal */
+function promedioLocal(itemId) {
+  const lista = calificacionesLocales(itemId);
+  const total = lista.reduce((n, c) => n + (c._agregado || 1), 0);
+  if (!total) return { promedio: 0, total: 0 };
+  const suma = lista.reduce((n, c) => n + Number(c.estrellas || 0) * (c._agregado || 1), 0);
+  return { promedio: suma / total, total };
+}
+/* Fin de promedioLocal */
+/* Inicio de cargarPromedio */
+async function cargarPromedio(item) {
+  try {
+    const r = await fetch(`${CLOUDFLARE_PUSH_URL}/calificaciones?itemId=${encodeURIComponent(String(item.id))}`, { cache: 'no-store' });
+    if (r.ok) {
+      const d = await r.json();
+      if (Number(d?.total) > 0) return { promedio: Number(d.promedio) || 0, total: Number(d.total) };
+    }
+  } catch (e) { /* promedio local */ }
+  return promedioLocal(item.id);
+}
+/* Fin de cargarPromedio */
+/* Inicio de calificarItem */
+async function calificarItem(item, estrellas) {
+  if (!yaAsistio(item)) { toast('Primero registra tu asistencia para calificar'); return; }
+  const nombre = nombreUsuario(true);
+  const datos = leerLocalJson(CALIFICACIONES_KEY, {});
+  const previas = Array.isArray(datos[String(item.id)]) ? datos[String(item.id)] : [];
+  datos[String(item.id)] = [...previas.filter(c => c.nombre !== nombre),
+    { estrellas, nombre, fecha: new Date().toISOString() }];
+  guardarLocalJson(CALIFICACIONES_KEY, datos);
+  publicarActividad('califico', item);
+  try {
+    await fetch(`${CLOUDFLARE_PUSH_URL}/calificaciones`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ itemId: String(item.id), estrellas, nombre }),
+    });
+  } catch (e) { /* queda en localStorage */ }
+  toast(`Calificaste con ${estrellas} estrella${estrellas === 1 ? '' : 's'}`);
+  actualizarSeccionCalificacion(item);
+}
+/* Fin de calificarItem */
+/* Inicio de htmlCalificacion */
+function htmlCalificacion(item) {
+  const asistio = yaAsistio(item);
+  const mia = calificacionesLocales(item.id).find(c => c.nombre === nombreUsuario(false))?.estrellas || 0;
+  return `<div class="event-detail-section-title">CALIFICACIÓN</div>
+    <div class="rating-box" data-rating-box>
+      <div class="rating-summary" data-rating-summary><span class="ms">star</span> Cargando promedio…</div>
+      <div class="rating-stars" role="radiogroup" aria-label="Calificar con estrellas">
+        ${[1,2,3,4,5].map(n => `<button type="button" class="rating-star ${n <= mia ? 'active' : ''}" data-star="${n}" ${asistio ? '' : 'disabled aria-disabled="true"'} aria-label="${n} estrella${n === 1 ? '' : 's'}"><span class="ms">${n <= mia ? 'star' : 'star_border'}</span></button>`).join('')}
+      </div>
+      ${asistio
+        ? '<p class="rating-note">Asistencia registrada: toca las estrellas para calificar.</p>'
+        : `<p class="rating-note">Las estrellas se activan cuando asistes: estando en el lugar (GPS a menos de 300 m) o desde tu Perfect Day.</p>
+           <button type="button" class="btn primary rating-asistir" data-asistir><span class="ms">where_to_vote</span>Ya asistí / Estoy aquí</button>`}
+    </div>`;
+}
+/* Fin de htmlCalificacion */
+/* Inicio de actualizarSeccionCalificacion */
+function actualizarSeccionCalificacion(item) {
+  const box = document.querySelector('[data-rating-box]');
+  if (!box || String(currentOpenEvent?.id) !== String(item.id)) return;
+  const contenedor = box.parentElement;
+  const tmp = document.createElement('div');
+  tmp.innerHTML = htmlCalificacion(item);
+  box.replaceWith(tmp.querySelector('[data-rating-box]'));
+  instalarCalificacion(item, contenedor);
+}
+/* Fin de actualizarSeccionCalificacion */
+/* Inicio de instalarCalificacion */
+function instalarCalificacion(item, raiz = document) {
+  raiz.querySelector('[data-asistir]')?.addEventListener('click', async (e) => {
+    e.stopPropagation();
+    if (await marcarAsistencia(item)) actualizarSeccionCalificacion(item);
+  });
+  raiz.querySelectorAll('[data-star]').forEach(b => b.addEventListener('click', (e) => {
+    e.stopPropagation(); calificarItem(item, Number(b.dataset.star));
+  }));
+  cargarPromedio(item).then(({ promedio, total }) => {
+    const el = document.querySelector('[data-rating-summary]');
+    if (el && String(currentOpenEvent?.id) === String(item.id)) {
+      el.innerHTML = total
+        ? `<span class="ms">star</span> <b>${promedio.toFixed(1)}</b> · ${total} calificación${total === 1 ? '' : 'es'}`
+        : '<span class="ms">star_border</span> Sin calificaciones todavía';
+    }
+  });
+}
+/* Fin de instalarCalificacion */
+
+/* ---------- Detalle de negocio tipo Google Maps + bazar ---------- */
+/* Inicio de minutosDeHora */
+function minutosDeHora(texto) {
+  const m = String(texto || '').match(/(\d{1,2}):(\d{2})/);
+  return m ? Number(m[1]) * 60 + Number(m[2]) : null;
+}
+/* Fin de minutosDeHora */
+/* Inicio de estadoHorario */
+// Soporta hours:{lunes:"09:00-18:00"} , {mon:{open,close}}, {mon:"24h"},
+// {mon:null} y texto. Devuelve {abierto:true|false|null, texto}.
+function estadoHorario(item, ahora = new Date()) {
+  const claves = [['domingo','sun'],['lunes','mon'],['martes','tue'],['miercoles','wed'],
+    ['jueves','thu'],['viernes','fri'],['sabado','sat']][ahora.getDay()];
+  const nombres = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+  const minutosAhora = ahora.getHours() * 60 + ahora.getMinutes();
+  const evaluar = (valor) => {
+    if (valor === null || valor === undefined || valor === '') return { abierto: false, texto: 'Cerrado hoy' };
+    if (typeof valor === 'object') {
+      const abre = minutosDeHora(valor.open || valor.abre), cierra = minutosDeHora(valor.close || valor.cierra);
+      if (abre === null || cierra === null) return { abierto: null, texto: '' };
+      const abierto = cierra > abre ? (minutosAhora >= abre && minutosAhora < cierra)
+        : (minutosAhora >= abre || minutosAhora < cierra);
+      return { abierto, texto: `${valor.open || valor.abre}–${valor.close || valor.cierra}` };
+    }
+    const texto = String(valor).trim();
+    if (/24\s*h|24 horas/i.test(texto)) return { abierto: true, texto: 'Abierto 24 horas' };
+    if (/cerrado/i.test(texto)) return { abierto: false, texto: 'Cerrado hoy' };
+    const rangos = [...texto.matchAll(/(\d{1,2}:\d{2})\s*[-–a]\s*(\d{1,2}:\d{2})/g)];
+    if (!rangos.length) return { abierto: null, texto };
+    const abierto = rangos.some(([, a, c]) => {
+      const abre = minutosDeHora(a), cierra = minutosDeHora(c);
+      return cierra > abre ? (minutosAhora >= abre && minutosAhora < cierra)
+        : (minutosAhora >= abre || minutosAhora < cierra);
+    });
+    return { abierto, texto };
+  };
+  if (item.hours && typeof item.hours === 'object') {
+    const hoy = claves.map(k => item.hours[k]).find(v => v !== undefined);
+    if (hoy !== undefined) {
+      const estado = evaluar(hoy);
+      return { ...estado, texto: estado.texto ? `${nombres[ahora.getDay()]}: ${estado.texto}` : estado.texto };
+    }
+  }
+  const textoHorario = typeof item.hours === 'string' ? item.hours : (item.horario || '');
+  if (textoHorario) return evaluar(textoHorario);
+  return { abierto: null, texto: '' };
+}
+/* Fin de estadoHorario */
+/* Inicio de htmlNegocio */
+function htmlNegocio(item) {
+  const telefono = item.telefono || item.phone || '';
+  const whatsapp = item.whatsapp || '';
+  const web = item.web || item.website || '';
+  const redes = [];
+  if (Array.isArray(item.redes)) redes.push(...item.redes.map(r => typeof r === 'string' ? r : (r.url || r.nombre || '')).filter(Boolean));
+  else if (item.redes && typeof item.redes === 'object') redes.push(...Object.entries(item.redes).map(([k, v]) => `${k}: ${v}`));
+  for (const clave of ['instagram','facebook','tiktok']) if (item[clave]) redes.push(`${clave}: ${item[clave]}`);
+  const estado = estadoHorario(item);
+  const dias = Array.isArray(item.dias) ? item.dias.join(', ') : (item.dias || '');
+  if (!telefono && !whatsapp && !web && !redes.length && !estado.texto && !dias) return '';
+  const fila = (icono, contenido) => `<div class="negocio-row"><span class="ms">${icono}</span><div>${contenido}</div></div>`;
+  let html = '<div class="event-detail-section-title">NEGOCIO</div><div class="negocio-box">';
+  if (estado.texto || estado.abierto !== null) {
+    html += fila('schedule', `${estado.abierto === true ? '<b class="abierto-ahora">Abierto ahora</b>'
+      : estado.abierto === false ? '<b class="cerrado-ahora">Cerrado</b>' : ''}${estado.texto ? ` · ${esc(estado.texto)}` : ''}`);
+  }
+  if (dias) html += fila('calendar_month', esc(dias));
+  if (telefono) html += fila('call', `<a href="tel:${esc(String(telefono).replace(/[^+\d]/g, ''))}">${esc(telefono)}</a>`);
+  if (whatsapp) html += fila('chat', `<a href="https://wa.me/${esc(String(whatsapp).replace(/\D/g, ''))}" target="_blank" rel="noopener">WhatsApp ${esc(whatsapp)}</a>`);
+  if (web) html += fila('language', `<a href="${esc(/^https?:\/\//.test(web) ? web : 'https://' + web)}" target="_blank" rel="noopener">${esc(web)}</a>`);
+  for (const red of redes) html += fila('share', esc(red));
+  return html + '</div>';
+}
+/* Fin de htmlNegocio */
+/* Inicio de htmlBazar */
+function htmlBazar(item) {
+  if (!(item._esBazar || item.category === 'bazar')) return '';
+  const calles = (item.streets || []).filter(t => t?.name);
+  let html = `<div class="event-detail-section-title">${item.tipo === 'tianguis' ? 'TIANGUIS' : 'BAZAR'}</div>`;
+  if (esBazarDemo(item)) html += '<p><span class="badge" style="background:#FEF3C7;color:#92400E">Demo</span></p>';
+  if ((item.dias || []).length || item.horario) {
+    html += `<p><b>Días:</b> ${esc((item.dias || []).join(', ') || 'Por confirmar')}${item.horario ? `<br><b>Horario:</b> ${esc(item.horario)}` : ''}</p>`;
+  }
+  if (item.start_street || item.end_street) {
+    html += `<p><b>Zona:</b> de ${esc(item.start_street || '—')} a ${esc(item.end_street || '—')}</p>`;
+  }
+  if (calles.length) {
+    html += `<div class="route-segments">${calles.map(t => `
+      <div class="route-seg"><b>${esc(t.name)}</b><span>${esc(t.from || '')} → ${esc(t.to || '')}</span></div>`).join('')}</div>`;
+  }
+  return html;
+}
+/* Fin de htmlBazar */
+/* Inicio de renderSlotMapa */
+// Slot "mapa-banner" de espacios-publicitarios.json; sin vender o sin
+// archivo: placeholder que abre el modal de publicidad.
+function renderSlotMapa() {
+  const box = document.getElementById('mapaBannerSlot');
+  if (!box) return;
+  const slot = espaciosPublicitarios.find(s => s?.id === 'mapa-banner');
+  const vendido = slot && slot.activo !== false && (slot.anunciante || slot.imagen || slot.titulo);
+  if (!vendido) {
+    box.innerHTML = `<button type="button" class="mapa-banner-placeholder" onclick="openAdsModal()">
+      <span class="ms">campaign</span><span>Espacio publicitario disponible</span></button>`;
+    return;
+  }
+  const img = imgSegura(slot.imagen);
+  const contenido = `${img ? `<img src="${esc(img)}" alt="${esc(slot.titulo || slot.anunciante || '')}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}
+    ${slot.titulo || slot.texto ? `<span class="mapa-banner-texto"><b>${esc(slot.titulo || slot.anunciante || '')}</b>${slot.texto ? `<small>${esc(slot.texto)}</small>` : ''}</span>` : ''}`;
+  box.innerHTML = slot.url
+    ? `<a class="mapa-banner-ad" href="${esc(slot.url)}" target="_blank" rel="noopener sponsored">${contenido}</a>`
+    : `<div class="mapa-banner-ad">${contenido}</div>`;
+}
+/* Fin de renderSlotMapa */
+
 /* ---------- Modal de detalle EXACTO como la imagen/original ---------- */
 /* Inicio de openEventDetail */
 function openEventDetail(item) {
@@ -962,7 +1511,7 @@ function openEventDetail(item) {
   const cat = catOf(item.category);
   const img = imgSegura(item.image_url || item.image);
   hero.innerHTML = img
-    ? `<img src="${esc(img)}" alt="${esc(item.name || item.title || '')}" referrerpolicy="no-referrer" onerror="this.remove()">`
+    ? `<img src="${esc(img)}" alt="${esc(item.name || item.title || '')}" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`
     : `<div class="hero-placeholder"><span class="ms">${cat.icon}</span></div>`;
   const favActive = isFavorite(item.id);
   hero.insertAdjacentHTML('beforeend', `
@@ -979,6 +1528,8 @@ function openEventDetail(item) {
   html += `<div class="event-detail-meta">`;
   if (item.venue_name || item.venue) html += `<div class="event-detail-meta-row"><span class="ms">location_on</span>
     <div><strong>${esc(item.venue_name || item.venue)}</strong>${item.venue_city ? '<br><span style="color:var(--text-3);font-size:12px">' + esc(item.venue_city) + '</span>' : ''}</div></div>`;
+  if (cercaDeMi && distanciaCercaDeMi(item) !== null) html += `<div class="event-detail-meta-row"><span class="ms">near_me</span>
+    <div><strong>A ${formatearDistanciaKm(distanciaCercaDeMi(item))} de ti</strong></div></div>`;
   if (item.start_date) html += `<div class="event-detail-meta-row"><span class="ms">calendar_today</span>
     <div><strong>${esc(item.start_date)}${item.start_time ? ' · ' + esc(item.start_time) : ''}${item.end_time ? ' – ' + esc(item.end_time) : ''}</strong></div></div>`;
   html += `</div>`;
@@ -1002,6 +1553,8 @@ function openEventDetail(item) {
   }
   html += `</div>`;
   if (item.is_sponsored) html += `<p><span class="badge sponsored">Patrocinado</span></p>`;
+  html += htmlBazar(item);
+  html += htmlNegocio(item);
   html += `<div class="event-detail-section-title">DESCRIPCIÓN</div>
     <div class="event-detail-description">${esc(item.summary || item.description || 'Sin descripción publicada por la fuente.')}</div>`;
   if (esCarrera && (item.streets || []).length) {
@@ -1021,6 +1574,7 @@ function openEventDetail(item) {
     html += `<p class="event-source-link"><a href="${esc(enlaceResenas)}">Ver ficha y reseñas en Gastronomía</a></p>`;
   }
   if (item.url || eventoPageUrl(item)) html += `<p class="event-source-link">${item.url ? `<a href="${esc(item.url)}" target="_blank" rel="noopener">Más información en la fuente oficial</a>` : ''}${item.url && eventoPageUrl(item) ? ' · ' : ''}${eventoPageUrl(item) ? `<a href="${esc(eventoPageUrl(item))}">${esc(paginaEtiqueta(item))}</a>` : ''}</p>`;
+  html += htmlCalificacion(item);
   html += `<div class="modal-actions"><button class="btn" data-avisar="${esc(item.id)}"><span class="ms">notifications</span>Avísame</button></div>`;
   body.innerHTML = html;
   const paginaEvento = eventoPageUrl(item);
@@ -1035,6 +1589,7 @@ function openEventDetail(item) {
   body.querySelectorAll('.route-seg').forEach(b => b.addEventListener('click', () => {
     resaltarTramo(map, b.dataset.carrera, +b.dataset.tramo); toast('Tramo resaltado en amarillo en el mapa');
   }));
+  instalarCalificacion(item, body);
   body.querySelector('[data-avisar]')?.addEventListener('click', async () => {
     const r = await activarAvisos(eventoParaPush(item));
     toast(r.ok ? 'Aviso activado para este evento' : (r.error || 'No se pudo activar el aviso'));
@@ -1045,7 +1600,7 @@ function openEventDetail(item) {
 /* Fin de openEventDetail */
 const abrirModal = openEventDetail;
 /* Inicio de openEventDetailById */
-function openEventDetailById(id) { const item = buscarItem(id); if (item) openEventDetail({ ...item, _esCarrera: !!item.route }); }
+function openEventDetailById(id) { const item = buscarItem(id); if (item) openEventDetail({ ...item, _esCarrera: !!item.route, _esBazar: item.category === 'bazar' }); }
 /* Fin de openEventDetailById */
 /* Inicio de closeEventDetail */
 function closeEventDetail() {
@@ -1202,8 +1757,8 @@ async function dibujarRutaEnMapa(origen, modo) {
     return;
   }
   const ruta = datos?.routes?.[0];
-  const coordenadas = ruta?.geometry?.coordinates;
-  if (datos?.code !== 'Ok' || !Array.isArray(coordenadas) || coordenadas.length < 2) {
+  const coordenadas = coordenadasRutaValidas(ruta?.geometry?.coordinates);
+  if (datos?.code !== 'Ok' || coordenadas.length < 2) {
     mostrarErrorRutaEnMapa('No encontramos una ruta por calles hasta este lugar. Puedes intentarlo desde el centro del mapa o usar Cómo llegar.', true);
     return;
   }
@@ -1211,7 +1766,7 @@ async function dibujarRutaEnMapa(origen, modo) {
   let duracion = Number(ruta.duration) || 0;
   // A pie el tiempo se estima caminando (~5 km/h), no a velocidad de carro.
   if (modo !== 'driving') duracion = Math.max(duracion, distancia / 1.4);
-  rutaEnMapaActual = { geometria: ruta.geometry, origen, destino, modo, distancia, duracion };
+  rutaEnMapaActual = { geometria: { type: 'LineString', coordinates: coordenadas }, origen, destino, modo, distancia, duracion };
   pintarRutaEnMapa();
   mostrarInfoRutaEnMapa();
   // Al dibujar se cierra el selector y el detalle para ver el mapa.
@@ -1230,8 +1785,10 @@ function pintarRutaEnMapa() {
   if (!map || !rutaEnMapaActual) return;
   if (!map.isStyleLoaded?.()) { map.once('styledata', pintarRutaEnMapa); return; }
   const { geometria, origen, destino, modo } = rutaEnMapaActual;
+  const coordenadas = coordenadasRutaValidas(geometria?.coordinates);
+  if (coordenadas.length < 2) return; // ningún null llega a MapLibre
   const color = modo === 'driving' ? '#2979FF' : '#1D6A5E'; // azul / verde 2DTODAY
-  const datos = { type: 'Feature', properties: {}, geometry: geometria };
+  const datos = { type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: coordenadas } };
   try {
     if (map.getSource('ruta-2dtoday')) map.getSource('ruta-2dtoday').setData(datos);
     else map.addSource('ruta-2dtoday', { type: 'geojson', data: datos });
@@ -1295,9 +1852,8 @@ function quitarRutaEnMapa() {
 /* Inicio de shareEvent */
 async function shareEvent(id, title) {
   const item = buscarItem(id);
-  // Compartir da un link que ABRE donde está alojada la app: en producción
-  // la URL bonita /<id>/; en Laragon/GitHub Pages dist-seo/<id>/ dentro de
-  // la subruta. El canonical SEO de la página sigue siendo www.2dtoday.com.mx.
+  // Compartir da la URL limpia APP_ROOT + "<ruta>/" en cualquier host.
+  // El canonical SEO sigue siendo www.2dtoday.com.mx.
   const url = (item && eventoPageUrl(item)) ||
     new URL(`?openEvent=${encodeURIComponent(id)}`, APP_ROOT).href;
   try {
@@ -1473,11 +2029,18 @@ function handleOverlayClick() { closeAllPanels(); closeSidebar(); }
 /* Fin de handleOverlayClick */
 
 /* ---------- Categorías: píldoras v2 + botón/submenú original ---------- */
+/* Inicio de renderListaConDebounce */
+// Filtros rápidos seguidos: un solo repintado al final.
+function renderListaConDebounce() {
+  clearTimeout(temporizadorFiltro);
+  temporizadorFiltro = setTimeout(renderLista, 120);
+}
+/* Fin de renderListaConDebounce */
 /* Inicio de setCategory */
 function setCategory(key) {
   filtroCat = key; showingOnlyFavorites = false;
   document.getElementById('favViewBtn')?.classList.remove('active');
-  renderCategorias(); renderMainCategories(); renderLista(); closeSubmenu();
+  renderCategorias(); renderMainCategories(); renderListaConDebounce(); closeSubmenu();
 }
 /* Fin de setCategory */
 /* Inicio de renderCategorias */
@@ -1540,7 +2103,10 @@ function renderSubmenuOptions(searchTerm) {
 }
 /* Fin de renderSubmenuOptions */
 /* Inicio de filterSubmenuOptions */
-function filterSubmenuOptions() { renderSubmenuOptions(document.getElementById('submenuSearchInput').value); }
+function filterSubmenuOptions() {
+  clearTimeout(temporizadorFiltro);
+  temporizadorFiltro = setTimeout(() => renderSubmenuOptions(document.getElementById('submenuSearchInput').value), 120);
+}
 /* Fin de filterSubmenuOptions */
 
 /* ---------- Idioma, ciudad, publicidad, búsqueda, GPS (original) ---------- */
@@ -1578,15 +2144,19 @@ function selectLanguage(id) {
 }
 /* Fin de selectLanguage */
 /* Inicio de openCitySelector */
+// Solo ciudades enabled de ciudades.json; agregar ciudad = editar JSON.
 function openCitySelector() {
   closeAllPanels('city');
   const list = document.getElementById('cityList');
-  list.innerHTML = CITIES.map(city => `
-    <div class="ads-plan" style="opacity:${city.active ? 1 : .5};cursor:${city.active ? 'pointer' : 'default'}"
-      ${city.active ? `onclick="selectCity('${city.id}')"` : ''}>
+  list.innerHTML = ciudades.map(city => `
+    <div class="ads-plan" style="cursor:pointer" onclick="selectCity('${esc(city.id)}')">
       <div class="ads-plan-icon"><span class="ms fill">location_city</span></div>
-      <div class="ads-plan-info"><h4>${city.name}</h4><p>${city.active ? 'Disponible' : 'Próximamente'}</p></div>
-    </div>`).join('');
+      <div class="ads-plan-info"><h4>${esc(city.nombre)}</h4><p>${esc([city.estado, city.pais].filter(Boolean).join(', '))}${ciudadFiltroActiva && currentCity?.id === city.id ? ' · seleccionada' : ''}</p></div>
+    </div>`).join('') + (ciudadFiltroActiva ? `
+    <div class="ads-plan" style="cursor:pointer" onclick="selectCity('')">
+      <div class="ads-plan-icon"><span class="ms fill">public</span></div>
+      <div class="ads-plan-info"><h4>Ver todas</h4><p>Quitar el filtro por ciudad</p></div>
+    </div>` : '');
   document.getElementById('cityModal')?.classList.add('open');
 }
 /* Fin de openCitySelector */
@@ -1595,12 +2165,16 @@ function closeCityModal() { document.getElementById('cityModal')?.classList.remo
 /* Fin de closeCityModal */
 /* Inicio de selectCity */
 function selectCity(id) {
-  const city = CITIES.find(c => c.id === id);
-  if (!city || !city.active) return;
-  currentCity = city;
-  document.getElementById('cityLabel').textContent = city.name;
-  if (map) map.flyTo({ center: [city.center.lng, city.center.lat], zoom: 12 });
-  closeCityModal();
+  if (!id) { ciudadFiltroActiva = false; closeCityModal(); renderLista(); return; }
+  const city = ciudades.find(c => String(c.id) === String(id));
+  if (!city) return;
+  currentCity = city; ciudadFiltroActiva = true;
+  document.getElementById('cityLabel').textContent = city.nombre;
+  const centro = Array.isArray(city.centro) ? city.centro : null;
+  if (map && centro && Number.isFinite(Number(centro[0])) && Number.isFinite(Number(centro[1]))) {
+    map.flyTo({ center: [Number(centro[0]), Number(centro[1])], zoom: Number(city.zoom) || 12 });
+  }
+  closeCityModal(); renderLista();
 }
 /* Fin de selectCity */
 /* Inicio de openAdsModal */
@@ -1610,20 +2184,154 @@ function openAdsModal() { closeAllPanels('ads'); document.getElementById('adsMod
 function closeAdsModal() { document.getElementById('adsModal')?.classList.remove('open'); }
 /* Fin de closeAdsModal */
 /* Inicio de onSearchInput */
+// Debounce: no repintar en cada tecla.
 function onSearchInput() {
-  textoBusca = document.getElementById('searchInput')?.value || '';
-  renderLista();
+  clearTimeout(temporizadorBusqueda);
+  temporizadorBusqueda = setTimeout(() => {
+    textoBusca = document.getElementById('searchInput')?.value || '';
+    renderLista();
+    renderResultadosBusqueda();
+  }, 180);
 }
 /* Fin de onSearchInput */
+/* Inicio de resultadosBusqueda */
+// Busca en todo (eventos, lugares, bazares, carreras, rutas,
+// publicidad), aunque su categoría no sea la activa.
+function resultadosBusqueda() {
+  const q = normalizarTexto(textoBusca);
+  if (q.length < 2) return [];
+  const todo = [
+    ...eventos, ...lugares.map(l => ({ ...l, _esLugar: true })),
+    ...bazares.map(b => ({ ...b, _esBazar: true, category: 'bazar' })),
+    ...carreras.map(c => ({ ...c, _esCarrera: true })),
+    ...rutasComida.map(r => ({ ...r, _esRutaComida: true, category: 'rutas_comida' })),
+    ...publicidad.map(a => ({ ...a, _esPublicidad: true })),
+  ];
+  return todo.filter(i => coincideBusqueda(i, q))
+    .sort((a, b) => normalizarTexto(a.name).indexOf(q) - normalizarTexto(b.name).indexOf(q))
+    .slice(0, 8);
+}
+/* Fin de resultadosBusqueda */
+/* Inicio de renderResultadosBusqueda */
+function renderResultadosBusqueda() {
+  const box = document.getElementById('searchResults');
+  const input = document.getElementById('searchInput');
+  if (!box) return;
+  const resultados = resultadosBusqueda();
+  box.hidden = !resultados.length;
+  input?.setAttribute('aria-expanded', String(!!resultados.length));
+  box.innerHTML = resultados.map((item, i) => {
+    const cat = catOf(item.category);
+    return `<button type="button" class="search-result" role="option" data-resultado="${i}">
+      <span class="ms" style="color:${cat.color};background:${cat.bg}">${cat.icon}</span>
+      <span class="search-result-text"><b>${esc(item.name || item.title || '')}</b>
+      <small>${esc(cat.label)}${item.venue_name ? ' · ' + esc(item.venue_name) : ''}${item.venue_city ? ' · ' + esc(item.venue_city) : ''}</small></span>
+    </button>`;
+  }).join('');
+  box.querySelectorAll('[data-resultado]').forEach(b => b.addEventListener('click', () => {
+    seleccionarResultadoBusqueda(resultados[Number(b.dataset.resultado)]);
+  }));
+}
+/* Fin de renderResultadosBusqueda */
+/* Inicio de cerrarResultadosBusqueda */
+function cerrarResultadosBusqueda() {
+  const box = document.getElementById('searchResults');
+  if (box) box.hidden = true;
+  document.getElementById('searchInput')?.setAttribute('aria-expanded', 'false');
+}
+/* Fin de cerrarResultadosBusqueda */
+/* Inicio de seleccionarResultadoBusqueda */
+// Vuela al pin, lo resalta con pulso (pin propio, visible aunque su
+// categoría no sea la activa) y abre su detalle.
+function seleccionarResultadoBusqueda(item) {
+  if (!item) return;
+  cerrarResultadosBusqueda();
+  const coords = coordsDe(item);
+  if (coords && map) {
+    pinSeleccionado?.remove();
+    const cat = catOf(item.category);
+    const el = document.createElement('div');
+    el.className = 'pin pin-seleccionado';
+    el.style.background = item.color || cat.color; el.style.color = el.style.background;
+    el.innerHTML = `<span class="ms">${cat.icon}</span><span class="pin-pulse"></span>`;
+    el.addEventListener('click', () => openEventDetail(item));
+    pinSeleccionado = crearPinConstante(el, coords.lng, coords.lat);
+    map.flyTo({ center: [coords.lng, coords.lat], zoom: Math.max(map.getZoom?.() || 14, 14) });
+  } else if (!coords) {
+    toast('Este resultado no tiene coordenadas publicadas');
+  }
+  openEventDetail(item);
+}
+/* Fin de seleccionarResultadoBusqueda */
 /* Inicio de searchNearMe */
-function searchNearMe() {
-  if (!navigator.geolocation) return toast('Tu dispositivo no tiene geolocalización');
-  navigator.geolocation.getCurrentPosition((p) => {
-    if (map) map.flyTo({ center: [p.coords.longitude, p.coords.latitude], zoom: 14 });
-    toast('Te ubicamos en el mapa');
-  }, () => toast('No se pudo obtener tu ubicación'));
+// Radio de 5 km: círculo en el mapa, orden por distancia, distancia
+// en tarjeta/detalle y barra para quitar el radio.
+async function searchNearMe() {
+  let pos;
+  try { pos = await obtenerUbicacionUsuario(); }
+  catch (e) { toast('No se pudo obtener tu ubicación. Revisa el permiso de ubicación.'); return; }
+  cercaDeMi = { lat: pos.lat, lng: pos.lng, radioKm: 5 };
+  firmaPines = '';
+  if (map) map.flyTo({ center: [pos.lng, pos.lat], zoom: 13 });
+  renderLista();
+  const total = visibles().length;
+  toast(total
+    ? `${total} resultado(s) en un radio de 5 km, ordenados por distancia`
+    : 'No hay nada en un radio de 5 km de tu ubicación');
 }
 /* Fin de searchNearMe */
+/* Inicio de quitarCercaDeMi */
+function quitarCercaDeMi() {
+  cercaDeMi = null;
+  firmaPines = '';
+  pintarCirculoCercaDeMi();
+  renderLista();
+}
+/* Fin de quitarCercaDeMi */
+/* Inicio de actualizarBarraCercaDeMi */
+function actualizarBarraCercaDeMi(totalMapa) {
+  const bar = document.getElementById('nearMeBar');
+  if (!bar) return;
+  bar.hidden = !cercaDeMi;
+  const texto = document.getElementById('nearMeText');
+  if (texto && cercaDeMi) {
+    texto.textContent = totalMapa
+      ? `Cerca de ti · ${totalMapa} en 5 km, por distancia`
+      : 'Nada en un radio de 5 km de tu ubicación';
+  }
+}
+/* Fin de actualizarBarraCercaDeMi */
+/* Inicio de circuloGeoJson */
+function circuloGeoJson(centro, radioKm, puntos = 64) {
+  const coords = [];
+  for (let i = 0; i <= puntos; i++) {
+    const angulo = (i / puntos) * 2 * Math.PI;
+    const dLat = (radioKm / 111.32) * Math.cos(angulo);
+    const dLng = (radioKm / (111.32 * Math.cos(centro.lat * Math.PI / 180))) * Math.sin(angulo);
+    coords.push([centro.lng + dLng, centro.lat + dLat]);
+  }
+  return { type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [coords] } };
+}
+/* Fin de circuloGeoJson */
+/* Inicio de pintarCirculoCercaDeMi */
+function pintarCirculoCercaDeMi() {
+  if (!map || (typeof map.isStyleLoaded === 'function' && !map.isStyleLoaded())) return;
+  const datos = cercaDeMi ? circuloGeoJson(cercaDeMi, cercaDeMi.radioKm)
+    : { type: 'FeatureCollection', features: [] };
+  try {
+    if (map.getSource('cerca-de-mi')) map.getSource('cerca-de-mi').setData(datos);
+    else map.addSource('cerca-de-mi', { type: 'geojson', data: datos });
+    if (!map.getLayer('cerca-de-mi-relleno')) {
+      map.addLayer({ id: 'cerca-de-mi-relleno', type: 'fill', source: 'cerca-de-mi',
+        paint: { 'fill-color': '#2979FF', 'fill-opacity': 0.12 } });
+    }
+    if (!map.getLayer('cerca-de-mi-borde')) {
+      map.addLayer({ id: 'cerca-de-mi-borde', type: 'line', source: 'cerca-de-mi',
+        paint: { 'line-color': '#2979FF', 'line-width': 2.5, 'line-dasharray': [2, 1.5] } });
+    }
+  } catch (e) { /* el círculo no tumba el mapa */ }
+}
+/* Fin de pintarCirculoCercaDeMi */
 
 /* ---------- Tema, modal genérico v2, publicidad v2, cuenta ---------- */
 /* Inicio de toggleTheme */
@@ -1634,7 +2342,7 @@ function toggleTheme() {
   if (icon) icon.textContent = temaOscuro ? 'light_mode' : 'dark_mode';
   if (map && baseStyle) {
     map.setStyle(temaOscuro ? to2dtodayDarkStyle(baseStyle) : to2dtodayStyle(baseStyle));
-    map.once("styledata", () => { renderLista(); pintarRutaEnMapa(); });
+    map.once("styledata", () => { firmaPines = ''; renderLista(); pintarRutaEnMapa(); });
   }
 }
 /* Fin de toggleTheme */
@@ -1726,7 +2434,11 @@ async function iniciarMapa() {
   map.addControl(new maplibregl.NavigationControl(), "bottom-right");
   map.addControl(new maplibregl.GeolocateControl({ positionOptions: { enableHighAccuracy: true }, trackUserLocation: true }), "bottom-right");
   map.on("load", () => renderLista());
-  setInterval(() => { if (map) pintarCarreras(map, carreras); }, 60000);
+  setInterval(() => {
+    if (!map) return;
+    if (!showingOnlyFavorites && (filtroCat === 'all' || filtroCat === 'carreras')) pintarCarreras(map, carreras);
+    else ocultarCarreras(map, carreras);
+  }, 60000);
 }
 /* Fin de iniciarMapa */
 /* Inicio de greetingByHour */
@@ -1746,6 +2458,11 @@ async function init() {
   // El tema festivo manda en el saludo; si es default, saludo por hora original.
   if (greet && document.documentElement.dataset.festive === 'default') greet.textContent = greetingByHour();
   await cargarDatos();
+  instalarAutoActualizacion();
+  renderSlotMapa();
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.search-field')) cerrarResultadosBusqueda();
+  });
   renderCategorias(); renderMainCategories(); renderCalendar(); syncChips();
   document.querySelectorAll("[data-fecha]").forEach((b) => b.addEventListener("click", () => setDateFilter(b.dataset.fecha)));
   document.getElementById('escapaditasLocationInput')?.addEventListener('input', renderEscapaditasPanel);
@@ -1778,10 +2495,13 @@ async function init() {
   document.getElementById("modal-backdrop")?.addEventListener("click", (e) => { if (e.target.id === "modal-backdrop") cerrarModal(); });
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape") return;
-    const habiaPanel = document.querySelector('#submenu.open,#helpPanel.open,#eventDetailModal.open,#routePickerModal.open,#mapRouteModal.open,#adsModal.open,#cityModal.open,#languageModal.open,#modal-backdrop.open,#sidebarRight.open') || calendarOpen;
+    const habiaPanel = document.querySelector('#submenu.open,#helpPanel.open,#eventDetailModal.open,#routePickerModal.open,#mapRouteModal.open,#adsModal.open,#cityModal.open,#languageModal.open,#modal-backdrop.open,#sidebarRight.open,#actividadPanel.open') || calendarOpen;
     cerrarModal(); closeEventDetail(); closeRoutePicker(); closeMapRoutePicker(); closeAdsModal(); closeCityModal();
     closeLanguageModal(); if (calendarOpen) cancelDateFilterPanel(); closeSubmenu();
     document.getElementById('helpPanel')?.classList.remove('open');
+    document.getElementById('actividadPanel')?.classList.remove('open');
+    document.getElementById('actividadBtn')?.setAttribute('aria-expanded', 'false');
+    cerrarResultadosBusqueda();
     document.getElementById('viewMenu')?.classList.remove('open');
     if (!habiaPanel) { closeEscapaditas(); closeSidebar(); }
   });
@@ -1791,7 +2511,7 @@ async function init() {
   document.addEventListener('click', (e) => {
     // Sidebar en móvil: clic fuera la cierra, salvo dentro de un modal/
     // panel abierto (ese clic cierra el modal, no la sidebar de detrás).
-    const enModal = e.target.closest('#eventDetailModal,#routePickerModal,#mapRouteModal,#adsModal,#cityModal,#languageModal,#modal-backdrop,#helpPanel,#submenu,#sidebarRight,#viewMenu,#mapRouteInfo');
+    const enModal = e.target.closest('#eventDetailModal,#routePickerModal,#mapRouteModal,#adsModal,#cityModal,#languageModal,#modal-backdrop,#helpPanel,#submenu,#sidebarRight,#viewMenu,#mapRouteInfo,#actividadPanel,#nearMeBar,#mapaAdsStack');
     if (!isDesktop() && isSidebarOpen() && !enModal && !e.target.closest('#sidebar') && !e.target.closest('#sidebarHandle') && !e.target.closest('#menuBtn') && !e.target.closest('.header') && !e.target.closest('#dateFilterPanel') && !e.target.closest('.main-categories') && !e.target.closest('#helpFab')) closeSidebar();
   });
   window.addEventListener('beforeinstallprompt', (e) => {
@@ -1842,7 +2562,8 @@ Object.assign(window, {
   usarCentroMapaComoInicio, abrirComoLlegarDesdeRuta,
   toggleFavoriteById, handleOverlayClick, installPWA, dismissInstallBanner, elegirCookies,
   updateEscapaditasLocation, showToast, cancelDateFilterPanel, renderEscapaditasPanel, closeAllPanels,
-  cerrarTodosLosModales, hayPanelAbierto, eventoPageUrl, eventoCanonicalUrl
+  cerrarTodosLosModales, hayPanelAbierto, eventoPageUrl, eventoCanonicalUrl,
+  toggleActividadPanel, quitarCercaDeMi, seleccionarResultadoBusqueda
 });
 
 init();

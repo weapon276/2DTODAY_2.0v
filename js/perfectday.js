@@ -52,7 +52,7 @@ $('#useLocation').onclick=()=>{if(!navigator.geolocation)return $('#locationMsg'
  },()=>$('#locationMsg').textContent='No se pudo obtener tu ubicación. Elige tu destino.');};
 
 /* Inicio de loadJson */
-async function loadJson(name){try{const r=await fetch('../'+name);return r.ok?await r.json():[]}catch{return[]}}
+async function loadJson(name){try{const r=await fetch('../'+name,{cache:'no-store'});return r.ok?await r.json():[]}catch{return[]}}
 /* Fin de loadJson */
 /* Inicio de priceOf */
 function priceOf(item){
@@ -128,12 +128,11 @@ let map=null,markers=[];
 /* Inicio de drawMap */
 async function drawMap(plan){
  const el=$('#pdMap');if(!el||!window.maplibregl)return;
- if(!map){const base=await fetchLibertyStyle();map=new maplibregl.Map({container:'pdMap',style:to2dtodayStyle(base),center:[plan.stops[0].lng,plan.stops[0].lat],zoom:13,attributionControl:true});map.addControl(new maplibregl.NavigationControl(),'top-left');await new Promise(r=>map.once('load',r));}
+ const coords=plan.stops.map(s=>[Number(s.lng),Number(s.lat)]).filter(c=>Number.isFinite(c[0])&&Number.isFinite(c[1])&&c[0]>=-119&&c[0]<=-86&&c[1]>=14&&c[1]<=33);if(coords.length<1)return;
+ if(!map){const base=await fetchLibertyStyle();map=new maplibregl.Map({container:'pdMap',style:to2dtodayStyle(base),center:coords[0],zoom:13,attributionControl:true});map.addControl(new maplibregl.NavigationControl(),'top-left');await new Promise(r=>map.once('load',r));}
  markers.forEach(m=>m.remove());markers=[];
- const coords=plan.stops.map(s=>[s.lng,s.lat]);const data={type:'Feature',geometry:{type:'LineString',coordinates:coords},properties:{}};
- if(map.getSource('pd-route'))map.getSource('pd-route').setData(data);else map.addSource('pd-route',{type:'geojson',data});
- if(!map.getLayer('pd-route-line'))map.addLayer({id:'pd-route-line',type:'line',source:'pd-route',paint:{'line-color':'#E91E63','line-width':4,'line-dasharray':[2,1.6]}});
- plan.stops.forEach((s,i)=>{const d=document.createElement('div');d.className='pd-pin'+(s.is_sponsored?' sponsored-pin':'');d.textContent=i+1;d.title=s.name;markers.push(new maplibregl.Marker({element:d}).setLngLat([s.lng,s.lat]).addTo(map));});
+if(coords.length>=2){const data={type:'Feature',geometry:{type:'LineString',coordinates:coords},properties:{}};if(map.getSource('pd-route'))map.getSource('pd-route').setData(data);else map.addSource('pd-route',{type:'geojson',data});if(!map.getLayer('pd-route-line'))map.addLayer({id:'pd-route-line',type:'line',source:'pd-route',paint:{'line-color':'#E91E63','line-width':4,'line-dasharray':[2,1.6]}});}
+ plan.stops.forEach((s,i)=>{if(!Number.isFinite(Number(s.lng))||!Number.isFinite(Number(s.lat)))return;const d=document.createElement('div');d.className='pd-pin'+(s.is_sponsored?' sponsored-pin':'');d.textContent=i+1;d.title=s.name;markers.push(new maplibregl.Marker({element:d}).setLngLat([Number(s.lng),Number(s.lat)]).addTo(map));});
  const b=coords.reduce((bb,c)=>bb.extend(c),new maplibregl.LngLatBounds(coords[0],coords[0]));map.fitBounds(b,{padding:55,maxZoom:15});
  setTimeout(()=>map.resize(),80);
 }
@@ -324,6 +323,7 @@ function pintarMiDia(){
    <button type="button" class="btn-sec" data-act="proponer">Proponer al grupo</button>
    <button type="button" class="btn-sec" data-act="borrar">Borrar plan</button>
   </div>
+  <div style="margin-top:10px"><button type="button" class="btn-terminado" data-act="terminado" aria-label="Ya terminé este plan, contar si asistí y calificar">Ya terminé mi plan · ¿Asististe? Califícalo</button></div>
  </article>`).join(''):'<div class="empty"><h3>Aún no tienes planes en Mi día</h3><p>Arma tu Perfect Day arriba y toca «Quiero este Perfect Day», o agrega un lugar desde Gastronomía.</p></div>'}`;
  box.querySelectorAll('.mi-dia-card').forEach(card=>{
   const pi=+card.dataset.plan;
@@ -345,12 +345,13 @@ function pintarMiDia(){
     pl.title=pl.stops.map(x=>x.name).join(' + ')||pl.title;
    }));
   });
-  card.querySelectorAll(':scope > .plan-actions [data-act]').forEach(b=>b.onclick=()=>{
+  card.querySelectorAll(':scope > .plan-actions [data-act], :scope > div > [data-act=terminado]').forEach(b=>b.onclick=()=>{
    const pl=leerMiDia()[pi];if(!pl)return;
    if(b.dataset.act==='compartir')compartirPlan(pl);
    if(b.dataset.act==='ics')descargarIcs(pl);
    if(b.dataset.act==='borrar'){const ps=leerMiDia();ps.splice(pi,1);guardarMiDia(ps);pintarMiDia();toast('Plan borrado de Mi día');}
    if(b.dataset.act==='proponer')proponerDesdeMiDia(pl);
+   if(b.dataset.act==='terminado')abrirModalAsistencia(pl);
    if(b.dataset.act==='ver'){
     const stops=pl.stops.map(x=>({...x,image:x.image||x.image_url||'',travelKm:0,travelMin:0}));
     state.plans=[{id:pl.id,stops,start:stops[0]?.start??660,end:stops.at(-1)?.end??720,slot:slotOf(stops[0]?.start??660),
@@ -674,3 +675,215 @@ $('#heroMiDia').onclick=abrirMiDia;
  if(location.hash==='#mi-dia')abrirMiDia();
 })();
 /* Fin de initPerfectDayExtra */
+
+/* ===== v19 Perfect Day: asistencia y calificación al terminar, espacio
+   publicitario propio y auto-actualización JSON =====
+   Worker base: la misma URL Cloudflare existente de js/push-client.js
+   (CLOUDFLARE_PUSH_URL). Sin login ni base de datos propia: si el Worker
+   no responde, asistencia/calificación/actividad quedan en localStorage. */
+const WORKER_BASE='https://cintia.weapon276.workers.dev';
+const ASISTENCIAS_KEY='2dtoday_asistencias_v1';
+const CALIFICACIONES_KEY='2dtoday_calificaciones_v1';
+const ACTIVIDAD_KEY='2dtoday_actividad_v1';
+let planEnCalificacion=null;
+const respuestasAsistencia={}; /* itemId -> {asistio:boolean|null, estrellas:number} */
+
+/* Inicio de debounce */
+function debounce(fn,ms){let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>fn(...a),ms);};}
+/* Fin de debounce */
+/* Inicio de urlSeguraPD */
+function urlSeguraPD(u){const t=String(u??'').trim();return /^https?:\/\/[^\s"'<>]+$/i.test(t)?t:'';}
+/* Fin de urlSeguraPD */
+/* Inicio de leerListaLocalPD */
+function leerListaLocalPD(clave){try{const v=JSON.parse(localStorage.getItem(clave)||'[]');return Array.isArray(v)?v:[];}catch{return [];}}
+/* Fin de leerListaLocalPD */
+/* Inicio de guardarListaLocalPD */
+function guardarListaLocalPD(clave,lista){try{localStorage.setItem(clave,JSON.stringify(lista.slice(0,200)));}catch{}}
+/* Fin de guardarListaLocalPD */
+/* Inicio de workerFetchPD */
+async function workerFetchPD(ruta,opciones={}){
+  const ctrl=new AbortController();const timer=setTimeout(()=>ctrl.abort(),4500);
+  try{
+    const r=await fetch(WORKER_BASE+ruta,{...opciones,signal:ctrl.signal,
+      headers:{'Content-Type':'application/json',...(opciones.headers||{})}});
+    if(!r.ok)throw new Error('Worker '+r.status);
+    return await r.json().catch(()=>({}));
+  }finally{clearTimeout(timer);}
+}
+/* Fin de workerFetchPD */
+/* Inicio de registrarActividadPD */
+async function registrarActividadPD(accion,item){
+  const entrada={nombre:miNombreGuardado()||'Alguien',accion,itemId:String(item.id||''),
+    itemNombre:item.name||'',tipo:item.categoryLabel||item.category||'evento',
+    fecha:new Date().toISOString()};
+  guardarListaLocalPD(ACTIVIDAD_KEY,[entrada,...leerListaLocalPD(ACTIVIDAD_KEY)]);
+  try{await workerFetchPD('/actividad',{method:'POST',body:JSON.stringify(entrada)});}catch{}
+}
+/* Fin de registrarActividadPD */
+
+/* Inicio de actividadYaPreguntada */
+function actividadYaPreguntada(planId,itemId){
+  return leerListaLocalPD(ASISTENCIAS_KEY)
+    .some(a=>String(a.planId)===String(planId)&&String(a.itemId)===String(itemId));
+}
+/* Fin de actividadYaPreguntada */
+/* Inicio de planYaTermino */
+/* Un plan terminó si todas sus actividades tienen fecha/hora ya pasada. */
+function planYaTermino(pl,ahora=new Date()){
+  const stops=pl.stops||[];if(!stops.length)return false;
+  return stops.every(x=>{
+    const fecha=x.planDate||x.start_date||pl.answers?.date;
+    if(!fecha)return false;
+    const finMin=x.end??((x.start??720)+(x.duration||75));
+    const fin=new Date(`${fecha}T${fmtTime(finMin)}:00`);
+    return !isNaN(fin)&&fin<ahora;
+  });
+}
+/* Fin de planYaTermino */
+/* Inicio de abrirModalAsistencia */
+/* Modal "¿Asististe al evento? ¿Qué tal te pareció?" por actividad.
+   Sin asistencia no se califica: las estrellas se activan solo con "Sí, asistí". */
+function abrirModalAsistencia(pl){
+  const modal=$('#modalAsistencia'),lista=$('#modalAsistenciaLista');
+  if(!modal||!lista||!(pl.stops||[]).length)return;
+  planEnCalificacion=pl;
+  Object.keys(respuestasAsistencia).forEach(k=>delete respuestasAsistencia[k]);
+  lista.innerHTML=pl.stops.map((x,i)=>`
+   <div class="asistencia-item" data-item="${esc(String(x.id))}">
+    <h3>${i+1}. ${esc(x.name)}</h3>
+    <p class="note" style="margin:0">${esc(x.planDate||x.start_date||'')} ${x.start!=null?'· '+fmtTime(x.start):''}${x.venue_name?' · '+esc(x.venue_name):''}</p>
+    <p style="margin:10px 0 0;font-weight:800">¿Asististe al evento?</p>
+    <div class="asistencia-opciones" role="group" aria-label="¿Asististe a ${esc(x.name)}?">
+      <button type="button" data-asistio="si" aria-pressed="false">Sí, asistí</button>
+      <button type="button" data-asistio="no" class="no" aria-pressed="false">No fui</button>
+    </div>
+    <p style="margin:6px 0 0;font-weight:800">¿Qué tal te pareció?</p>
+    <div class="rate-asistencia" role="radiogroup" aria-label="Calificación de ${esc(x.name)} de 1 a 5 estrellas">
+      ${[1,2,3,4,5].map(n=>`<button type="button" data-star="${n}" role="radio" aria-checked="false" aria-label="${n} estrella(s)" disabled>★</button>`).join('')}
+    </div>
+   </div>`).join('');
+  lista.querySelectorAll('.asistencia-item').forEach(item=>{
+    const id=item.dataset.item;respuestasAsistencia[id]={asistio:null,estrellas:0};
+    item.querySelectorAll('[data-asistio]').forEach(b=>b.onclick=()=>{
+      const asistio=b.dataset.asistio==='si';
+      respuestasAsistencia[id].asistio=asistio;
+      if(!asistio)respuestasAsistencia[id].estrellas=0;
+      item.querySelectorAll('[data-asistio]').forEach(x=>{
+        x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b);});
+      item.querySelectorAll('[data-star]').forEach(x=>{
+        x.disabled=!asistio;
+        x.classList.toggle('on',asistio&&+x.dataset.star<=respuestasAsistencia[id].estrellas);
+        x.setAttribute('aria-checked',asistio&&+x.dataset.star===respuestasAsistencia[id].estrellas);});
+    });
+    item.querySelectorAll('[data-star]').forEach(b=>b.onclick=()=>{
+      if(respuestasAsistencia[id].asistio!==true)return; /* sin asistencia no califica */
+      respuestasAsistencia[id].estrellas=+b.dataset.star;
+      item.querySelectorAll('[data-star]').forEach(x=>{
+        x.classList.toggle('on',+x.dataset.star<=respuestasAsistencia[id].estrellas);
+        x.setAttribute('aria-checked',+x.dataset.star===respuestasAsistencia[id].estrellas);});
+    });
+  });
+  modal.hidden=false;
+  $('#modalAsistenciaGuardar').focus();
+}
+/* Fin de abrirModalAsistencia */
+/* Inicio de cerrarModalAsistencia */
+function cerrarModalAsistencia(){const m=$('#modalAsistencia');if(m)m.hidden=true;planEnCalificacion=null;}
+/* Fin de cerrarModalAsistencia */
+/* Inicio de guardarAsistenciaYCalificacion */
+/* Guarda asistencia + calificación compartida y publica al Worker con respaldo. */
+async function guardarAsistenciaYCalificacion(){
+  const pl=planEnCalificacion;if(!pl)return cerrarModalAsistencia();
+  const nombre=miNombreGuardado()||'Visitante',fecha=new Date().toISOString();
+  const asistencias=leerListaLocalPD(ASISTENCIAS_KEY);
+  const calificaciones=leerListaLocalPD(CALIFICACIONES_KEY);
+  let calificadas=0,sinResponder=0;
+  for(const x of pl.stops||[]){
+    const r=respuestasAsistencia[String(x.id)]||{asistio:null,estrellas:0};
+    if(r.asistio===null){sinResponder++;continue;}
+    const registro={planId:pl.id,itemId:String(x.id),itemNombre:x.name,
+      asistio:r.asistio,estrellas:r.asistio?r.estrellas:0,nombre,fecha};
+    const i=asistencias.findIndex(a=>String(a.planId)===String(pl.id)&&String(a.itemId)===String(x.id));
+    if(i>=0)asistencias[i]=registro;else asistencias.unshift(registro);
+    if(r.asistio&&r.estrellas>=1){
+      calificadas++;
+      calificaciones.unshift({itemId:String(x.id),itemNombre:x.name,
+        estrellas:r.estrellas,nombre,fecha});
+      try{await workerFetchPD('/calificaciones',{method:'POST',body:JSON.stringify(
+        {itemId:String(x.id),estrellas:r.estrellas,nombre})});}catch{}
+      await registrarActividadPD('calificó',x);
+    }else if(r.asistio){
+      await registrarActividadPD('asistió a',x);
+    }
+  }
+  guardarListaLocalPD(ASISTENCIAS_KEY,asistencias);
+  guardarListaLocalPD(CALIFICACIONES_KEY,calificaciones);
+  cerrarModalAsistencia();
+  toast(calificadas?`💛 ¡Gracias! Tus estrellas ya cuentan en el promedio de ${calificadas} actividad(es).`
+    :sinResponder?'Guardado. Cuando quieras, termina de contar cómo te fue.':'Guardado, ¡gracias por contar!');
+  pintarMiDia();
+}
+/* Fin de guardarAsistenciaYCalificacion */
+/* Inicio de revisarPlanesTerminados */
+/* Al abrir Perfect Day, si un plan ya pasó y no se ha preguntado, se ofrece calificar. */
+function revisarPlanesTerminados(){
+  const pendiente=leerMiDia().find(pl=>planYaTermino(pl)&&
+    (pl.stops||[]).some(x=>!actividadYaPreguntada(pl.id,x.id)));
+  if(pendiente)setTimeout(()=>{if($('#modalAsistencia')?.hidden)abrirModalAsistencia(pendiente);},900);
+}
+/* Fin de revisarPlanesTerminados */
+
+/* Inicio de pintarSlotPublicitarioPD */
+async function pintarSlotPublicitarioPD(){
+  const box=$('#slotPublicitario');if(!box)return;
+  const id=box.dataset.slot||'perfectday';let slot=null;
+  try{
+    const datos=await loadJson('espacios-publicitarios.json');
+    slot=((datos&&Array.isArray(datos.slots))?datos.slots:[]).find(x=>x&&x.id===id&&x.activo!==false);
+  }catch{}
+  if(slot&&slot.vendido&&(slot.imagen||slot.titulo)){
+    const img=urlSeguraPD(slot.imagen),url=urlSeguraPD(slot.url);
+    const contenido=`${img?`<img src="${esc(img)}" alt="${esc(slot.titulo||slot.anunciante||'Publicidad')}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`:''}
+      ${slot.titulo?`<p class="slot-titulo">${esc(slot.titulo)}</p>`:''}
+      ${slot.texto?`<p class="slot-texto">${esc(slot.texto)}</p>`:''}`;
+    box.innerHTML=url?`<a href="${esc(url)}" target="_blank" rel="noopener sponsored">${contenido}</a>`:contenido;
+  }else{
+    box.innerHTML='<p class="slot-titulo">Espacio publicitario disponible</p><a href="../legal/contacto.html">Anúnciate aquí</a>';
+  }
+}
+/* Fin de pintarSlotPublicitarioPD */
+/* Inicio de autoActualizarPerfectDay */
+/* Re-fetch no-store cada 60 s y al volver a la pestaña de los JSON que usa
+   esta página; si cambiaron y hay planes en pantalla, se repintan sin recargar. */
+const JSON_PERFECTDAY=['eventos.json','lugares.json','carreras.json','publicidad.json','escapadas.json','rutas-de-comida.json'];
+let huellaPerfectDay='';
+async function revisarCambiosPD(){
+  pintarSlotPublicitarioPD();
+  const datos=await Promise.all(JSON_PERFECTDAY.map(loadJson));
+  const huella=JSON.stringify(datos.map(d=>Array.isArray(d)?d.length:0))+
+    JSON.stringify(datos.flatMap(d=>Array.isArray(d)?d.slice(0,3).map(x=>x&&x.id):[]));
+  if(!huellaPerfectDay){huellaPerfectDay=huella;return;}
+  if(huella===huellaPerfectDay)return;
+  huellaPerfectDay=huella;
+  const resultadosVisibles=!$('#results').hidden&&state.plans.length;
+  const modalAbierto=!$('#modalAsistencia')?.hidden;
+  if(resultadosVisibles&&!modalAbierto)$('#pdForm').requestSubmit();
+}
+function autoActualizarPerfectDay(){
+  revisarCambiosPD();
+  setInterval(()=>{if(!document.hidden)revisarCambiosPD();},60000);
+  document.addEventListener('visibilitychange',debounce(()=>{if(!document.hidden)revisarCambiosPD();},300));
+}
+/* Fin de autoActualizarPerfectDay */
+/* Inicio de initPerfectDayV19 */
+(function initPerfectDayV19(){
+  pintarSlotPublicitarioPD();
+  autoActualizarPerfectDay();
+  revisarPlanesTerminados();
+  $('#modalAsistenciaCerrar')?.addEventListener('click',cerrarModalAsistencia);
+  $('#modalAsistenciaGuardar')?.addEventListener('click',guardarAsistenciaYCalificacion);
+  $('#modalAsistencia')?.addEventListener('click',e=>{if(e.target.id==='modalAsistencia')cerrarModalAsistencia();});
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&!$('#modalAsistencia')?.hidden)cerrarModalAsistencia();});
+})();
+/* Fin de initPerfectDayV19 */

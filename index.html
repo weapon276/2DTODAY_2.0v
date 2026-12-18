@@ -30,6 +30,9 @@
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
+<link rel="preload" href="logo.png" as="image">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.css" rel="stylesheet">
@@ -84,7 +87,8 @@
     
     <div class="search-field">
       <span class="ms">search</span>
-      <input type="text" id="searchInput" placeholder="Buscar evento, lugar..." oninput="onSearchInput()" autocomplete="off">
+      <input type="text" id="searchInput" placeholder="Buscar evento, lugar..." oninput="onSearchInput()" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="searchResults" aria-autocomplete="list">
+      <div class="search-results" id="searchResults" role="listbox" aria-label="Resultados de búsqueda" hidden></div>
     </div>
     
     <button class="gps-button" onclick="searchNearMe()" id="gpsButtonSidebar">
@@ -214,9 +218,37 @@
     <button class="icon-btn" onclick="toggleTheme()" aria-label="Cambiar tema" id="themeBtn"><span class="ms" id="themeIcon">dark_mode</span></button>
 <button class="icon-btn" onclick="toggleFavoritesView()" aria-label="Ver mis favoritos" id="favViewBtn" title="Mis Favoritos"><span class="ms">favorite</span></button>
     <button class="icon-btn" onclick="toggleDateFilterPanel(event)" aria-label="Filtrar por fecha" id="optionsBtn"><span class="ms">tune</span></button>
+    <button class="icon-btn" onclick="toggleActividadPanel(event)" aria-label="Actividad reciente" aria-haspopup="true" aria-expanded="false" aria-controls="actividadPanel" id="actividadBtn" title="Actividad"><span class="ms">notifications</span></button>
     <a class="icon-btn" href="cuenta/" aria-label="Mi cuenta" title="Mi cuenta"><span class="ms">account_circle</span></a>
   </div>
 </header>
+
+<!-- Inicio de feed de actividad (campanita) -->
+<div class="actividad-panel" id="actividadPanel" role="region" aria-label="Actividad reciente">
+  <div class="actividad-panel-header">
+    <div class="actividad-panel-title"><span class="ms fill">notifications</span><span>Actividad</span></div>
+    <button class="actividad-panel-close" onclick="toggleActividadPanel()" aria-label="Cerrar actividad"><span class="ms">close</span></button>
+  </div>
+  <div class="actividad-list" id="actividadList" aria-live="polite"><p class="actividad-empty">Cargando actividad…</p></div>
+</div>
+<!-- Fin de feed de actividad -->
+
+<!-- Inicio de barra cerca de mí (radio 5 km) -->
+<div class="near-me-bar" id="nearMeBar" role="status" aria-live="polite" hidden>
+  <span class="ms fill">my_location</span>
+  <span id="nearMeText">Cerca de ti · radio de 5 km</span>
+  <button type="button" class="near-me-clear" onclick="quitarCercaDeMi()" aria-label="Quitar radio de 5 km"><span class="ms">close</span>Quitar radio</button>
+</div>
+<!-- Fin de barra cerca de mí -->
+
+<!-- Inicio de letrero y espacio publicitario del mapa -->
+<div class="mapa-ads-stack" id="mapaAdsStack">
+  <div class="mapa-banner-slot" id="mapaBannerSlot" aria-label="Espacio publicitario del mapa"></div>
+  <button type="button" class="anunciate-mapa" id="anunciateMapaBtn" onclick="openAdsModal()">
+    <span class="ms fill">campaign</span><span>¿Tienes un negocio? Anúnciate con nosotros</span>
+  </button>
+</div>
+<!-- Fin de letrero y espacio publicitario del mapa -->
 
 <div class="festive-banner" id="festiveBanner">
   <span class="ms fill" id="festiveBannerIcon">celebration</span>

@@ -544,3 +544,100 @@ JSON publicitarios: `escapadas.json` y `rutas-de-comida.json` siguen `[]` en pro
   `maxBounds` y `minZoom:4` para alejar y moverse a otra parte de
   Jalisco en celular y computadora, con sidebar abierta y cerrada.
 - Service worker **v17**: Ctrl+Shift+R la primera vez.
+
+## v18 (2026-12-18) — Errores de consola y carrera de ejemplo visible
+
+- **Service worker v18:** ya no aparece `Failed to execute 'put' on 'Cache': Partial response (status code 206) is unsupported`. Solo se cachean respuestas completas **200**; las peticiones con header `Range` y el video/audio (p. ej. `logo.mp4`) van directo a red y nunca a caché. Todo `cache.put` va envuelto en try/catch. Haz **Ctrl+Shift+R** la primera vez para tomar el sw v18.
+- **Carrera de ejemplo visible:** la demo de Chapultepec se movió al **domingo 2026-12-20 07:00–10:00** (`CARRERA-EJEMPLO-CHAPULTEPEC-2026-12-20`) y, por ser ejemplo/demo, la app la muestra siempre como **Próxima** en Todas y en Carreras (línea punteada, pin A/meta, detalle con tramos y badge Demo), sin que el filtro Hoy la esconda. Las carreras reales pasadas sí se siguen ocultando; el Circuito de las Estaciones quedó histórico sin ruta inventada.
+- **MapLibre sin null numérico:** coordenadas de carreras, tramos, rutas de comida, ruta en el mapa y Perfect Day se validan antes de crear capas; ningún `null`/`""` llega a una propiedad numérica. El estilo base se limpia de `null` en paint/layout/minzoom/maxzoom.
+- Los mensajes `content.452ac7d6.js false/undefined/Object` son de una extensión del navegador, no de 2DTODAY.
+
+---
+
+## v19 (2026-12-18): bazares, ciudades, reseñas, actividad, URLs limpias
+
+### Qué cambió
+- **Icono Monumentos**: `account_balance` en categoría, pines, tarjetas y submenú.
+- **JSON auto-actualizable sin cerrar la PWA**: la app pide los JSON de datos con `no-store`, revisa cada 60 s y al volver a la pestaña; si un JSON cambió, repinta lista y mapa conservando filtros y cámara. El service worker v19 sirve los JSON network-first. Actualiza el archivo en tu hosting y se refleja solo.
+- **Categoría exclusiva**: al elegir una categoría (Museos, Carreras, Bazares…) el mapa muestra solo eso. `events-scroll` sigue mostrando solo `publicidad.json`.
+- **Búsqueda**: al tocar un resultado, el mapa vuela a su pin, lo resalta con pulso y abre el detalle.
+- **Buscar cerca de mí**: radio de **5 km** con círculo en el mapa, resultados ordenados por distancia y distancia en cada tarjeta; si no hay nada en 5 km lo dice claro. Botón «Quitar radio» para salir.
+- **Optimización PWA**: imágenes `loading=lazy` + `decoding=async`, debounce en búsqueda/filtros, pines que no se recrean si nada cambió, preconnect/preload, iconos PWA a su tamaño real (192/512, antes pesaban ~1 MB cada uno).
+- **URLs limpias, sin `dist-seo`**: `hoy/`, `fin-de-semana/`, `conciertos/`, `bazares/`, `<id-del-evento>/` también en Laragon y GitHub Pages. Canonical sigue `https://www.2dtoday.com.mx/<id>/`.
+- **Header claro** (logo + 2DTODAY/Eventos en Guadalajara + Hoy, Fin de semana, Conciertos, Bazares, Perfect Day rosa, Gastronomía) en hubs, páginas de evento, Perfect Day, Gastronomía y Cuenta. Tarjetas de eventos en hubs con foto, chip de horario y «Ver más →».
+
+### bazares.json (nuevo)
+Como `carreras.json` pero zona de bazar/tianguis: `streets` de calle X a calle XX con coordenadas `[[lng,lat],...]`, `zone` Polygon que se marca en el mapa, `tipo` bazar|tianguis, `dias`, `horario`, pin y detalle. Plantilla completa en `bazares.plantilla.json`. Hoy trae **1 solo ejemplo marcado DEMO** (no es un bazar real); reemplázalo por bazares reales verificados.
+
+### ciudades.json (selector fácil)
+Solo se muestran las ciudades con `"enabled": true`. Para habilitar Monterrey/CDMX/Edomex pon `enabled:true` y carga sus datos; para agregar ciudad o país copia una ficha con `centro:[lng,lat]`, `zoom`, `pais` y `paisCodigo`. Las deshabilitadas no aparecen ni filtran.
+
+### Espacios publicitarios propios (para rentar, ajenos a AdSense)
+Se configuran en `espacios-publicitarios.json`: pon `vendido:true`, `anunciante`, `titulo`, `imagen`, `url` y `texto`. Sin vender se ve «Espacio publicitario disponible / Anúnciate aquí». No ocupan ni tapan los espacios de Google AdSense, que se respetan aparte.
+
+| Slot | Dónde | Tamaño de imagen | Formato/peso recomendado |
+|---|---|---|---|
+| `mapa-banner` | Mapa principal | **320×100 px** (se ve bien también 640×200 @2x) | JPG/WebP/PNG ≤ 100 KB |
+| `hub-superior` | Hoy/Fin de semana/Conciertos/Bazares, arriba | **728×90 px** | JPG/WebP/PNG ≤ 150 KB |
+| `hub-tarjeta` | Dentro de la rejilla de tarjetas | **300×250 px** | JPG/WebP/PNG ≤ 120 KB |
+| `hub-lateral` | Lateral en computadora | **300×600 px** | JPG/WebP/PNG ≤ 200 KB |
+| `detalle-evento` | Página de cada evento/lugar/bazar | **300×250 px** | JPG/WebP/PNG ≤ 120 KB |
+| `perfectday` | Perfect Day | **728×90 px** | JPG/WebP/PNG ≤ 150 KB |
+| `gastronomia` | Gastronomía | **300×250 px** | JPG/WebP/PNG ≤ 120 KB |
+| `cuenta` | Mi cuenta | **728×90 px** | JPG/WebP/PNG ≤ 150 KB |
+| `movil-inferior` | Barra inferior móvil | **320×50 px** (640×100 @2x) | JPG/WebP/PNG ≤ 60 KB |
+| `social` | Compartir/redes del anunciante | **1200×628 px** | JPG/PNG ≤ 300 KB |
+
+Reglas: imagen al tamaño exacto o al doble para pantallas retina, texto legible en móvil, sin parpadeos, enlace `https://` del anunciante.
+
+### Negocios, reseñas, calificaciones y campanita
+- **Negocio tipo Google Maps**: en `rutas-de-comida.plantilla.json` (ruta y paradas) van `hours` por día (`"lunes":"09:00-18:00"`), `dias`, `telefono`, `whatsapp`, `web`, `redes`. La app calcula **Abierto ahora / Cerrado** sola.
+- **Gastronomía**: puntuación, comentarios y fotos visibles; las estrellas de cada usuario **sí influyen** en el promedio general (ponderado con el rating editorial). Fotos por enlace directo; la foto elegida del teléfono se previsualiza en el dispositivo (subida pública requiere storage, p. ej. R2, a futuro).
+- **Calificar eventos/museos/lugares**: solo estrellas, sin comentario, y **solo tras asistir**: GPS dentro de ~300 m en la ventana del evento, o modal de Perfect Day «¿Asististe al evento? ¿Qué tal te pareció?». Sin asistencia no se puede calificar.
+- **Campanita** entre calendario y cuenta: feed translúcido «X asistió a Y / va a asistir a Y / calificó Y».
+- **Público real entre usuarios**: reseñas, calificaciones y actividad se guardan en tu Worker de Cloudflare (`cloudflare/`, endpoints `/resenas`, `/calificaciones`, `/actividad`, mismo KV, sin secreto nuevo). **Hay que desplegar el Worker actualizado** (`cd cloudflare && npx wrangler deploy`) para que lo vea todo el mundo; mientras tanto funciona en cada dispositivo con localStorage, sin romperse. Sin login, nombre opcional.
+
+### Seguridad y F12 (honesto)
+El código de una página web **no se puede ocultar** de F12: el navegador necesita descargarlo para mostrarla, y bloquear F12/clic derecho no protege nada y espanta usuarios. Lo que sí está hecho: **ninguna clave ni secreto en el cliente** (VAPID privada y demás solo en Cloudflare/Vercel), sin `console.log` sensibles, sin source maps, reseñas/actividad validadas y sanitizadas en app y Worker, y headers de seguridad en `vercel.json` (CSP en modo Report-Only para revisar consola antes de imponerla, nosniff, Referrer-Policy, Permissions-Policy). Recuerda rotar las claves viejas de Google/Ticketmaster que estuvieron en el HTML original.
+
+## v20 (2026-12-18): arquitectura optimizada y escalable, cero carpetas por evento
+
+Alan corrigió la v19: una carpeta por cada link genera miles de carpetas si
+crecen los eventos. La v20 lo elimina por completo.
+
+**Antes / después:** 553 carpetas en la raíz y 1,313 archivos → **16 carpetas
+fijas** (hoy, fin-de-semana, conciertos, bazares, perfectday, gastronomia,
+cuenta, legal, js, styles, api, cloudflare, scripts, public, evento, data;
+más `.github` oculta) y **91 archivos**. Las 692 fichas (533 eventos, 155
+lugares, 2 carreras, 1 bazar demo, 1 publicidad) ya no son carpetas.
+
+**Cómo funciona:**
+- **Vercel producción:** `www.2dtoday.com.mx/<id>/` se reescribe a una sola
+  función, `api/evento.js`, que lee los JSON y devuelve HTML completo
+  server-rendered (title, meta description, canonical
+  `https://www.2dtoday.com.mx/<id>/`, OG/Twitter, JSON-LD, contenido
+  editorial, header claro imagen 1, espacio propio y bloque AdSense
+  respetados). Id inexistente = 404 real. Caché de borde 5 min con
+  revalidación en segundo plano. Google y AdSense ven página real por id
+  sin ningún archivo por evento.
+- **Laragon / GitHub Pages (sin servidor):** Más Detalles y Compartir
+  enlazan a la única plantilla `evento/?id=<id>` dentro de la subruta real
+  (`https://localhost/2d2.0/evento/?id=...`,
+  `weapon276.github.io/cintia/evento/?id=...`), que lee los JSON y pinta la
+  misma ficha. El canonical sigue siendo `www.2dtoday.com.mx/<id>/`.
+- **Un solo render:** `js/detalle.js` lo comparten la función de Vercel y la
+  plantilla local; ahí vive también el índice que asigna el id único de cada
+  ficha entre todas las colecciones (mismo orden histórico: ningún link de
+  evento ya compartido cambia; lugares/carreras/bazares/publicidad ahora
+  también viven en `/<id>/`, y los enlaces viejos `/lugares/<id>/`,
+  `/carreras/<id>/`, etc. siguen resolviendo por rewrite).
+- **Hubs:** solo 4 carpetas fijas (`hoy/`, `fin-de-semana/`, `conciertos/`,
+  `bazares/`), tarjetas imagen 3 enlazando a `../evento/?id=<id>`.
+- **Generador:** `scripts/generar-paginas-seo.py` ya no crea carpetas por id;
+  solo regenera hubs, `sitemap.xml` (705 URLs listando `/<id>/` desde los
+  JSON), `robots.txt` y `ads.txt`, y limpia carpetas generadas viejas.
+- **Escalar a 20 mil eventos = editar `eventos.json`** y correr
+  `python3 scripts/generar-paginas-seo.py` para sitemap/hubs. Cero carpetas
+  nuevas, mismo zip ligero.
+- Service worker **v20** (precache solo shell + `evento/index.html` +
+  `js/detalle.js`, nunca páginas por evento). Haz Ctrl+Shift+R la primera vez.

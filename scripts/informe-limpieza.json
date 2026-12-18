@@ -1,0 +1,35 @@
+{
+  "eliminados_sin_fecha_valida": 445,
+  "eliminados_fuera_jalisco": 266,
+  "eliminados_sin_coordenadas_jalisco": 685,
+  "eliminados_duplicados": 126,
+  "lugares_sin_coordenadas": 3,
+  "lugares_duplicados": 1,
+  "eventos_original": 2055,
+  "eventos_limpios": 533,
+  "eventos_por_categoria": {
+    "events": 311,
+    "stadium": 10,
+    "theatre": 155,
+    "festival": 5,
+    "museum": 49,
+    "movie_theater": 3
+  },
+  "eventos_por_ciudad": {
+    "Guadalajara": 311,
+    "Zapopan": 221,
+    "Tlaquepaque": 1
+  },
+  "eventos_rango_fechas": [
+    "2026-01-01",
+    "2027-11-10"
+  ],
+  "lugares_original": 118,
+  "lugares_limpios": 114,
+  "lugares_por_categoria": {
+    "library": 25,
+    "monument": 58,
+    "museum": 30,
+    "theatre": 1
+  }
+}

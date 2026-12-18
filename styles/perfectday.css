@@ -74,3 +74,37 @@ footer{text-align:center;color:#71717A;padding:28px}footer a{color:#1D6A5E;font-
 select{width:100%;margin-top:7px;padding:13px;border:1px solid #D4D4D8;border-radius:12px;font:inherit;background:#fff}
 @media(max-width:700px){.grupo-grid,.date-range{grid-template-columns:1fr}.top-nav{justify-content:flex-start}.pd-header{flex-wrap:wrap;gap:8px}.edit-stop{grid-template-columns:1fr}.edit-stop .tools{justify-content:flex-start}}
 :focus-visible{outline:3px solid #2979FF;outline-offset:2px}
+
+/* Inicio de estilos v19 compartidos: header imagen 1, letrero, slot y modal de asistencia */
+.top-nav a.nav-rosa{background:#E91E63;color:#fff}
+.top-nav a.nav-rosa:hover{background:#C2185B;color:#fff}
+.top-nav a.active.nav-rosa{background:#E91E63;color:#fff;box-shadow:0 0 0 3px rgba(233,30,99,.25)}
+.anunciate-negocio{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:#fff;border:2px dashed #F5B027;border-radius:20px;padding:18px 20px;margin:22px 0}
+.anunciate-negocio p{margin:0;font-weight:700}
+.anunciate-negocio .ms{color:#E91E63;vertical-align:-4px}
+.slot-publicitario{background:#FEF8E7;border:1px dashed #F5B027;border-radius:20px;padding:20px;text-align:center;margin:0 0 22px}
+.slot-publicitario .slot-titulo{margin:0 0 6px;font-weight:900;color:#854D0E}
+.slot-publicitario a{color:#E91E63;font-weight:900}
+.slot-publicitario img{max-width:100%;height:auto;border-radius:12px}
+.slot-publicitario .slot-texto{color:#52525B;margin:8px 0 0}
+.modal-asistencia{position:fixed;inset:0;z-index:60;background:rgba(24,24,27,.55);display:grid;place-items:center;padding:16px}
+.modal-asistencia[hidden]{display:none}
+.modal-asistencia-caja{background:#FDFBF7;border-radius:24px;max-width:620px;width:100%;max-height:88vh;overflow:auto;padding:clamp(20px,4vw,32px);box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.modal-asistencia-caja h2{font-size:clamp(22px,4vw,30px)}
+.asistencia-item{background:#fff;border:1px solid #E4E4E7;border-radius:16px;padding:16px;margin:12px 0}
+.asistencia-item h3{margin:0 0 4px;font-size:17px}
+.asistencia-opciones{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.asistencia-opciones button{border:2px solid #E4E4E7;background:#fff;border-radius:999px;padding:9px 18px;font:inherit;font-weight:900;cursor:pointer}
+.asistencia-opciones button.on{border-color:#10B981;background:#ECFDF5;color:#065F46}
+.asistencia-opciones button.on.no{border-color:#E91E63;background:#FCE4EC;color:#880E4F}
+.rate-asistencia{display:flex;gap:4px;align-items:center}
+.rate-asistencia button{border:0;background:none;font-size:34px;color:#D4D4D8;cursor:pointer;padding:2px;line-height:1}
+.rate-asistencia button.on{color:#F5B027}
+.rate-asistencia button:disabled{opacity:.35;cursor:not-allowed}
+.modal-asistencia-acciones{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.modal-asistencia-acciones .want{width:auto;flex:1 1 200px;margin:0}
+.modal-asistencia-acciones .btn-sec{flex:1 1 140px}
+.btn-terminado{border:2px solid #10B981;background:#ECFDF5;color:#065F46;border-radius:14px;padding:13px 18px;font:inherit;font-weight:900;cursor:pointer;width:100%}
+.btn-terminado:hover{background:#D1FAE5}
+@media(max-width:560px){.top-nav{justify-content:flex-start}.anunciate-negocio{justify-content:center;text-align:center}}
+/* Fin de estilos v19 compartidos */
