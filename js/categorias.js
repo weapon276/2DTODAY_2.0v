@@ -6,6 +6,13 @@
    festival). Ver MAPEO-CATEGORIAS.md.
    Grupos: General, Cultura, Aire libre, Entretenimiento.
    "all" es solo un filtro, no una categoría de dato. */
+/* Inicio de icono de boliche SVG (v22) */
+/* Bola con agujeros + pino, dibujado en SVG inline: se ve igual en
+   cualquier navegador, sin depender de que la fuente de iconos traiga
+   la ligadura. currentColor hereda el color de la categoría/pin. */
+export const ICONO_BOLICHE_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M2.6 16.2a5.4 5.4 0 1 0 10.8 0 5.4 5.4 0 1 0-10.8 0ZM6.1 13.7a1.05 1.05 0 1 0 2.1 0 1.05 1.05 0 1 0-2.1 0ZM9.2 15.2a1.05 1.05 0 1 0 2.1 0 1.05 1.05 0 1 0-2.1 0ZM6.9 17.3a1.05 1.05 0 1 0 2.1 0 1.05 1.05 0 1 0-2.1 0Z"/><path d="M16.9 2.4c1.8 0 2.9 1.3 2.9 3 0 1.1-.5 1.9-.9 2.7-.4.7-.7 1.4-.7 2.4l.8 5.1c.2 1.6-.9 3-2.5 3h-.2c-1.6 0-2.7-1.4-2.5-3l.8-5.1c0-1-.3-1.7-.7-2.4-.4-.8-.9-1.6-.9-2.7 0-1.7 1.1-3 2.9-3h1Z"/></svg>`;
+/* Fin de icono de boliche SVG (v22) */
+
 export const CATEGORIES = {
   all:            { color: "#1D6A5E", bg: "#E6F2F0", icon: "explore",          label: "Todas",                group: "General" },
   events:         { color: "#E91E63", bg: "#FCE4EC", icon: "event",            label: "Eventos",              group: "General" },
@@ -23,7 +30,10 @@ export const CATEGORIES = {
   movie_theater:  { color: "#fffaaa", bg: "#FFFDE7", icon: "theaters",         label: "Cines Alternativos",     group: "Entretenimiento" },
   stadium:        { color: "#008080", bg: "#FEE2E2", icon: "stadium",          label: "Estadios",             group: "Entretenimiento" },
   amusement_park: { color: "#801459", bg: "#FCE4EC", icon: "attractions",      label: "Centro de Diversiones", group: "Entretenimiento" },
-  bowling_alley:  { color: "#228b22", bg: "#E6FCF5", icon: "sports_bowling",   label: "Boliches",             group: "Entretenimiento" },
+  /* Boliches (v22): SVG propio, nunca ligadura de fuente. La ligadura
+     anterior no renderizaba en el navegador de Alan y se veía el texto
+     del nombre del icono en la pastilla. */
+  bowling_alley:  { color: "#228b22", bg: "#E6FCF5", icon: "", iconSvg: ICONO_BOLICHE_SVG, label: "Boliches", group: "Entretenimiento" },
   dance:          { color: "#f7b2dc", bg: "#FDF2F8", icon: "music_note",       label: "Danza & Baile",          group: "Entretenimiento" },
   parade:         { color: "#9d6306", bg: "#FFEDD5", icon: "festival",         label: "Desfiles",             group: "Entretenimiento" },
   circus:         { color: "#cca300", bg: "#FEF9C3", icon: "festival",         label: "Circos",               group: "Entretenimiento" },
@@ -40,3 +50,15 @@ export const GROUPS = ["General", "Cultura", "Aire libre", "Entretenimiento"];
 /* Inicio de catOf */
 export function catOf(key) { return CATEGORIES[key] || CATEGORIES.events; }
 /* Fin de catOf */
+
+/* Inicio de iconoCategoriaHTML */
+/* Único render de icono de categoría: SVG propio si la categoría lo
+   trae (Boliches), si no la ligadura Material Symbols. Así ningún
+   nombre de icono puede verse como texto en pastilla/pin/tarjeta. */
+export function iconoCategoriaHTML(cat, clase = "ms", estilo = "", id = "") {
+  const style = estilo ? ` style="${estilo}"` : "";
+  const idAttr = id ? ` id="${id}"` : "";
+  if (cat?.iconSvg) return `<span class="${clase} icono-svg"${idAttr} aria-hidden="true"${style}>${cat.iconSvg}</span>`;
+  return `<span class="${clase}"${idAttr} aria-hidden="true"${style}>${cat?.icon || "event"}</span>`;
+}
+/* Fin de iconoCategoriaHTML */

@@ -379,8 +379,8 @@ Nada publicado.
   («¿Tienes un negocio? Anúnciate con nosotros»). Fuera el botón de la
   sidebar y el placeholder del banner del mapa (el slot solo se pinta
   si está vendido). En hubs/secciones un solo letrero por página.
-- **Boliches** con icono `sports_bowling` (bola/pinos) en categoría,
-  pin, tarjeta y submenú.
+- **Boliches** con icono de bola/pinos en categoría, pin, tarjeta
+  y submenú (en v22 pasó a SVG propio, ver abajo).
 - **Memoriales ya no se carga**: categoría quitada de menú/filtros/mapa.
   Monumentos sigue con `account_balance`.
 - **Parques** en verde vivo `#2F9E44` (antes `#a8e0a8`), distinto de
@@ -397,3 +397,32 @@ Nada publicado.
   `prefers-reduced-motion`.
 - Service worker **v21** (Ctrl+Shift+R la primera vez). Sin carpeta por
   evento: 16 carpetas fijas, igual que la v20.
+
+## v22 (21 dic 2026) — icono de boliche, pines y guiño
+
+- **Boliches con SVG propio** (bola con agujeros + pino), inline y
+  reutilizable (`iconoCategoriaHTML` en `js/categorias.js`, mismo SVG en
+  `js/detalle.js`): pastilla, submenú, pin, tarjeta, búsqueda y ficha.
+  Ya no depende de la ligadura de la fuente de iconos, que en el
+  navegador de Alan se veía como texto «_BOING».
+- **Pines fijos sobre su coordenada a todo zoom**: la causa del
+  desplazamiento en fila era `.pin{position:relative}` (v21), que
+  pisaba el `position:absolute` de `.maplibregl-marker` y dejaba los
+  pines en el flujo del documento. Ahora la raíz del pin es solo el
+  ancla que MapLibre posiciona (absoluta, tamaño fijo, `anchor:'center'`,
+  `offset:[0,0]`, sin transform ni animación propios); la forma de gota
+  y su rotación viven en el hijo `.pin-cuerpo`.
+- **Guiño visible**: se dispara después de que el splash se oculta
+  (antes quedaba detrás de él), se asoma 52 px y regresa una vez,
+  abierta o cerrada, sin que lo cancele un toque de arranque y
+  respetando `prefers-reduced-motion`.
+- **Consola sin «Expected number, found null»**: la causa era la capa
+  `building-3d` del estilo base (`["get","render_height"]` sin dato =
+  null). `js/map-style.js` envuelve toda propiedad numérica `["get",…]`
+  en `["coalesce",["to-number",…],0]`.
+- **Rendimiento en Todas**: ya no se crean hasta 500 marcadores DOM;
+  solo pines del viewport con tope según zoom (120/220/320),
+  repintado con throttle al terminar el gesto y anillo de «hoy» sin
+  animación en decenas de pines.
+- Service worker **v22** (Ctrl+Shift+R la primera vez). Sin carpeta por
+  evento: 16 carpetas fijas, igual que la v20/v21.

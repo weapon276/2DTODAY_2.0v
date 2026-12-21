@@ -59,12 +59,26 @@ ICONOS = {
     "library": "local_library", "art_gallery": "palette", "park": "park",
     "movie_theater": "movie", "aquarium": "water",
     "amusement_park": "attractions", "stadium": "stadium",
-    "bowling_alley": "sports_bowling", "dance": "music_note",
+    "dance": "music_note",
     "theatre": "theater_comedy", "bazar": "storefront",
     "carrera": "directions_run", "ruta-de-comida": "restaurant",
     "escapada": "explore", "events": "event", "festival": "celebration",
     "church": "church", "zoo": "pets",
 }
+# v22: Boliches con SVG propio (la ligadura de fuente se veía como texto).
+ICONO_BOLICHE_SVG = """<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M2.6 16.2a5.4 5.4 0 1 0 10.8 0 5.4 5.4 0 1 0-10.8 0ZM6.1 13.7a1.05 1.05 0 1 0 2.1 0 1.05 1.05 0 1 0-2.1 0ZM9.2 15.2a1.05 1.05 0 1 0 2.1 0 1.05 1.05 0 1 0-2.1 0ZM6.9 17.3a1.05 1.05 0 1 0 2.1 0 1.05 1.05 0 1 0-2.1 0Z"/><path d="M16.9 2.4c1.8 0 2.9 1.3 2.9 3 0 1.1-.5 1.9-.9 2.7-.4.7-.7 1.4-.7 2.4l.8 5.1c.2 1.6-.9 3-2.5 3h-.2c-1.6 0-2.7-1.4-2.5-3l.8-5.1c0-1-.3-1.7-.7-2.4-.4-.8-.9-1.6-.9-2.7 0-1.7 1.1-3 2.9-3h1Z"/></svg>"""
+
+
+def icono_html(categoria):
+    """Icono de categoría: SVG para Boliches, ligadura para el resto."""
+    if texto(categoria).lower() == "bowling_alley":
+        return (f'<span class="material-symbols-rounded icono-cat icono-svg" '
+                f'aria-hidden="true">{ICONO_BOLICHE_SVG}</span>')
+    icono = ICONOS.get(texto(categoria).lower(), "event")
+    return (f'<span class="material-symbols-rounded icono-cat" '
+            f'aria-hidden="true">{icono}</span>')
+
+
 HOY = datetime.now(ZoneInfo("America/Mexico_City")).date()
 
 
@@ -188,7 +202,7 @@ main{max-width:1120px;margin:0 auto;padding:24px 20px 48px}
 h1{font-size:1.7rem;line-height:1.25;margin:.4em 0}h2{color:#1D6A5E;margin-top:1.6em}
 .chip{display:inline-block;background:#F5B027;color:#18181B;font-weight:700;font-size:.8rem;padding:3px 10px;border-radius:999px}
 .chip.horario{background:#1D6A5E;color:#fff}.chip.demo{background:#18181B;color:#F5B027}
-.icono-cat{font-size:1.05rem;vertical-align:-3px}
+.icono-cat{font-size:1.05rem;vertical-align:-3px}.icono-svg{display:inline-grid;place-items:center;line-height:0}.icono-svg svg{width:1em;height:1em;display:block;fill:currentColor}.card-media .placeholder .icono-svg{font-size:2.2rem}
 .tarjetas{display:grid;gap:18px;margin:18px 0;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
 .card{background:#fff;border:1px solid #eee5d3;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 2px 10px rgba(24,24,27,.05)}
 .card-media{position:relative;aspect-ratio:16/9;background:linear-gradient(135deg,#1D6A5E,#10B981)}
@@ -293,12 +307,11 @@ def tarjeta(info):
     if not chip:
         chip = texto(item.get("horario")) or ", ".join(
             texto(d) for d in (item.get("dias") or []) if texto(d))
-    icono = ICONOS.get(texto(item.get("category")).lower(), "event")
     media = (f'<img src="{html.escape(imagen, quote=True)}" '
              f'alt="{html.escape(nombre, quote=True)}" loading="lazy" decoding="async">'
              if imagen else
-             f'<div class="placeholder"><span class="material-symbols-rounded" '
-             f'aria-hidden="true">{icono}</span><span>2DTODAY</span></div>')
+             f'<div class="placeholder">{icono_html(item.get("category"))}'
+             f'<span>2DTODAY</span></div>')
     datos = [x for x in (texto(item.get("venue_name")),
                          texto(item.get("venue_city") or item.get("ciudad")),
                          texto(item.get("categoryLabel") or item.get("categoriaLabel"))) if x]
@@ -310,7 +323,7 @@ def tarjeta(info):
     return f"""<article class="card">
 <div class="card-media">{media}{chip_html}</div>
 <div class="card-cuerpo">
-<p><span class="material-symbols-rounded icono-cat" aria-hidden="true">{icono}</span> <span class="chip">{html.escape(texto(item.get("categoryLabel") or item.get("categoriaLabel")) or "Evento")}</span> {marcas}</p>
+<p>{icono_html(item.get("category"))} <span class="chip">{html.escape(texto(item.get("categoryLabel") or item.get("categoriaLabel")) or "Evento")}</span> {marcas}</p>
 <h3><a href="{html.escape(enlace, quote=True)}">{html.escape(nombre)}</a></h3>
 <ul class="datos-lista">{''.join(f'<li>{html.escape(d)}</li>' for d in datos)}</ul>
 <p class="precio">{html.escape(texto(item.get("price")) or "Precio sin publicar")}</p>

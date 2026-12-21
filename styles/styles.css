@@ -3070,13 +3070,67 @@ body.sidebar-open .mapa-ads-stack{left:416px}
 .pin.sponsored-ad{z-index:25}
 /* Fin de pines encima de rutas y zonas (v21) */
 
-/* Inicio de guiño de la pestañita al abrir (v21) */
-/* Se asoma 40 px y regresa en ~900 ms; el estado final no cambia. */
-body.sidebar-guino-cerrada .sidebar{transform:translateX(calc(-105% + 40px))!important;visibility:visible!important;pointer-events:none!important}
-body.sidebar-guino-cerrada .sidebar-handle{left:40px}
-body.sidebar-guino-abierta .sidebar{transform:translateX(-40px)!important}
-body.sidebar-guino-abierta .sidebar-handle{left:calc(min(400px,92vw) - 40px)}
+/* Inicio de guiño de la pestañita al abrir (v22) */
+/* Se asoma 52 px, se queda un instante y regresa (~1.4 s en total).
+   Especificidad alta + !important para que ninguna regla de sidebar
+   abierta/cerrada lo pise; el estado final no cambia. El JS lo dispara
+   DESPUÉS de que el splash se oculta (antes quedaba detrás de él). */
+body.sidebar-guino-cerrada #sidebar.sidebar{transform:translateX(calc(-105% + 52px))!important;visibility:visible!important;pointer-events:none!important;transition:transform .45s var(--ease-emphasized),visibility .45s!important}
+body.sidebar-guino-cerrada #sidebarHandle.sidebar-handle{left:52px!important;background:var(--primary)!important;color:#fff!important}
+body.sidebar-guino-abierta #sidebar.sidebar{transform:translateX(-52px)!important;transition:transform .45s var(--ease-emphasized)!important}
+body.sidebar-guino-abierta #sidebarHandle.sidebar-handle{left:calc(min(400px,92vw) - 52px)!important;background:var(--primary)!important;color:#fff!important}
 @media (prefers-reduced-motion: reduce){
-  body.sidebar-guino-cerrada .sidebar,body.sidebar-guino-abierta .sidebar{transform:none!important}
+  body.sidebar-guino-cerrada #sidebar.sidebar,body.sidebar-guino-abierta #sidebar.sidebar{transform:none!important}
 }
-/* Fin de guiño de la pestañita al abrir (v21) */
+/* Fin de guiño de la pestañita al abrir (v22) */
+
+
+/* ===== v22: pines fijos sobre su coordenada + icono SVG =====
+   Inicio de raíz de pin sin transform (v22)
+   Causa del desplazamiento en fila al zoom: .pin{position:relative}
+   (v21) pisaba el position:absolute de .maplibregl-marker, los pines
+   quedaban en el flujo del documento uno tras otro y MapLibre les
+   sumaba su translate de cada frame. Además la rotación de gota iba
+   en la raíz que MapLibre posiciona. Ahora la raíz es solo el ancla:
+   absoluta, tamaño fijo, sin transform ni animación propios; la
+   forma/rotación vive en el hijo .pin-cuerpo y el pulso en ::after. */
+.maplibregl-marker.pin,.maplibregl-marker.food-stop-pin,.maplibregl-marker.map-route-pin,.maplibregl-marker.pin-salida,.maplibregl-marker.pin-meta{position:absolute!important;top:0!important;left:0!important;margin:0!important;animation:none!important}
+.pin,.food-stop-pin,.map-route-pin{display:block;border:none;box-shadow:none;background:transparent}
+.pin-cuerpo{width:100%;height:100%;display:grid;place-items:center;border:2px solid #fff;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);box-shadow:var(--shadow-2);color:#fff;font-weight:800;overflow:hidden}
+.pin.lugar .pin-cuerpo,.pin-salida .pin-cuerpo,.pin-meta .pin-cuerpo,.food-stop-pin .pin-cuerpo,.map-route-pin .pin-cuerpo{border-radius:50%;transform:none}
+.pin-cuerpo .ms{transform:rotate(45deg);color:#fff}
+.pin.lugar .pin-cuerpo .ms,.food-stop-pin .pin-cuerpo .ms,.map-route-pin .pin-cuerpo .ms{transform:none}
+.pin[data-claro="1"] .pin-cuerpo .ms{color:#18181B!important}
+.pin.sponsored .pin-cuerpo{border-color:var(--gold);box-shadow:0 0 0 4px rgba(234,179,8,.35),var(--shadow-3)}
+.pin.sponsored-ad .pin-cuerpo{border-width:3px}
+.pin.fav-pin{background:transparent!important}
+.pin.fav-pin .pin-cuerpo{background:#E11D48!important}
+.food-stop-pin .pin-cuerpo{background:#EA580C;border-width:3px}
+.food-stop-pin.sponsored .pin-cuerpo{background:#EAB308;color:#422006}
+.map-route-pin{border:none}
+.map-route-pin .pin-cuerpo{border-width:3px}
+.map-route-pin.inicio .pin-cuerpo{background:#1D6A5E}
+.map-route-pin.fin .pin-cuerpo{background:#E91E63}
+.pin-salida .pin-cuerpo,.pin-meta .pin-cuerpo{font-size:15px}
+.pin-ad-label{transform:translateX(-50%)}
+.pin-demo-label{transform:translateX(-50%)}
+/* Rendimiento: el anillo de "hoy" ya no anima en decenas de pines a la
+   vez (violaciones de requestAnimationFrame); patrocinado y
+   seleccionado, que son pocos, conservan su pulso. */
+.pin.today::after{animation:none}
+@media (prefers-reduced-motion:reduce){.pin.sponsored::after{animation:none}}
+/* Fin de raíz de pin sin transform (v22) */
+
+/* Inicio de icono SVG de categoría (v22) */
+.icono-svg{display:inline-grid!important;place-items:center;line-height:0}
+.icono-svg svg{width:1em;height:1em;display:block;fill:currentColor}
+.pin-cuerpo .icono-svg{color:#fff}
+.pin[data-claro="1"] .pin-cuerpo .icono-svg{color:#18181B}
+.hero-placeholder .icono-svg{font-size:56px}
+.event-photo .placeholder.icono-svg{font-size:24px}
+/* Fin de icono SVG de categoría (v22) */
+/* v22: reglas viejas con más especificidad no deben pintar la raíz */
+.food-stop-pin.sponsored,.map-route-pin.inicio,.map-route-pin.fin{background:transparent}
+.pin.sponsored-ad{border:none;box-shadow:none}
+.food-stop-pin>.pin-cuerpo{position:static;top:auto;left:auto;transform:none;background:#EA580C;color:#fff;border-radius:50%;padding:0;font-size:inherit;white-space:normal}
+.food-stop-pin.sponsored>.pin-cuerpo{background:#EAB308;color:#422006}

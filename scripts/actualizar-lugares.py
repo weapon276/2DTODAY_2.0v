@@ -30,7 +30,7 @@ CATS = [
     ("amenity", "cinema", "movie_theater", "Cine", "#DB2777", "#FCE7F3", "theaters", "C"),
     ("leisure", "stadium", "stadium", "Estadio", "#DC2626", "#FEE2E2", "stadium", "E"),
     ("tourism", "theme_park", "amusement_park", "Parque temático", "#E11D48", "#FFE4E6", "attractions", "P"),
-    ("leisure", "bowling_alley", "bowling_alley", "Boliche", "#7C3AED", "#EDE9FE", "sports_bowling", "Bo"),
+    ("leisure", "bowling_alley", "bowling_alley", "Boliche", "#7C3AED", "#EDE9FE", "", "Bo"),  # v22: icono SVG propio en la app, sin ligadura
     ("leisure", "dance", "dance", "Danza / Baile", "#D946EF", "#FAE8FF", "music_note", "D"),
     ("amenity", "arts_centre", "arts_centre", "Centro de arte / Taller", "#EAB308", "#FEF9C3", "palette", "Ar"),
     ("amenity", "theatre", "theatre", "Teatro", "#6D28D9", "#EDE9FE", "theater_comedy", "T"),

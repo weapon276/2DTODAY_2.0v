@@ -220,9 +220,20 @@ export function crearPinSalidaMeta(maplibre, map, carrera, alAbrir) {
       el.addEventListener("click", (e) => { e.stopPropagation(); alAbrir(carrera); });
     }
   }
+  // v22: anchor centro y offset 0, como el resto de pines; la raíz no
+  // lleva transform propio (la forma vive en .pin-cuerpo, ver app.js).
+  for (const el of [salida, meta]) {
+    const cuerpo = document.createElement("span");
+    cuerpo.className = "pin-cuerpo";
+    cuerpo.textContent = el.textContent;
+    if (el.style.background) { cuerpo.style.background = el.style.background; el.style.background = "transparent"; }
+    el.textContent = "";
+    el.appendChild(cuerpo);
+  }
+  const opciones = { anchor: "center", offset: [0, 0], pitchAlignment: "viewport", rotationAlignment: "viewport" };
   return [
-    new maplibre.Marker({ element: salida }).setLngLat(coords[0]).addTo(map),
-    new maplibre.Marker({ element: meta }).setLngLat(coords[coords.length - 1]).addTo(map),
+    new maplibre.Marker({ element: salida, ...opciones }).setLngLat(coords[0]).addTo(map),
+    new maplibre.Marker({ element: meta, ...opciones }).setLngLat(coords[coords.length - 1]).addTo(map),
   ];
 }
 /* Fin de crearPinSalidaMeta */

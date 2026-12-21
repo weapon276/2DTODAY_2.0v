@@ -16,7 +16,7 @@
    cintia.weapon276.workers.dev y programa el aviso del evento; al
    quitar el favorito avisa al Worker. Si el Worker no responde, el
    favorito se guarda igual en localStorage. Sin claves privadas aquí. */
-import { CATEGORIES, GROUPS, catOf } from "./categorias.js";
+import { CATEGORIES, GROUPS, catOf, iconoCategoriaHTML } from "./categorias.js";
 import { fetchLibertyStyle, to2dtodayStyle, to2dtodayDarkStyle } from "./map-style.js";
 import { estadoCarrera, esCarreraDemo, coordenadasRutaValidas, tieneRuta, distanciaTotalCarrera, pintarCarreras, ocultarCarreras, resaltarTramo, crearPinSalidaMeta } from "./carreras.js";
 import { activarAvisos, quitarAvisos, CLOUDFLARE_PUSH_URL } from "./push-client.js"; // push + actividad: misma base del Worker
@@ -877,14 +877,14 @@ function tarjeta(item) {
       <span class="ms">${favActive ? 'favorite' : 'favorite_border'}</span></button>
     <div class="event-photo" style="background:${cat.bg}">${img
       ? `<img src="${esc(img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`
-      : `<span class="placeholder ms">${cat.icon}</span>`}</div>
+      : iconoCategoriaHTML(cat, "placeholder ms")}</div>
     <div class="event-body card-body">
       <div class="event-title">${esc(item.name || item.title)}</div>
       <div class="event-description">${esc(item.summary || item.description || '')}</div>
       ${buildIconRow(detectEventAudiences(item), detectEventAccessibility(item))}
       <div class="event-venue card-meta"><span class="ms">location_on</span>${esc(item.venue_name || item.venue || item.venue_city || '')}</div>
       <div class="event-footer" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px">
-        <span class="badge" style="background:${cat.bg};color:${cat.color}"><span class="ms" style="font-size:14px">${cat.icon}</span>${cat.label}</span>
+        <span class="badge" style="background:${cat.bg};color:${cat.color}">${iconoCategoriaHTML(cat, "ms", "font-size:14px")}${cat.label}</span>
         ${item.is_sponsored ? `<span class="badge sponsored">Patrocinado</span>` : ""}
         ${esHoy(item.start_date) ? `<span class="badge today">Hoy</span>` : ""}
         ${item._esCarrera ? `<span class="badge" style="background:#FEE2E2;color:#DC2626">Carrera · ${distanciaTotalCarrera(item).toFixed(2)} km</span>` : ""}
@@ -937,10 +937,36 @@ function renderLista() {
    pitchAlignment/rotationAlignment 'viewport', para que ni el zoom ni
    la inclinación del mapa los escalen. No hay ninguna escala por zoom
    (ni transform scale según zoom ni icon-size) en app.js/styles.css. */
+/* Inicio de prepararRaizPin */
+/* v22: la RAÍZ del pin es el elemento que MapLibre posiciona con su
+   propio transform en cada frame. Ahí no va ningún transform,
+   animación ni position:relative de nuestro CSS (eso desplazaba los
+   pines en fila al hacer zoom: quedaban en el flujo del documento y
+   MapLibre les sumaba su translate). La forma de gota y su rotación
+   viven en el hijo .pin-cuerpo; etiquetas y pulso quedan fuera. */
+function prepararRaizPin(el) {
+  if (el.querySelector(':scope > .pin-cuerpo')) return el;
+  const cuerpo = document.createElement('span');
+  cuerpo.className = 'pin-cuerpo';
+  const etiquetas = [];
+  for (const nodo of [...el.childNodes]) {
+    if (nodo.nodeType === 1 && nodo.matches('.pin-ad-label,.pin-demo-label,.pin-pulse')) etiquetas.push(nodo);
+    else cuerpo.appendChild(nodo);
+  }
+  // El fondo va en el cuerpo (la gota); la raíz queda transparente.
+  if (el.style.background) { cuerpo.style.background = el.style.background; el.style.background = 'transparent'; }
+  el.appendChild(cuerpo);
+  for (const etiqueta of etiquetas) el.appendChild(etiqueta);
+  return el;
+}
+/* Fin de prepararRaizPin */
 /* Inicio de crearPinConstante */
 function crearPinConstante(el, lng, lat) {
-  return new maplibregl.Marker({ element: el, pitchAlignment: 'viewport', rotationAlignment: 'viewport' })
-    .setLngLat([lng, lat]).addTo(map);
+  prepararRaizPin(el);
+  return new maplibregl.Marker({
+    element: el, anchor: 'center', offset: [0, 0],
+    pitchAlignment: 'viewport', rotationAlignment: 'viewport',
+  }).setLngLat([lng, lat]).addTo(map);
 }
 /* Fin de crearPinConstante */
 /* Inicio de renderPines */
@@ -970,9 +996,15 @@ function renderPines(lista) {
   if (!favView && !soloRango) pintarRutasComida(lista);
   else pintarRutasComida([], true);
 
+  const limitesMapa = map.getBounds?.();
   const firma = JSON.stringify([
     filtroCat, filtroFecha, textoBusca, favView, ciudadFiltroActiva ? currentCity?.id : '',
     cercaDeMi ? [cercaDeMi.lat.toFixed(5), cercaDeMi.lng.toFixed(5)] : null,
+    // v22: la firma incluye el viewport (redondeado) para repintar solo
+    // los pines visibles al terminar de mover/zoom, sin recrear de más.
+    limitesMapa ? [limitesMapa.getWest(), limitesMapa.getSouth(), limitesMapa.getEast(), limitesMapa.getNorth()]
+      .map((n) => Math.round(n * 200) / 200) : null,
+    Math.round(map.getZoom?.() || 12),
     lista.map(i => [i.id, i.category, i.latitude, i.longitude, i.is_sponsored ? 1 : 0]),
     adsMapa.map(a => a.id),
   ]);
@@ -980,11 +1012,30 @@ function renderPines(lista) {
   firmaPines = firma;
   markers.forEach((m) => m.remove()); markers = [];
   raceMarkers.forEach((m) => m.remove()); raceMarkers = [];
-  const topes = { evento: 300, lugar: 200 };
-  for (const item of lista) {
-    const coordsItem = coordsDe(item); if (!coordsItem) continue;
-    const tipoTope = item._esLugar ? 'lugar' : 'evento';
-    if (!item._esCarrera && !item._esBazar && topes[tipoTope]-- <= 0) continue;
+  /* v22 rendimiento: en Todas ya no se crean hasta 500 marcadores DOM.
+     Solo pines dentro del viewport (con margen) y tope según zoom
+     (lejos menos, cerca más), priorizando patrocinados, hoy y los más
+     cercanos al centro. Antes: 300 eventos + 200 lugares siempre. */
+  const zoomActual = map.getZoom?.() || 12;
+  const topeTotal = zoomActual < 11 ? 120 : zoomActual < 13 ? 220 : 320;
+  const centroMapa = map.getCenter?.();
+  const enViewport = (c) => !limitesMapa ||
+    (c.lng >= limitesMapa.getWest() - 0.05 && c.lng <= limitesMapa.getEast() + 0.05 &&
+     c.lat >= limitesMapa.getSouth() - 0.05 && c.lat <= limitesMapa.getNorth() + 0.05);
+  const listaPines = lista
+    .map((item) => ({ item, coords: coordsDe(item) }))
+    .filter((x) => x.coords && (x.item._esCarrera || x.item._esBazar || enViewport(x.coords)))
+    .sort((a, b) =>
+      ((b.item.is_sponsored ? 1 : 0) - (a.item.is_sponsored ? 1 : 0)) ||
+      ((esHoy(b.item.start_date) ? 1 : 0) - (esHoy(a.item.start_date) ? 1 : 0)) ||
+      (centroMapa
+        ? distanciaKmEntre({ lat: centroMapa.lat, lng: centroMapa.lng }, a.coords) -
+          distanciaKmEntre({ lat: centroMapa.lat, lng: centroMapa.lng }, b.coords)
+        : 0));
+  let creados = 0;
+  for (const { item, coords: coordsItem } of listaPines) {
+    if (!item._esCarrera && !item._esBazar && creados >= topeTotal) continue;
+    creados++;
     const cat = catOf(item.category);
     const el = document.createElement("div");
     el.className = "pin" + (item._esLugar ? " lugar" : "") + (esHoy(item.start_date) ? " today" : "") +
@@ -993,7 +1044,7 @@ function renderPines(lista) {
     el.style.color = el.style.background;
     el.dataset.claro = ["#fffaaa","#a1dede","#f7b2dc","#cca300"].includes((item.color||cat.color||"").toLowerCase()) ? "1" : "";
     el.title = item.name || item.title || '';
-    el.innerHTML = `<span class="ms">${favView ? 'favorite' : cat.icon}</span>` +
+    el.innerHTML = (favView ? '<span class="ms">favorite</span>' : iconoCategoriaHTML(cat)) +
       (item._esBazar && esBazarDemo(item) ? '<span class="pin-demo-label">Demo</span>' : '');
     el.addEventListener("click", () => openEventDetail(item));
     markers.push(crearPinConstante(el, coordsItem.lng, coordsItem.lat));
@@ -1349,7 +1400,7 @@ function openEventDetail(item) {
   const img = imgSegura(item.image_url || item.image);
   hero.innerHTML = img
     ? `<img src="${esc(img)}" alt="${esc(item.name || item.title || '')}" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`
-    : `<div class="hero-placeholder"><span class="ms">${cat.icon}</span></div>`;
+    : `<div class="hero-placeholder">${iconoCategoriaHTML(cat)}</div>`;
   const favActive = isFavorite(item.id);
   hero.insertAdjacentHTML('beforeend', `
     <button class="fav-btn ${favActive ? 'active' : ''}" data-fav-id="${esc(item.id)}"
@@ -1791,28 +1842,29 @@ function instalarPestanitaSidebar() {
 /* Fin de instalarPestanitaSidebar */
 
 /* Inicio de guinoPestanitaSidebar */
-/* Guiño al abrir la app (Alan, 21 dic): la sidebar se asoma ~40 px y
-   regresa una sola vez para llamar la atención sobre la pestañita.
-   No cambia el estado final (abierta sigue abierta, cerrada sigue
-   cerrada), no corre si la persona ya tocó/tecleó algo, respeta
-   prefers-reduced-motion y no pelea con toggleSidebar ni el arrastre. */
+/* Guiño al abrir la app (Alan, 21 dic; v22 visible y confiable):
+   la sidebar se asoma 52 px, se queda un instante y regresa, una
+   sola vez, para llamar la atención sobre la pestañita. En v21 no se
+   veía: se disparaba a los 500 ms, detrás del splash (z-index 5000,
+   se oculta a los 1100 ms), y cualquier toque de arranque lo
+   cancelaba. Ahora se llama al final de init(), ya sin splash, a los
+   ~650 ms, y ningún listener de interacción lo cancela; solo se
+   omite si justo se está arrastrando la pestañita. Estado final igual
+   al inicial (abierta sigue abierta, cerrada sigue cerrada) y
+   respeta prefers-reduced-motion. */
 let guinoSidebarHecho = false;
 function guinoPestanitaSidebar() {
   if (guinoSidebarHecho) return;
   guinoSidebarHecho = true;
   if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
-  let interactuo = false;
-  const marcar = () => { interactuo = true; };
-  window.addEventListener('pointerdown', marcar, { once: true, passive: true });
-  window.addEventListener('keydown', marcar, { once: true });
   setTimeout(() => {
-    window.removeEventListener('pointerdown', marcar);
-    window.removeEventListener('keydown', marcar);
-    if (interactuo || document.body.classList.contains('sidebar-dragging')) return;
+    if (document.body.classList.contains('sidebar-dragging')) return;
     const clase = isSidebarOpen() ? 'sidebar-guino-abierta' : 'sidebar-guino-cerrada';
     document.body.classList.add(clase);
-    setTimeout(() => document.body.classList.remove(clase), 900);
-  }, 500);
+    // 450 ms de salida + ~500 ms asomada; al quitar la clase regresa
+    // con la misma transición de la sidebar.
+    setTimeout(() => document.body.classList.remove(clase), 950);
+  }, 650);
 }
 /* Fin de guinoPestanitaSidebar */
 
@@ -1924,7 +1976,7 @@ function renderMainCategories() {
   const c = catOf(filtroCat);
   container.innerHTML = `
     <button class="cat-btn" data-type="category" onclick="event.stopPropagation(); openSubmenu('category')" data-label="Categorías" aria-label="Categorías" title="Categorías">
-      <span class="ms fill" id="categoryIcon" style="color:${c.color}">${c.icon}</span>
+      ${iconoCategoriaHTML(c, "ms fill", `color:${c.color}`, "categoryIcon")}
     </button>
     <button class="cat-btn" onclick="toggleEscapaditas()" aria-label="Escapaditas" title="Escapaditas" style="background:var(--tertiary);color:#fff;border-color:var(--tertiary)">
       <span class="ms fill">luggage</span>
@@ -1957,7 +2009,7 @@ function renderSubmenuOptions(searchTerm) {
       const b = document.createElement('button');
       b.className = 'submenu-option' + (filtroCat === key ? ' active' : '');
       b.style.cssText = 'display:flex;align-items:center;gap:10px;width:100%;padding:10px;border:none;background:transparent;border-radius:12px;cursor:pointer;color:var(--text);font-weight:700;text-align:left';
-      b.innerHTML = `<span class="ms" style="color:${c.color};background:${c.bg};border-radius:999px;padding:6px">${c.icon}</span>${c.label}`;
+      b.innerHTML = `${iconoCategoriaHTML(c, "ms", `color:${c.color};background:${c.bg};border-radius:999px;padding:6px`)}${c.label}`;
       b.addEventListener('click', () => setCategory(key));
       box.appendChild(b);
     }
@@ -2085,7 +2137,7 @@ function renderResultadosBusqueda() {
   box.innerHTML = resultados.map((item, i) => {
     const cat = catOf(item.category);
     return `<button type="button" class="search-result" role="option" data-resultado="${i}">
-      <span class="ms" style="color:${cat.color};background:${cat.bg}">${cat.icon}</span>
+      ${iconoCategoriaHTML(cat, "ms", `color:${cat.color};background:${cat.bg}`)}
       <span class="search-result-text"><b>${esc(item.name || item.title || '')}</b>
       <small>${esc(cat.label)}${item.venue_name ? ' · ' + esc(item.venue_name) : ''}${item.venue_city ? ' · ' + esc(item.venue_city) : ''}</small></span>
     </button>`;
@@ -2115,7 +2167,7 @@ function seleccionarResultadoBusqueda(item) {
     const el = document.createElement('div');
     el.className = 'pin pin-seleccionado';
     el.style.background = item.color || cat.color; el.style.color = el.style.background;
-    el.innerHTML = `<span class="ms">${cat.icon}</span><span class="pin-pulse"></span>`;
+    el.innerHTML = `${iconoCategoriaHTML(cat)}<span class="pin-pulse"></span>`;
     el.addEventListener('click', () => openEventDetail(item));
     pinSeleccionado = crearPinConstante(el, coords.lng, coords.lat);
     map.flyTo({ center: [coords.lng, coords.lat], zoom: Math.max(map.getZoom?.() || 14, 14) });
@@ -2294,6 +2346,14 @@ async function iniciarMapa() {
   map.addControl(new maplibregl.NavigationControl(), "bottom-right");
   map.addControl(new maplibregl.GeolocateControl({ positionOptions: { enableHighAccuracy: true }, trackUserLocation: true }), "bottom-right");
   map.on("load", () => renderLista());
+  /* v22: al terminar de mover/zoom se repintan solo los pines del
+     nuevo viewport, con throttle; durante el gesto no se recrea nada
+     (eso causaba las violaciones de requestAnimationFrame). */
+  let temporizadorPinesViewport = null;
+  map.on("moveend", () => {
+    clearTimeout(temporizadorPinesViewport);
+    temporizadorPinesViewport = setTimeout(() => renderPines(visibles()), 180);
+  });
   setInterval(() => {
     if (!map) return;
     if (!showingOnlyFavorites && (filtroCat === 'all' || filtroCat === 'carreras')) pintarCarreras(map, carreras);
@@ -2389,7 +2449,6 @@ async function init() {
   const icon = document.getElementById('themeIcon');
   if (icon) icon.textContent = 'dark_mode';
   if (!isDesktop()) closeSidebar(); else openSidebar();
-  guinoPestanitaSidebar(); // guiño único de la pestañita al abrir
   await iniciarMapa();
   map?.on('click', (e) => {
     // Tocar cualquier parte del mapa cierra los modales/paneles (no el
@@ -2425,6 +2484,8 @@ async function init() {
   setTimeout(() => {
     const s = document.getElementById("splash");
     s?.classList.add("hide"); setTimeout(() => { if (s) s.style.display = 'none'; }, 600);
+    // v22: el guiño va DESPUÉS del splash, si no queda detrás de él.
+    guinoPestanitaSidebar();
   }, 1100);
 }
 /* Fin de init */

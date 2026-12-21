@@ -141,17 +141,33 @@ const ICONOS = {
   monument: "account_balance", museum: "museum", library: "local_library",
   art_gallery: "palette", park: "park", movie_theater: "movie",
   aquarium: "water", amusement_park: "attractions", stadium: "stadium",
-  bowling_alley: "sports_bowling", dance: "music_note",
+  dance: "music_note",
   theatre: "theater_comedy", bazar: "storefront", carrera: "directions_run",
   "ruta-de-comida": "restaurant", escapada: "explore", events: "event",
   festival: "celebration", church: "church", zoo: "pets",
 };
+
+/* Inicio de icono de boliche SVG (v22) */
+/* Mismo SVG propio que js/categorias.js: la ligadura de fuente no
+   renderizaba y se veía el texto del nombre del icono. */
+const ICONO_BOLICHE_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M2.6 16.2a5.4 5.4 0 1 0 10.8 0 5.4 5.4 0 1 0-10.8 0ZM6.1 13.7a1.05 1.05 0 1 0 2.1 0 1.05 1.05 0 1 0-2.1 0ZM9.2 15.2a1.05 1.05 0 1 0 2.1 0 1.05 1.05 0 1 0-2.1 0ZM6.9 17.3a1.05 1.05 0 1 0 2.1 0 1.05 1.05 0 1 0-2.1 0Z"/><path d="M16.9 2.4c1.8 0 2.9 1.3 2.9 3 0 1.1-.5 1.9-.9 2.7-.4.7-.7 1.4-.7 2.4l.8 5.1c.2 1.6-.9 3-2.5 3h-.2c-1.6 0-2.7-1.4-2.5-3l.8-5.1c0-1-.3-1.7-.7-2.4-.4-.8-.9-1.6-.9-2.7 0-1.7 1.1-3 2.9-3h1Z"/></svg>`;
+/* Fin de icono de boliche SVG (v22) */
 
 /* Inicio de iconoDe */
 function iconoDe(item) {
   return ICONOS[texto(item.category).toLowerCase()] || "event";
 }
 /* Fin de iconoDe */
+
+/* Inicio de iconoHTMLDe */
+/* Único render del icono de categoría en la ficha: SVG para
+   Boliches, ligadura Material Symbols para el resto. */
+function iconoHTMLDe(item) {
+  if (texto(item.category).toLowerCase() === "bowling_alley")
+    return `<span class="material-symbols-rounded icono-cat icono-svg" aria-hidden="true">${ICONO_BOLICHE_SVG}</span>`;
+  return `${iconoHTMLDe(item)}`;
+}
+/* Fin de iconoHTMLDe */
 
 const AUDIENCIA = { adults: "Adultos", teens: "Adolescentes", kids: "Niñas y niños", bebes: "Bebés" };
 const ACCESIBILIDAD = {
@@ -274,7 +290,7 @@ main.ancho{max-width:1120px}
 h1{font-size:1.7rem;line-height:1.25;margin:.4em 0}h2{color:#1D6A5E;margin-top:1.6em}
 .chip{display:inline-block;background:#F5B027;color:#18181B;font-weight:700;font-size:.8rem;padding:3px 10px;border-radius:999px}
 .chip.horario{background:#1D6A5E;color:#fff}.chip.demo{background:#18181B;color:#F5B027}
-.icono-cat{font-size:1.05rem;vertical-align:-3px}
+.icono-cat{font-size:1.05rem;vertical-align:-3px}.icono-svg{display:inline-grid;place-items:center;line-height:0}.icono-svg svg{width:1em;height:1em;display:block}
 .tarjetas{display:grid;gap:18px;margin:18px 0;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
 .card{background:#fff;border:1px solid #eee5d3;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 2px 10px rgba(24,24,27,.05)}
 .card-media{position:relative;aspect-ratio:16/9;background:linear-gradient(135deg,#1D6A5E,#10B981)}
@@ -405,7 +421,7 @@ export function tarjetaHtml(info, enlaceDetalle) {
   return `<article class="card">
 <div class="card-media">${media}${chip ? `<span class="chip horario">${esc(chip)}</span>` : ""}</div>
 <div class="card-cuerpo">
-<p><span class="material-symbols-rounded icono-cat" aria-hidden="true">${iconoDe(item)}</span> <span class="chip">${esc(texto(item.categoryLabel || item.categoriaLabel) || "Evento")}</span> ${marcas}</p>
+<p>${iconoHTMLDe(item)} <span class="chip">${esc(texto(item.categoryLabel || item.categoriaLabel) || "Evento")}</span> ${marcas}</p>
 <h3><a href="${esc(enlace)}">${esc(nombre)}</a></h3>
 <ul class="datos-lista">${datos.map((d) => `<li>${esc(d)}</li>`).join("")}</ul>
 <p class="precio">${esc(precio)}</p>
@@ -500,7 +516,7 @@ export function renderDetalle(info, opciones = {}) {
   const fuente = urlSegura(item.url);
   const relacionados = Array.isArray(opciones.relacionados) ? opciones.relacionados : [];
 
-  const cuerpo = `<p><span class="material-symbols-rounded icono-cat" aria-hidden="true">${iconoDe(item)}</span> <span class="chip">${esc(etiqueta)}</span>${item.is_sponsored ? ' <span class="chip">Patrocinado</span>' : ""}${item.demo ? ' <span class="chip demo">DEMO</span>' : ""}</p>
+  const cuerpo = `<p>${iconoHTMLDe(item)} <span class="chip">${esc(etiqueta)}</span>${item.is_sponsored ? ' <span class="chip">Patrocinado</span>' : ""}${item.demo ? ' <span class="chip demo">DEMO</span>' : ""}</p>
 <h1>${esc(nombre)}</h1>
 ${bloqueEstrellas(item)}
 ${item.demo ? "<p>Ejemplo de formato: no es un lugar ni evento real.</p>" : ""}

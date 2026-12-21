@@ -30,15 +30,45 @@ function layout(layer, patch) {
 
 
 /* Inicio de limpiarNulosEstilo */
-// Guarda contra "Expected value to be of type number, but found null":
-// si el estilo base trae null en paint/layout/minzoom/maxzoom, se quita
-// la propiedad (MapLibre usa su valor por defecto) en vez de pasarlo.
+/* Causa real de "Expected value to be of type number, but found null"
+   (v22, verificada contra el liberty de OpenFreeMap): no hay ningún
+   null literal en el estilo; viene de la capa building-3d, cuyas
+   propiedades numéricas son ["get","render_height"] y
+   ["get","render_min_height"]. Los edificios sin ese dato en el tile
+   devuelven null y MapLibre truena al evaluar la expresión.
+   Arreglo: toda propiedad NUMÉRICA cuyo valor sea ["get", ...] (o lo
+   contenga como operando directo) se envuelve en
+   ["coalesce", ["to-number", ["get", ...]], 0]. Además se quitan
+   null/undefined literales de paint/layout/minzoom/maxzoom. */
+const PROPIEDADES_NUMERICAS = new Set([
+  "fill-opacity", "fill-extrusion-height", "fill-extrusion-base",
+  "fill-extrusion-opacity", "line-width", "line-opacity", "line-gap-width",
+  "line-offset", "line-blur", "circle-radius", "circle-opacity",
+  "circle-stroke-width", "circle-stroke-opacity", "text-size",
+  "text-max-width", "text-letter-spacing", "text-line-height",
+  "text-halo-width", "text-halo-blur", "icon-size", "icon-opacity",
+  "icon-rotate", "symbol-spacing", "symbol-sort-key", "text-padding",
+  "icon-padding", "background-opacity", "raster-opacity", "heatmap-radius",
+  "heatmap-weight", "heatmap-intensity", "heatmap-opacity",
+]);
+/* Inicio de numeroSeguroExpresion */
+function numeroSeguroExpresion(valor) {
+  if (Array.isArray(valor) && valor[0] === "get")
+    return ["coalesce", ["to-number", valor], 0];
+  if (Array.isArray(valor) && ["interpolate", "step", "case", "match"].includes(valor[0]))
+    return valor.map((v, i) => (i === 0 ? v : numeroSeguroExpresion(v)));
+  return valor;
+}
+/* Fin de numeroSeguroExpresion */
 function limpiarNulosEstilo(estilo) {
   for (const capa of estilo.layers || []) {
     for (const grupo of ["paint", "layout"]) {
       if (!capa[grupo]) continue;
       for (const clave of Object.keys(capa[grupo])) {
-        if (capa[grupo][clave] === null || capa[grupo][clave] === undefined) delete capa[grupo][clave];
+        const valor = capa[grupo][clave];
+        if (valor === null || valor === undefined) { delete capa[grupo][clave]; continue; }
+        if (PROPIEDADES_NUMERICAS.has(clave))
+          capa[grupo][clave] = numeroSeguroExpresion(valor);
       }
     }
     if (!Number.isFinite(capa.minzoom)) delete capa.minzoom;
