@@ -88,7 +88,22 @@ export function distanciaTotalCarrera(carrera) {
 }
 /* Fin de distanciaTotalCarrera */
 
-/* Pinta las rutas activas en el mapa. Devuelve los ids de capa creados. */
+
+/* Inicio de capaAntesDeEtiquetas */
+// v21: la ruta va DEBAJO de las etiquetas del mapa base y de los
+// pines HTML: primero se ve el evento (pin/detalle), la ruta después.
+// Devuelve el id de la primera capa symbol (etiquetas) para insertar
+// las capas de ruta antes de ella; sin etiquetas, undefined (arriba).
+export function capaAntesDeEtiquetas(map) {
+  try {
+    const capas = map.getStyle?.()?.layers || [];
+    const etiqueta = capas.find((l) => l.type === "symbol");
+    return etiqueta?.id;
+  } catch (e) { return undefined; }
+}
+/* Fin de capaAntesDeEtiquetas */
+
+/* Pinta las rutas activas en el mapa, bajo etiquetas y pines. */
 /* Inicio de pintarCarreras */
 export function pintarCarreras(map, carreras, ahora = new Date()) {
   if (!map || typeof map.isStyleLoaded === "function" && !map.isStyleLoaded()) return [];
@@ -106,21 +121,24 @@ export function pintarCarreras(map, carreras, ahora = new Date()) {
       if (!map.getSource(id)) map.addSource(id, { type: "geojson", data: geo });
       else map.getSource(id).setData(geo);
     } catch (e) { return capas; }
-    // Borde blanco (calle completa) + relleno según estado.
+    // Borde blanco (calle completa) + relleno según estado, insertados
+    // bajo las etiquetas: el pin del evento siempre se ve primero.
     try {
       const enCurso = estado === "En curso";
+      const antesDe = capaAntesDeEtiquetas(map);
       if (!map.getLayer(`${id}-borde`)) {
         map.addLayer({ id: `${id}-borde`, type: "line", source: id,
           layout: { "line-cap": "round", "line-join": "round" },
-          paint: { "line-color": "#FFFFFF", "line-width": 10, "line-opacity": 0.9 } });
-      }
+          paint: { "line-color": "#FFFFFF", "line-width": 10, "line-opacity": 0.9 } }, antesDe);
+      } else if (antesDe) map.moveLayer(`${id}-borde`, antesDe);
       if (!map.getLayer(`${id}-linea`)) {
         map.addLayer({ id: `${id}-linea`, type: "line", source: id,
           layout: { "line-cap": "round", "line-join": "round" },
           paint: { "line-color": enCurso ? "#E91E63" : "#1D6A5E",
                    "line-width": 6,
-                   "line-dasharray": enCurso ? [1, 0] : [2, 2] } });
+                   "line-dasharray": enCurso ? [1, 0] : [2, 2] } }, antesDe);
       } else {
+        if (antesDe) map.moveLayer(`${id}-linea`, antesDe);
         // Valores siempre numéricos/constantes, nunca null.
         map.setPaintProperty(`${id}-linea`, "line-color", enCurso ? "#E91E63" : "#1D6A5E");
         map.setPaintProperty(`${id}-linea`, "line-width", 6);
@@ -141,7 +159,8 @@ export function pintarCarreras(map, carreras, ahora = new Date()) {
         if (!map.getLayer(tid)) {
           map.addLayer({ id: tid, type: "line", source: tid,
             layout: { "line-cap": "round", "line-join": "round" },
-            paint: { "line-color": "#F5B027", "line-width": 8, "line-opacity": 0 } });
+            paint: { "line-color": "#F5B027", "line-width": 8, "line-opacity": 0 } },
+            capaAntesDeEtiquetas(map));
         }
       } catch (e) { /* un tramo malo no tumba las demás carreras */ }
     });
@@ -181,9 +200,10 @@ export function ocultarCarreras(map, carreras) {
 }
 /* Fin de ocultarCarreras */
 
-/* Marcadores HTML de salida (A, verde) y meta (magenta). */
+/* Marcadores HTML de salida (A, verde) y meta (magenta), encima de la
+   ruta: tocarlos abre primero el detalle de la carrera (alAbrir). */
 /* Inicio de crearPinSalidaMeta */
-export function crearPinSalidaMeta(maplibre, map, carrera) {
+export function crearPinSalidaMeta(maplibre, map, carrera, alAbrir) {
   const coords = coordenadasRutaValidas(carrera?.route?.coordinates);
   if (!tieneRuta(carrera) || coords.length < 2) return [];
   const salida = document.createElement("div");
@@ -192,6 +212,14 @@ export function crearPinSalidaMeta(maplibre, map, carrera) {
   const meta = document.createElement("div");
   meta.className = "pin pin-meta"; meta.textContent = "🏁";
   meta.style.background = "#E91E63";
+  for (const el of [salida, meta]) {
+    el.style.zIndex = "30";
+    el.title = carrera.name || "";
+    if (typeof alAbrir === "function") {
+      el.style.cursor = "pointer";
+      el.addEventListener("click", (e) => { e.stopPropagation(); alAbrir(carrera); });
+    }
+  }
   return [
     new maplibre.Marker({ element: salida }).setLngLat(coords[0]).addTo(map),
     new maplibre.Marker({ element: meta }).setLngLat(coords[coords.length - 1]).addTo(map),

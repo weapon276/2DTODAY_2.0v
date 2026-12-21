@@ -169,7 +169,14 @@ function etiquetas(valor, mapa) {
 /* Fin de etiquetas */
 
 /* Inicio de bloqueEstrellas */
+/* v21: estrellas solo en Gastronomía/negocios/rutas de comida.
+   Eventos, museos y lugares ya no se califican. */
 function bloqueEstrellas(item) {
+  const esGastronomia = item._esRutaComida || item._rutaId ||
+    ["ruta-de-comida", "rutas_comida", "gastronomia", "negocio", "restaurante"]
+      .includes(texto(item.category).toLowerCase()) ||
+    texto(item.tipo).toLowerCase() === "negocio";
+  if (!esGastronomia) return "";
   const rating = Number(item.rating);
   const conteo = texto(item.reviews_count);
   if (Number.isFinite(rating) && rating > 0) {
@@ -177,7 +184,7 @@ function bloqueEstrellas(item) {
     const txt = `${rating} de 5${conteo ? ` · ${conteo} reseña(s)` : ""}`;
     return `<p class="estrellas" aria-label="Calificación ${esc(txt)}">${"★".repeat(llenas)}${"☆".repeat(5 - llenas)} <span>${esc(txt)}</span></p>`;
   }
-  return `<p class="estrellas sin-datos" aria-label="Sin calificaciones todavía">☆☆☆☆☆ <span>Sin calificaciones todavía</span></p>`;
+  return `<p class="estrellas sin-datos" aria-label="Sin reseñas todavía">☆☆☆☆☆ <span>Sin reseñas todavía</span></p>`;
 }
 /* Fin de bloqueEstrellas */
 
@@ -234,7 +241,7 @@ function bloqueEspacioPropio(espacios, raiz) {
     const enlace = urlSegura(slot.url);
     return `<aside class="slot-propio" aria-label="Publicidad"><span class="ad-etiqueta">Publicidad</span>${enlace ? `<a href="${esc(enlace)}" rel="noopener sponsored">${img}</a>` : img}</aside>`;
   }
-  return `<aside class="slot-propio" aria-label="Publicidad"><span class="ad-etiqueta">Publicidad · ${esc(formato)}</span>${esc(texto(slot.texto) || "Espacio publicitario disponible")}<br><aside class="anunciate"><strong>¿Tienes un negocio?</strong> <a href="${raiz}legal/contacto.html">Anúnciate con nosotros</a></aside></aside>`;
+  return `<aside class="slot-propio" aria-label="Publicidad"><span class="ad-etiqueta">Publicidad · ${esc(formato)}</span>${esc(texto(slot.texto) || "Espacio publicitario disponible")}</aside>`;
 }
 /* Fin de bloqueEspacioPropio */
 

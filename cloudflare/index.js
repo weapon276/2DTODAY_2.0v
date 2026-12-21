@@ -9,8 +9,8 @@
    La clave VAPID privada vive SOLO como secreto de Cloudflare
    (wrangler secret put VAPID_PRIVATE_KEY), nunca en este código.
    v19 añade, en el mismo KV SUBSCRIPTIONS con prefijos separados,
-   reseñas públicas (/resenas), calificaciones con estrellas
-   (/calificaciones) y feed de actividad (/actividad). Esos endpoints
+   reseñas públicas (/resenas), calificaciones de Gastronomía
+   (/calificaciones, solo negocios) y actividad (/actividad). Esos endpoints
    no necesitan VAPID ni guardan datos sensibles: solo nombre visible
    opcional, estrellas, texto limpio y URLs de fotos. */
 import webpush from 'web-push';
@@ -38,7 +38,10 @@ const MAX_NOMBRE = 40;
 const MAX_TEXTO_RESENA = 1000;
 const MAX_FOTOS_RESENA = 5;
 const MAX_URL_FOTO = 500;
-const ACCIONES_ACTIVIDAD = new Set(['va-a-asistir', 'asistio', 'califico', 'reseno']);
+const ACCIONES_ACTIVIDAD = new Set(['va-a-asistir', 'asistio', 'reseno']);
+/* v21: 'califico' ya no existe para eventos; Gastronomía registra
+   su actividad como 'calificó' solo desde /calificaciones con tipo. */
+const TIPOS_CALIFICABLES = new Set(['gastronomia', 'negocio', 'restaurante', 'ruta-de-comida']);
 /* Límite básico por IP y ruta (POST públicos): peticiones por minuto. */
 const RATE_LIMIT_POR_MINUTO = { '/resenas': 10, '/calificaciones': 30, '/actividad': 30 };
 /* Fin de constantes del Worker */
@@ -484,6 +487,9 @@ async function manejarResenas(request, env, url, json) {
   const body = await leerJsonSeguro(request, 8000);
   if (!body) return json({ error: 'Datos incompletos o demasiado grandes' }, 400);
   const itemId = idSeguro(body.itemId ?? '');
+  if (!TIPOS_CALIFICABLES.has(String(body.tipo || ''))) {
+    return json({ error: 'Solo se califican negocios de Gastronomía' }, 400);
+  }
   const estrellas = estrellasValidas(body.estrellas);
   const fotos = fotosValidas(body.fotos);
   if (!itemId) return json({ error: 'itemId no válido' }, 400);
@@ -522,9 +528,9 @@ async function manejarResenas(request, env, url, json) {
 /* Inicio de manejarCalificaciones */
 /* GET  /calificaciones?itemId= -> { promedio, total, suma }.
    POST /calificaciones { itemId, estrellas, nombre?, itemNombre?,
-                          tipo? } -> agregado actualizado y actividad
-                          «califico». El promedio general del item sale
-                          de este agregado (suma/total). */
+                          tipo:'gastronomia' } -> agregado y actividad
+                          «calificó». Solo negocios de Gastronomía;
+                          eventos/lugares ya no se califican (v21). */
 async function manejarCalificaciones(request, env, url, json) {
   if (request.method === 'GET') {
     const itemId = idSeguro(url.searchParams.get('itemId') ?? '');
@@ -554,7 +560,7 @@ async function manejarCalificaciones(request, env, url, json) {
   const suma = (Number.isInteger(agg?.suma) && agg.suma > 0 ? agg.suma : 0) + estrellas;
   await env.SUBSCRIPTIONS.put(calificacionKeyFor(itemId), JSON.stringify({ total, suma }));
   await registrarActividad(env, {
-    nombre: body.nombre, accion: 'califico', itemId,
+    nombre: body.nombre, accion: 'calificó', itemId,
     itemNombre: body.itemNombre, tipo: body.tipo,
   });
   const promedio = Math.round((suma / total) * 100) / 100;
@@ -565,7 +571,7 @@ async function manejarCalificaciones(request, env, url, json) {
 /* Inicio de manejarActividad */
 /* GET  /actividad -> { actividad: [...] } máx. 50, recientes primero.
    POST /actividad { nombre?, accion, itemId, itemNombre?, tipo? }
-   con accion en va-a-asistir|asistio|califico|reseno. */
+   con accion en va-a-asistir|asistio|reseno. */
 async function manejarActividad(request, env, url, json) {
   if (request.method === 'GET') {
     const feed = await leerJsonKv(env, ACTIVIDAD_KEY, []);
@@ -582,7 +588,7 @@ async function manejarActividad(request, env, url, json) {
   const itemId = idSeguro(body.itemId ?? '');
   if (!itemId) return json({ error: 'itemId no válido' }, 400);
   if (!ACCIONES_ACTIVIDAD.has(body.accion)) {
-    return json({ error: 'accion debe ser va-a-asistir, asistio, califico o reseno' }, 400);
+    return json({ error: 'accion debe ser va-a-asistir, asistio o reseno' }, 400);
   }
   if (body.nombre !== undefined && typeof body.nombre !== 'string') {
     return json({ error: 'nombre debe ser texto' }, 400);

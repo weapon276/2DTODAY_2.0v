@@ -12,8 +12,6 @@
   var CLAVE_BORRADORES = "2dtoday_resenas_borrador_v1";
   var CLAVE_FAVORITOS = "2dtoday_favorites_v1";
   var CLAVE_NOMBRE = "2dtoday_nombre_v1";
-  var CLAVE_CALIFICACIONES = "2dtoday_calificaciones_v1";
-  var CLAVE_ASISTENCIAS = "2dtoday_asistencias_v1";
   var CLAVE_ACTIVIDAD = "2dtoday_actividad_v1";
   /* Worker base: la misma URL Cloudflare existente de js/push-client.js. */
   var WORKER_BASE = "https://cintia.weapon276.workers.dev";
@@ -451,7 +449,7 @@
   function pintarTodo() {
     var planes = pintarPlanes(), grupos = pintarGrupos(), resenas = pintarResenas();
     pintarResumen(planes, grupos, resenas);
-    pintarFavoritos(); pintarCalificaciones(); pintarActividad();
+    pintarFavoritos(); pintarActividad();
     pintarConteos(planes, grupos, resenas);
   }
   /* Fin de pintarTodo */
@@ -708,7 +706,7 @@
   /* Fin de iniciarCuenta */
 
 
-  // ---- v19: favoritos, calificaciones, actividad, slot y auto-actualización --
+  // ---- favoritos, actividad, slot y auto-actualización --
   /* Inicio de debounceCuenta */
   function debounceCuenta(fn, ms) {
     var t; return function () { var a = arguments; clearTimeout(t);
@@ -733,20 +731,12 @@
   }
   /* Fin de workerFetchCuenta */
 
-  /* Inicio de estrellasTexto */
-  function estrellasTexto(n) {
-    n = Math.max(0, Math.min(5, Math.round(+n || 0)));
-    return '<span class="estrellas" role="img" aria-label="' + n + ' de 5 estrellas">' +
-      "★".repeat(n) + "☆".repeat(5 - n) + "</span>";
-  }
-  /* Fin de estrellasTexto */
 
   /* Inicio de pintarConteos */
   function pintarConteos(planes, grupos, resenas) {
     var conteos = {
       favoritos: comoLista(leerLocal(CLAVE_FAVORITOS)).length,
       planes: planes.length, grupos: grupos.length, resenas: resenas.length,
-      calificaciones: comoLista(leerLocal(CLAVE_CALIFICACIONES)).length,
       actividad: comoLista(leerLocal(CLAVE_ACTIVIDAD)).length
     };
     document.querySelectorAll("[data-conteo]").forEach(function (el) {
@@ -772,26 +762,6 @@
   }
   /* Fin de pintarFavoritos */
 
-  /* Inicio de pintarCalificaciones */
-  function pintarCalificaciones() {
-    var caja = $("lista-calificaciones"); if (!caja) return;
-    var calificaciones = comoLista(leerLocal(CLAVE_CALIFICACIONES));
-    var asistencias = comoLista(leerLocal(CLAVE_ASISTENCIAS))
-      .filter(function (a) { return a.asistio; });
-    var filas = calificaciones.map(function (c) {
-      return '<div class="item"><b>' + esc(c.itemNombre || c.itemId || "Actividad") +
-        "</b><small>" + estrellasTexto(c.estrellas) + " " +
-        esc(String(c.fecha || "").slice(0, 10)) + "</small></div>";
-    });
-    if (!filas.length && asistencias.length) filas = asistencias.map(function (a) {
-      return '<div class="item"><b>' + esc(a.itemNombre || a.itemId || "Actividad") +
-        "</b><small>Asististe" + (a.estrellas ? " · " + estrellasTexto(a.estrellas) : "") +
-        " · " + esc(String(a.fecha || "").slice(0, 10)) + "</small></div>";
-    });
-    caja.innerHTML = filas.length ? filas.join("") :
-      '<div class="item"><small>Aún no calificas nada. Al terminar un plan en Perfect Day te preguntamos si asististe y qué tal te pareció.</small></div>';
-  }
-  /* Fin de pintarCalificaciones */
 
   /* Inicio de textoActividad */
   function textoActividad(a) {
@@ -809,7 +779,7 @@
     var pintar = function (delWorker) {
       var vistas = {}, todas = [];
       delWorker.concat(locales).forEach(function (a) {
-        if (!a || typeof a !== "object") return;
+        if (!a || typeof a !== "object" || a.accion === "califico") return;
         var clave = [a.nombre, a.accion, a.itemId, String(a.fecha || "").slice(0, 16)].join("|");
         if (!vistas[clave]) { vistas[clave] = 1; todas.push(a); }
       });
@@ -818,7 +788,7 @@
       caja.innerHTML = todas.length ? todas.slice(0, 20).map(function (a) {
         return '<div class="item"><small>' + textoActividad(a) +
           (a.fecha ? " · " + esc(String(a.fecha).slice(0, 10)) : "") + "</small></div>";
-      }).join("") : '<div class="item"><small>Todavía no hay actividad. Califica un lugar o termina un plan y aparecerá aquí.</small></div>';
+      }).join("") : '<div class="item"><small>Todavía no hay actividad. Marca un favorito o reseña un negocio y aparecerá aquí.</small></div>';
       var conteo = document.querySelector('[data-conteo="actividad"]');
       if (conteo) conteo.textContent = todas.length;
     };
@@ -849,8 +819,7 @@
           caja.innerHTML = url ? '<a href="' + esc(url) +
             '" target="_blank" rel="noopener sponsored">' + contenido + "</a>" : contenido;
         } else {
-          caja.innerHTML = '<p class="slot-titulo">Espacio publicitario disponible</p>' +
-            '<a href="../legal/contacto.html">Anúnciate aquí</a>';
+          caja.innerHTML = '<p class="slot-titulo">Espacio publicitario disponible</p>';
         }
       }).catch(function () { /* placeholder ya visible en el HTML */ });
   }

@@ -446,7 +446,7 @@ línea punteada; paradas patrocinadas van en dorado con etiqueta Patrocinado.
 Confirmar pub-ID de AdSense, nombre del responsable en legales (9 huecos `[COMPLETAR]`), variables KV en Vercel para cuenta real, negocios/tours pagados reales para gastronomía/escapadas, moderación de reseñas manual (aprobar en KV), sin recuperación de contraseña (requiere correo transaccional).
 
 ## Lugares reales por categoría y colores de Alan (v14, 2026-12-16)
-`lugares.json`: 155 lugares reales de Jalisco (41 agregados). Museos 30 `#114711`, Galerías 12 `#ca2c92`, Biblioteca 25 `#004040`, Parques 7 `#a8e0a8`, Cines Alternativos 4 `#fffaaa`, Acuarios 2 `#a1dede`, Centro de Diversiones 8 `#801459` (Los Valentinos, Natural Adventure Fun Park, Fun Mountain, KidZania Guadalajara, Inflalandia Quack, Skyfun Pabellón, Skyfun Centro Sur y FlipOut Tlaquepaque, todos verificados con coordenadas), Estadios 4 `#008080`, Boliches 3 `#228b22`, Danza & Baile 2 `#f7b2dc`, Monumentos 57, Teatro 1. Desfiles `#9d6306` y Circos `#cca300` quedan como categoría con 0 lugares fijos (son eventos temporales; no se inventó pin). Selva Mágica no se incluyó porque cerró el 1 de septiembre de 2026. Fuentes: SIC Secretaría de Cultura (galerías), sitios oficiales y directorios con coordenadas; sin horarios/precios/audiencia inventados. Pines de colores claros llevan icono oscuro legible.
+`lugares.json`: 155 lugares reales de Jalisco (41 agregados). Museos 30 `#114711`, Galerías 12 `#ca2c92`, Biblioteca 25 `#004040`, Parques 7 `#2F9E44`, Cines Alternativos 4 `#fffaaa`, Acuarios 2 `#a1dede`, Centro de Diversiones 8 `#801459` (Los Valentinos, Natural Adventure Fun Park, Fun Mountain, KidZania Guadalajara, Inflalandia Quack, Skyfun Pabellón, Skyfun Centro Sur y FlipOut Tlaquepaque, todos verificados con coordenadas), Estadios 4 `#008080`, Boliches 3 `#228b22`, Danza & Baile 2 `#f7b2dc`, Monumentos 57, Teatro 1. Desfiles `#9d6306` y Circos `#cca300` quedan como categoría con 0 lugares fijos (son eventos temporales; no se inventó pin). Selva Mágica no se incluyó porque cerró el 1 de septiembre de 2026. Fuentes: SIC Secretaría de Cultura (galerías), sitios oficiales y directorios con coordenadas; sin horarios/precios/audiencia inventados. Pines de colores claros llevan icono oscuro legible.
 JSON publicitarios: `escapadas.json` y `rutas-de-comida.json` siguen `[]` en producción. Demo en mapa con JSON demo separados (`demo:true`) en `~/workspace/2dtoday-demo-publicidad-mapa/`: publicidad-demo.json, escapadas-demo.json, rutas-de-comida-demo.json.
 
 ## Novedades v15 (16 dic 2026) — sin cuenta, todo en el dispositivo
@@ -593,8 +593,8 @@ Reglas: imagen al tamaño exacto o al doble para pantallas retina, texto legible
 ### Negocios, reseñas, calificaciones y campanita
 - **Negocio tipo Google Maps**: en `rutas-de-comida.plantilla.json` (ruta y paradas) van `hours` por día (`"lunes":"09:00-18:00"`), `dias`, `telefono`, `whatsapp`, `web`, `redes`. La app calcula **Abierto ahora / Cerrado** sola.
 - **Gastronomía**: puntuación, comentarios y fotos visibles; las estrellas de cada usuario **sí influyen** en el promedio general (ponderado con el rating editorial). Fotos por enlace directo; la foto elegida del teléfono se previsualiza en el dispositivo (subida pública requiere storage, p. ej. R2, a futuro).
-- **Calificar eventos/museos/lugares**: solo estrellas, sin comentario, y **solo tras asistir**: GPS dentro de ~300 m en la ventana del evento, o modal de Perfect Day «¿Asististe al evento? ¿Qué tal te pareció?». Sin asistencia no se puede calificar.
-- **Campanita** entre calendario y cuenta: feed translúcido «X asistió a Y / va a asistir a Y / calificó Y».
+- **Sin calificación de eventos** (v21): eventos, museos y lugares ya no se califican; las estrellas quedan solo en Gastronomía/negocios.
+- **Campanita** entre calendario y cuenta: feed translúcido «X va a asistir a Y / reseñó un negocio».
 - **Público real entre usuarios**: reseñas, calificaciones y actividad se guardan en tu Worker de Cloudflare (`cloudflare/`, endpoints `/resenas`, `/calificaciones`, `/actividad`, mismo KV, sin secreto nuevo). **Hay que desplegar el Worker actualizado** (`cd cloudflare && npx wrangler deploy`) para que lo vea todo el mundo; mientras tanto funciona en cada dispositivo con localStorage, sin romperse. Sin login, nombre opcional.
 
 ### Seguridad y F12 (honesto)
@@ -641,3 +641,33 @@ lugares, 2 carreras, 1 bazar demo, 1 publicidad) ya no son carpetas.
   nuevas, mismo zip ligero.
 - Service worker **v20** (precache solo shell + `evento/index.html` +
   `js/detalle.js`, nunca páginas por evento). Haz Ctrl+Shift+R la primera vez.
+
+## v21 (21 dic 2026) — correcciones de Alan
+
+- **Sin calificación de eventos**: fuera estrellas/promedio de eventos,
+  museos y lugares, modal Perfect Day de asistencia, activación por GPS
+  y actividad «calificó evento». Las reseñas y estrellas de
+  **Gastronomía/negocios** se quedan; el Worker `/calificaciones` solo
+  acepta `tipo:'gastronomia'` (o negocio/restaurante/ruta-de-comida).
+- **Un solo botón de anunciar en la app**: `anunciateMapaBtn`
+  («¿Tienes un negocio? Anúnciate con nosotros»). Fuera el botón de la
+  sidebar y el placeholder del banner del mapa (el slot solo se pinta
+  si está vendido). En hubs/secciones un solo letrero por página.
+- **Boliches** con icono `sports_bowling` (bola/pinos) en categoría,
+  pin, tarjeta y submenú.
+- **Memoriales ya no se carga**: categoría quitada de menú/filtros/mapa.
+  Monumentos sigue con `account_balance`.
+- **Parques** en verde vivo `#2F9E44` (antes `#a8e0a8`), distinto de
+  Museos `#114711` y Boliches `#228b22`; actualizado en categorías,
+  `lugares.json` y relleno de parques del mapa base (`#B2F2BB`).
+- **Primero el evento, la ruta debajo**: capas de ruta de carreras y
+  zona/calles de bazares/tianguis insertadas bajo las etiquetas del
+  mapa; pines HTML (principal, salida A, meta, bazar) con z-index
+  encima. Tocar pin/salida/meta abre el detalle; tocar la ruta/zona
+  también abre de qué evento se trata (y resalta el tramo).
+- **Guiño de la pestañita** `sidebarHandle`: al abrir la app la sidebar
+  se asoma 40 px y regresa una vez (~900 ms), sin cambiar el estado
+  final, sin correr si ya interactuaste y respetando
+  `prefers-reduced-motion`.
+- Service worker **v21** (Ctrl+Shift+R la primera vez). Sin carpeta por
+  evento: 16 carpetas fijas, igual que la v20.

@@ -13,7 +13,7 @@
    El bazar demo se muestra siempre (como la carrera demo), etiquetado.
    Sin coordenadas válidas no se inventa zona ni calle: solo el pin si
    latitude/longitude son válidas (eso lo pinta js/app.js). */
-import { coordenadasRutaValidas } from "./carreras.js";
+import { coordenadasRutaValidas, capaAntesDeEtiquetas } from "./carreras.js";
 
 const FUENTE_ZONAS = "bazares-zonas";
 const FUENTE_CALLES = "bazares-calles";
@@ -86,17 +86,21 @@ export function pintarBazares(map, bazares) {
     else map.addSource(FUENTE_CALLES, { type: "geojson", data: calles });
     if (!map.getLayer("bazares-zona-relleno")) {
       map.addLayer({ id: "bazares-zona-relleno", type: "fill", source: FUENTE_ZONAS,
-        paint: { "fill-color": ["get", "color"], "fill-opacity": 0.22 } });
+        paint: { "fill-color": ["get", "color"], "fill-opacity": 0.22 } }, capaAntesDeEtiquetas(map));
     }
     if (!map.getLayer("bazares-zona-borde")) {
       map.addLayer({ id: "bazares-zona-borde", type: "line", source: FUENTE_ZONAS,
         layout: { "line-cap": "round", "line-join": "round" },
-        paint: { "line-color": ["get", "color"], "line-width": 2.5, "line-dasharray": [2, 1.5] } });
+        paint: { "line-color": ["get", "color"], "line-width": 2.5, "line-dasharray": [2, 1.5] } }, capaAntesDeEtiquetas(map));
+    }
+    const antesDe = capaAntesDeEtiquetas(map);
+    if (antesDe) for (const lid of ["bazares-zona-relleno", "bazares-zona-borde", "bazares-calles-linea"]) {
+      if (map.getLayer(lid)) map.moveLayer(lid, antesDe);
     }
     if (!map.getLayer("bazares-calles-linea")) {
       map.addLayer({ id: "bazares-calles-linea", type: "line", source: FUENTE_CALLES,
         layout: { "line-cap": "round", "line-join": "round" },
-        paint: { "line-color": ["get", "color"], "line-width": 6, "line-opacity": 0.85 } });
+        paint: { "line-color": ["get", "color"], "line-width": 6, "line-opacity": 0.85 } }, capaAntesDeEtiquetas(map));
     }
   } catch (e) { /* un bazar malo no tumba el mapa */ }
 }

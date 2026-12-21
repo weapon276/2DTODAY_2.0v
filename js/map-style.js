@@ -59,7 +59,7 @@ export function to2dtodayStyle(base) {
       case "water": paint(l, { "fill-color": "#E3F2FD" }); break;
       case "waterway_river": paint(l, { "line-color": "#2979FF", "line-opacity": 0.55 }); break;
       case "waterway_other": paint(l, { "line-color": "#93C5FD" }); break;
-      case "park": paint(l, { "fill-color": "#D1FAE5" }); break;
+      case "park": paint(l, { "fill-color": "#B2F2BB" }); break;
       case "landcover_wood": paint(l, { "fill-color": "#E6F2F0" }); break;
       case "landcover_grass": paint(l, { "fill-color": "#E6F2F0" }); break;
       case "landuse_residential": paint(l, { "fill-color": "#FDFBF7" }); break;

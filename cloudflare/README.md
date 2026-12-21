@@ -89,11 +89,11 @@ npx wrangler deploy
 | `GET /resenas?itemId=` | Reseñas del item: `{resenas:[{id,itemId,nombre,estrellas,texto,fotos,fecha}]}` (máx. 100, recientes primero) |
 | `POST /resenas` | `{itemId, nombre?, estrellas, texto?, fotos?, itemNombre?, tipo?}` → `201 {resena}` y registra actividad `reseno` |
 | `GET /calificaciones?itemId=` | `{promedio, total, suma}` del item |
-| `POST /calificaciones` | `{itemId, estrellas, nombre?, itemNombre?, tipo?}` → agregado actualizado y actividad `califico` |
+| `POST /calificaciones` | Solo Gastronomía: `{itemId, estrellas, nombre?, itemNombre?, tipo:'gastronomia'}` → agregado actualizado y actividad `calificó` |
 | `GET /actividad` | `{actividad:[{id,nombre,accion,itemId,itemNombre,tipo,fecha}]}` (máx. 50, recientes primero) |
-| `POST /actividad` | `{nombre?, accion, itemId, itemNombre?, tipo?}` con `accion` en `va-a-asistir`, `asistio`, `califico`, `reseno` → `201 {actividad}` |
+| `POST /actividad` | `{nombre?, accion, itemId, itemNombre?, tipo?}` con `accion` en `va-a-asistir`, `asistio`, `reseno` → `201 {actividad}` |
 
-### Notas de reseñas, calificaciones y actividad (v19)
+### Notas de reseñas, calificaciones de Gastronomía y actividad
 
 - **Fotos solo por URL, sin almacenamiento:** el Worker no sube ni
   guarda archivos (no hay R2 ni storage configurado); solo guarda la

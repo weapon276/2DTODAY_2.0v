@@ -75,7 +75,7 @@ function norm(item,source){return {...item,source,...coordenadasValidasPerfectDa
 /* Inicio de hav */
 function hav(a,b){const R=6371,r=x=>x*Math.PI/180;const dLa=r(b.lat-a.lat),dLo=r(b.lng-a.lng);const h=Math.sin(dLa/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(h));}
 /* Fin de hav */
-const tasteRules={musica:['concierto','música','musica','festival'],gastronomia:['comida','restaurante','taquer','birrier','cantina','gastronom','cata','tortas'],arte:['museum','art_gallery','arts_centre','museo','arte','galer'],teatro:['theatre','teatro','ballet','ópera','opera'],noche:['noche','cantina','bar','concierto','stand'],deportes:['stadium','carrera','deporte','estadio'],festivales:['festival','bazar'],aire:['park','parque','zoo','aquarium','aire'],historia:['museum','monument','memorial','historia','patrimonio'],cine:['movie_theater','cine'],familiar:['kids','familia','niño','acuario','zoo','parque'],gratis:['gratis','entrada libre']};
+const tasteRules={musica:['concierto','música','musica','festival'],gastronomia:['comida','restaurante','taquer','birrier','cantina','gastronom','cata','tortas'],arte:['museum','art_gallery','arts_centre','museo','arte','galer'],teatro:['theatre','teatro','ballet','ópera','opera'],noche:['noche','cantina','bar','concierto','stand'],deportes:['stadium','carrera','deporte','estadio'],festivales:['festival','bazar'],aire:['park','parque','zoo','aquarium','aire'],historia:['museum','monument','historia','patrimonio'],cine:['movie_theater','cine'],familiar:['kids','familia','niño','acuario','zoo','parque'],gratis:['gratis','entrada libre']};
 /* Inicio de score */
 function score(item){
  const text=`${item.category} ${item.categoryLabel||''} ${item.name} ${item.summary||''}`.toLowerCase();let s=0;
@@ -323,7 +323,6 @@ function pintarMiDia(){
    <button type="button" class="btn-sec" data-act="proponer">Proponer al grupo</button>
    <button type="button" class="btn-sec" data-act="borrar">Borrar plan</button>
   </div>
-  <div style="margin-top:10px"><button type="button" class="btn-terminado" data-act="terminado" aria-label="Ya terminé este plan, contar si asistí y calificar">Ya terminé mi plan · ¿Asististe? Califícalo</button></div>
  </article>`).join(''):'<div class="empty"><h3>Aún no tienes planes en Mi día</h3><p>Arma tu Perfect Day arriba y toca «Quiero este Perfect Day», o agrega un lugar desde Gastronomía.</p></div>'}`;
  box.querySelectorAll('.mi-dia-card').forEach(card=>{
   const pi=+card.dataset.plan;
@@ -676,17 +675,8 @@ $('#heroMiDia').onclick=abrirMiDia;
 })();
 /* Fin de initPerfectDayExtra */
 
-/* ===== v19 Perfect Day: asistencia y calificación al terminar, espacio
-   publicitario propio y auto-actualización JSON =====
-   Worker base: la misma URL Cloudflare existente de js/push-client.js
-   (CLOUDFLARE_PUSH_URL). Sin login ni base de datos propia: si el Worker
-   no responde, asistencia/calificación/actividad quedan en localStorage. */
-const WORKER_BASE='https://cintia.weapon276.workers.dev';
-const ASISTENCIAS_KEY='2dtoday_asistencias_v1';
-const CALIFICACIONES_KEY='2dtoday_calificaciones_v1';
-const ACTIVIDAD_KEY='2dtoday_actividad_v1';
-let planEnCalificacion=null;
-const respuestasAsistencia={}; /* itemId -> {asistio:boolean|null, estrellas:number} */
+/* ===== Perfect Day: espacio publicitario propio y auto-actualización
+   JSON. v21: sin calificación de eventos ni modal de asistencia. ===== */
 
 /* Inicio de debounce */
 function debounce(fn,ms){let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>fn(...a),ms);};}
@@ -721,117 +711,6 @@ async function registrarActividadPD(accion,item){
 }
 /* Fin de registrarActividadPD */
 
-/* Inicio de actividadYaPreguntada */
-function actividadYaPreguntada(planId,itemId){
-  return leerListaLocalPD(ASISTENCIAS_KEY)
-    .some(a=>String(a.planId)===String(planId)&&String(a.itemId)===String(itemId));
-}
-/* Fin de actividadYaPreguntada */
-/* Inicio de planYaTermino */
-/* Un plan terminó si todas sus actividades tienen fecha/hora ya pasada. */
-function planYaTermino(pl,ahora=new Date()){
-  const stops=pl.stops||[];if(!stops.length)return false;
-  return stops.every(x=>{
-    const fecha=x.planDate||x.start_date||pl.answers?.date;
-    if(!fecha)return false;
-    const finMin=x.end??((x.start??720)+(x.duration||75));
-    const fin=new Date(`${fecha}T${fmtTime(finMin)}:00`);
-    return !isNaN(fin)&&fin<ahora;
-  });
-}
-/* Fin de planYaTermino */
-/* Inicio de abrirModalAsistencia */
-/* Modal "¿Asististe al evento? ¿Qué tal te pareció?" por actividad.
-   Sin asistencia no se califica: las estrellas se activan solo con "Sí, asistí". */
-function abrirModalAsistencia(pl){
-  const modal=$('#modalAsistencia'),lista=$('#modalAsistenciaLista');
-  if(!modal||!lista||!(pl.stops||[]).length)return;
-  planEnCalificacion=pl;
-  Object.keys(respuestasAsistencia).forEach(k=>delete respuestasAsistencia[k]);
-  lista.innerHTML=pl.stops.map((x,i)=>`
-   <div class="asistencia-item" data-item="${esc(String(x.id))}">
-    <h3>${i+1}. ${esc(x.name)}</h3>
-    <p class="note" style="margin:0">${esc(x.planDate||x.start_date||'')} ${x.start!=null?'· '+fmtTime(x.start):''}${x.venue_name?' · '+esc(x.venue_name):''}</p>
-    <p style="margin:10px 0 0;font-weight:800">¿Asististe al evento?</p>
-    <div class="asistencia-opciones" role="group" aria-label="¿Asististe a ${esc(x.name)}?">
-      <button type="button" data-asistio="si" aria-pressed="false">Sí, asistí</button>
-      <button type="button" data-asistio="no" class="no" aria-pressed="false">No fui</button>
-    </div>
-    <p style="margin:6px 0 0;font-weight:800">¿Qué tal te pareció?</p>
-    <div class="rate-asistencia" role="radiogroup" aria-label="Calificación de ${esc(x.name)} de 1 a 5 estrellas">
-      ${[1,2,3,4,5].map(n=>`<button type="button" data-star="${n}" role="radio" aria-checked="false" aria-label="${n} estrella(s)" disabled>★</button>`).join('')}
-    </div>
-   </div>`).join('');
-  lista.querySelectorAll('.asistencia-item').forEach(item=>{
-    const id=item.dataset.item;respuestasAsistencia[id]={asistio:null,estrellas:0};
-    item.querySelectorAll('[data-asistio]').forEach(b=>b.onclick=()=>{
-      const asistio=b.dataset.asistio==='si';
-      respuestasAsistencia[id].asistio=asistio;
-      if(!asistio)respuestasAsistencia[id].estrellas=0;
-      item.querySelectorAll('[data-asistio]').forEach(x=>{
-        x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b);});
-      item.querySelectorAll('[data-star]').forEach(x=>{
-        x.disabled=!asistio;
-        x.classList.toggle('on',asistio&&+x.dataset.star<=respuestasAsistencia[id].estrellas);
-        x.setAttribute('aria-checked',asistio&&+x.dataset.star===respuestasAsistencia[id].estrellas);});
-    });
-    item.querySelectorAll('[data-star]').forEach(b=>b.onclick=()=>{
-      if(respuestasAsistencia[id].asistio!==true)return; /* sin asistencia no califica */
-      respuestasAsistencia[id].estrellas=+b.dataset.star;
-      item.querySelectorAll('[data-star]').forEach(x=>{
-        x.classList.toggle('on',+x.dataset.star<=respuestasAsistencia[id].estrellas);
-        x.setAttribute('aria-checked',+x.dataset.star===respuestasAsistencia[id].estrellas);});
-    });
-  });
-  modal.hidden=false;
-  $('#modalAsistenciaGuardar').focus();
-}
-/* Fin de abrirModalAsistencia */
-/* Inicio de cerrarModalAsistencia */
-function cerrarModalAsistencia(){const m=$('#modalAsistencia');if(m)m.hidden=true;planEnCalificacion=null;}
-/* Fin de cerrarModalAsistencia */
-/* Inicio de guardarAsistenciaYCalificacion */
-/* Guarda asistencia + calificación compartida y publica al Worker con respaldo. */
-async function guardarAsistenciaYCalificacion(){
-  const pl=planEnCalificacion;if(!pl)return cerrarModalAsistencia();
-  const nombre=miNombreGuardado()||'Visitante',fecha=new Date().toISOString();
-  const asistencias=leerListaLocalPD(ASISTENCIAS_KEY);
-  const calificaciones=leerListaLocalPD(CALIFICACIONES_KEY);
-  let calificadas=0,sinResponder=0;
-  for(const x of pl.stops||[]){
-    const r=respuestasAsistencia[String(x.id)]||{asistio:null,estrellas:0};
-    if(r.asistio===null){sinResponder++;continue;}
-    const registro={planId:pl.id,itemId:String(x.id),itemNombre:x.name,
-      asistio:r.asistio,estrellas:r.asistio?r.estrellas:0,nombre,fecha};
-    const i=asistencias.findIndex(a=>String(a.planId)===String(pl.id)&&String(a.itemId)===String(x.id));
-    if(i>=0)asistencias[i]=registro;else asistencias.unshift(registro);
-    if(r.asistio&&r.estrellas>=1){
-      calificadas++;
-      calificaciones.unshift({itemId:String(x.id),itemNombre:x.name,
-        estrellas:r.estrellas,nombre,fecha});
-      try{await workerFetchPD('/calificaciones',{method:'POST',body:JSON.stringify(
-        {itemId:String(x.id),estrellas:r.estrellas,nombre})});}catch{}
-      await registrarActividadPD('calificó',x);
-    }else if(r.asistio){
-      await registrarActividadPD('asistió a',x);
-    }
-  }
-  guardarListaLocalPD(ASISTENCIAS_KEY,asistencias);
-  guardarListaLocalPD(CALIFICACIONES_KEY,calificaciones);
-  cerrarModalAsistencia();
-  toast(calificadas?`💛 ¡Gracias! Tus estrellas ya cuentan en el promedio de ${calificadas} actividad(es).`
-    :sinResponder?'Guardado. Cuando quieras, termina de contar cómo te fue.':'Guardado, ¡gracias por contar!');
-  pintarMiDia();
-}
-/* Fin de guardarAsistenciaYCalificacion */
-/* Inicio de revisarPlanesTerminados */
-/* Al abrir Perfect Day, si un plan ya pasó y no se ha preguntado, se ofrece calificar. */
-function revisarPlanesTerminados(){
-  const pendiente=leerMiDia().find(pl=>planYaTermino(pl)&&
-    (pl.stops||[]).some(x=>!actividadYaPreguntada(pl.id,x.id)));
-  if(pendiente)setTimeout(()=>{if($('#modalAsistencia')?.hidden)abrirModalAsistencia(pendiente);},900);
-}
-/* Fin de revisarPlanesTerminados */
 
 /* Inicio de pintarSlotPublicitarioPD */
 async function pintarSlotPublicitarioPD(){
@@ -848,7 +727,7 @@ async function pintarSlotPublicitarioPD(){
       ${slot.texto?`<p class="slot-texto">${esc(slot.texto)}</p>`:''}`;
     box.innerHTML=url?`<a href="${esc(url)}" target="_blank" rel="noopener sponsored">${contenido}</a>`:contenido;
   }else{
-    box.innerHTML='<p class="slot-titulo">Espacio publicitario disponible</p><a href="../legal/contacto.html">Anúnciate aquí</a>';
+    box.innerHTML='<p class="slot-titulo">Espacio publicitario disponible</p>';
   }
 }
 /* Fin de pintarSlotPublicitarioPD */
@@ -866,8 +745,7 @@ async function revisarCambiosPD(){
   if(huella===huellaPerfectDay)return;
   huellaPerfectDay=huella;
   const resultadosVisibles=!$('#results').hidden&&state.plans.length;
-  const modalAbierto=!$('#modalAsistencia')?.hidden;
-  if(resultadosVisibles&&!modalAbierto)$('#pdForm').requestSubmit();
+  if(resultadosVisibles)$('#pdForm').requestSubmit();
 }
 function autoActualizarPerfectDay(){
   revisarCambiosPD();
@@ -879,11 +757,5 @@ function autoActualizarPerfectDay(){
 (function initPerfectDayV19(){
   pintarSlotPublicitarioPD();
   autoActualizarPerfectDay();
-  revisarPlanesTerminados();
-  $('#modalAsistenciaCerrar')?.addEventListener('click',cerrarModalAsistencia);
-  $('#modalAsistenciaGuardar')?.addEventListener('click',guardarAsistenciaYCalificacion);
-  $('#modalAsistencia')?.addEventListener('click',e=>{if(e.target.id==='modalAsistencia')cerrarModalAsistencia();});
-  document.addEventListener('keydown',e=>{
-    if(e.key==='Escape'&&!$('#modalAsistencia')?.hidden)cerrarModalAsistencia();});
 })();
 /* Fin de initPerfectDayV19 */

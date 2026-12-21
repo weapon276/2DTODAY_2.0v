@@ -3050,17 +3050,6 @@ body.sidebar-open .mapa-ads-stack{left:416px}
 @media(max-width:767px){.mapa-ads-stack{left:12px;bottom:calc(76px + var(--safe-bottom))}body.sidebar-open .mapa-ads-stack{left:12px}.anunciate-mapa{font-size:11px;padding:7px 10px}}
 /* Fin de letrero y espacio publicitario del mapa */
 
-/* Inicio de calificación con estrellas y asistencia */
-.rating-box{display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid var(--outline);border-radius:16px;background:var(--surface-2)}
-.rating-summary{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--text)}
-.rating-summary .ms{color:#F5B027}
-.rating-stars{display:flex;gap:4px}
-.rating-star{border:none;background:transparent;color:#F5B027;cursor:pointer;padding:4px;border-radius:999px}
-.rating-star .ms{font-size:30px}
-.rating-star:disabled{color:var(--text-3);cursor:not-allowed;opacity:.55}
-.rating-note{margin:0;font-size:12px;line-height:1.45;color:var(--text-2)}
-.rating-asistir{align-self:flex-start}
-/* Fin de calificación con estrellas y asistencia */
 
 /* Inicio de detalle de negocio */
 .negocio-box{display:flex;flex-direction:column;gap:9px;padding:12px;border:1px solid var(--outline);border-radius:16px;background:var(--surface-2)}
@@ -3070,3 +3059,24 @@ body.sidebar-open .mapa-ads-stack{left:416px}
 .abierto-ahora{color:#10B981}
 .cerrado-ahora{color:#EF4444}
 /* Fin de detalle de negocio */
+
+/* Inicio de pines encima de rutas y zonas (v21) */
+/* Primero el evento: pin principal/salida/meta sobre la ruta de
+   carrera y la zona de bazar/tianguis, que van en capas del mapa
+   bajo las etiquetas. Sin bloquear gestos: solo el pin captura. */
+.maplibregl-marker{z-index:20}
+.pin{position:relative;z-index:20}
+.pin.bazar,.pin-salida,.pin-meta{z-index:30}
+.pin.sponsored-ad{z-index:25}
+/* Fin de pines encima de rutas y zonas (v21) */
+
+/* Inicio de guiño de la pestañita al abrir (v21) */
+/* Se asoma 40 px y regresa en ~900 ms; el estado final no cambia. */
+body.sidebar-guino-cerrada .sidebar{transform:translateX(calc(-105% + 40px))!important;visibility:visible!important;pointer-events:none!important}
+body.sidebar-guino-cerrada .sidebar-handle{left:40px}
+body.sidebar-guino-abierta .sidebar{transform:translateX(-40px)!important}
+body.sidebar-guino-abierta .sidebar-handle{left:calc(min(400px,92vw) - 40px)}
+@media (prefers-reduced-motion: reduce){
+  body.sidebar-guino-cerrada .sidebar,body.sidebar-guino-abierta .sidebar{transform:none!important}
+}
+/* Fin de guiño de la pestañita al abrir (v21) */

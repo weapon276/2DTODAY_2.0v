@@ -1,9 +1,9 @@
 /* categorias.js — 2DTODAY v2.0
-   Las 20 categorías de datos (19 de lugares/eventos + festival).
+   Las categorías de datos de lugares/eventos + festival.
    Color, fondo, icono Material Symbols Rounded y etiqueta exactos del
    sitio original donde ya existían; color propio de la paleta donde la
    categoría es nueva en v2.0 (theatre, arts_centre, events_venue,
-   memorial, festival). Ver MAPEO-CATEGORIAS.md.
+   festival). Ver MAPEO-CATEGORIAS.md.
    Grupos: General, Cultura, Aire libre, Entretenimiento.
    "all" es solo un filtro, no una categoría de dato. */
 export const CATEGORIES = {
@@ -17,14 +17,13 @@ export const CATEGORIES = {
   library:        { color: "#004040", bg: "#E0F2F2", icon: "local_library",    label: "Biblioteca",          group: "Cultura" },
   church:         { color: "#8B5CF6", bg: "#EDE9FE", icon: "church",           label: "Iglesias",             group: "Cultura" },
   monument:       { color: "#2979FF", bg: "#E3F2FD", icon: "account_balance",  label: "Monumentos",           group: "Cultura" },
-  memorial:       { color: "#2979FF", bg: "#E3F2FD", icon: "account_balance",  label: "Memoriales",           group: "Cultura" },
-  park:           { color: "#a8e0a8", bg: "#D1FAE5", icon: "park",             label: "Parques",              group: "Aire libre" },
+  park:           { color: "#2F9E44", bg: "#D3F9D8", icon: "park",             label: "Parques",              group: "Aire libre" },
   zoo:            { color: "#E91E63", bg: "#FCE4EC", icon: "pets",             label: "Zoológicos",           group: "Aire libre" },
   aquarium:       { color: "#a1dede", bg: "#CFFAFE", icon: "water",            label: "Acuarios",             group: "Aire libre" },
   movie_theater:  { color: "#fffaaa", bg: "#FFFDE7", icon: "theaters",         label: "Cines Alternativos",     group: "Entretenimiento" },
   stadium:        { color: "#008080", bg: "#FEE2E2", icon: "stadium",          label: "Estadios",             group: "Entretenimiento" },
   amusement_park: { color: "#801459", bg: "#FCE4EC", icon: "attractions",      label: "Centro de Diversiones", group: "Entretenimiento" },
-  bowling_alley:  { color: "#228b22", bg: "#EDE9FE", icon: "sports_esports",   label: "Boliches",             group: "Entretenimiento" },
+  bowling_alley:  { color: "#228b22", bg: "#E6FCF5", icon: "sports_bowling",   label: "Boliches",             group: "Entretenimiento" },
   dance:          { color: "#f7b2dc", bg: "#FDF2F8", icon: "music_note",       label: "Danza & Baile",          group: "Entretenimiento" },
   parade:         { color: "#9d6306", bg: "#FFEDD5", icon: "festival",         label: "Desfiles",             group: "Entretenimiento" },
   circus:         { color: "#cca300", bg: "#FEF9C3", icon: "festival",         label: "Circos",               group: "Entretenimiento" },

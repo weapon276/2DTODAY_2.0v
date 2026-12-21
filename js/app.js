@@ -19,7 +19,7 @@
 import { CATEGORIES, GROUPS, catOf } from "./categorias.js";
 import { fetchLibertyStyle, to2dtodayStyle, to2dtodayDarkStyle } from "./map-style.js";
 import { estadoCarrera, esCarreraDemo, coordenadasRutaValidas, tieneRuta, distanciaTotalCarrera, pintarCarreras, ocultarCarreras, resaltarTramo, crearPinSalidaMeta } from "./carreras.js";
-import { activarAvisos, quitarAvisos, CLOUDFLARE_PUSH_URL } from "./push-client.js"; // push + actividad/calificaciones: misma base del Worker
+import { activarAvisos, quitarAvisos, CLOUDFLARE_PUSH_URL } from "./push-client.js"; // push + actividad: misma base del Worker
 import { esBazarDemo, pintarBazares, ocultarBazares } from "./bazares.js";
 import { detectFestiveTheme, applyFestiveTheme, setFestiveLang } from "./festivos.js";
 import { AGE_CATEGORIES, ACCESSIBILITY_CATEGORIES, detectEventAudiences, detectEventAccessibility, buildIconRow } from "./audiencia.js";
@@ -304,7 +304,7 @@ const PANELES_CIERRE_FUERA = [
   { nombre:'maproute',    id:'mapRouteModal',     tarjeta:'.map-route-card',     abre:'[data-detail-map-route],[data-ad-map-route]', cierra:() => closeMapRoutePicker() },
   { nombre:'route',       id:'routePickerModal',  tarjeta:'.route-picker-card',  abre:'[data-route],[data-detail-route],[data-ad-route]', cierra:() => closeRoutePicker() },
   { nombre:'event',       id:'eventDetailModal',  tarjeta:'.event-detail-card',  abre:'.pin,.event-card,.food-stop-pin', cierra:() => closeEventDetail() },
-  { nombre:'ads',         id:'adsModal',          tarjeta:'.ads-modal-card',     abre:'.ads-button,#btn-anunciate,#anunciateMapaBtn,.mapa-banner-placeholder',      cierra:() => closeAdsModal() },
+  { nombre:'ads',         id:'adsModal',          tarjeta:'.ads-modal-card',     abre:'#anunciateMapaBtn',      cierra:() => closeAdsModal() },
   { nombre:'city',        id:'cityModal',         tarjeta:'.ads-modal-card',     abre:'#cityBtn,.city-selector',         cierra:() => closeCityModal() },
   { nombre:'language',    id:'languageModal',     tarjeta:'.ads-modal-card',     abre:'.lang-badge',                     cierra:() => closeLanguageModal() },
   { nombre:'modal',       id:'modal-backdrop',    tarjeta:'.modal',              abre:'[data-sponsored-ad],.pin.sponsored-ad', cierra:() => cerrarModal() },
@@ -991,7 +991,7 @@ function renderPines(lista) {
       (item.is_sponsored ? " sponsored" : "") + (favView ? " fav-pin" : "") + (item._esBazar ? " bazar" : "");
     el.style.background = favView ? "#E11D48" : item.is_sponsored ? "#EAB308" : (item.color || cat.color);
     el.style.color = el.style.background;
-    el.dataset.claro = ["#a8e0a8","#fffaaa","#a1dede","#f7b2dc","#cca300"].includes((item.color||cat.color||"").toLowerCase()) ? "1" : "";
+    el.dataset.claro = ["#fffaaa","#a1dede","#f7b2dc","#cca300"].includes((item.color||cat.color||"").toLowerCase()) ? "1" : "";
     el.title = item.name || item.title || '';
     el.innerHTML = `<span class="ms">${favView ? 'favorite' : cat.icon}</span>` +
       (item._esBazar && esBazarDemo(item) ? '<span class="pin-demo-label">Demo</span>' : '');
@@ -1008,7 +1008,7 @@ function renderPines(lista) {
   }
   for (const c of carrerasMapa) {
     if (tieneRuta(c)) {
-      const pines = crearPinSalidaMeta(maplibregl, map, c);
+      const pines = crearPinSalidaMeta(maplibregl, map, c, (carrera) => openEventDetail({ ...carrera, _esCarrera: true }));
       pines.forEach(m => { m.setPitchAlignment?.('viewport'); m.setRotationAlignment?.('viewport'); });
       raceMarkers.push(...pines);
     }
@@ -1116,15 +1116,12 @@ function pintarRutasComida(listaVisible, ocultar = false) {
 /* Fin de pintarRutasComida */
 
 
-/* ---------- Actividad, asistencia y calificaciones (v19) ----------
+/* ---------- Actividad (campanita) ----------
    Worker (misma base CLOUDFLARE_PUSH_URL de js/push-client.js):
-   GET/POST /actividad, GET/POST /calificaciones. Si el Worker no
-   responde o aún no tiene las rutas, todo queda en localStorage:
-   2dtoday_actividad_v1, 2dtoday_calificaciones_v1,
-   2dtoday_asistencias_v1, 2dtoday_nombre_v1. */
+   GET/POST /actividad. Si el Worker no responde, queda en
+   localStorage: 2dtoday_actividad_v1, 2dtoday_nombre_v1.
+   v21: sin calificación de eventos/lugares (solo Gastronomía). */
 const ACTIVIDAD_KEY = '2dtoday_actividad_v1';
-const CALIFICACIONES_KEY = '2dtoday_calificaciones_v1';
-const ASISTENCIAS_KEY = '2dtoday_asistencias_v1';
 const NOMBRE_KEY = '2dtoday_nombre_v1';
 /* Inicio de leerLocalJson */
 function leerLocalJson(clave, fallback) {
@@ -1142,7 +1139,7 @@ function nombreUsuario(pedir = false) {
   let nombre = '';
   try { nombre = localStorage.getItem(NOMBRE_KEY) || ''; } catch (e) {}
   if (!nombre && pedir) {
-    nombre = (window.prompt('¿Cómo te llamas? Se mostrará en la actividad y tus calificaciones.') || '').trim();
+    nombre = (window.prompt('¿Cómo te llamas? Se mostrará en la actividad.') || '').trim();
     if (nombre) { try { localStorage.setItem(NOMBRE_KEY, nombre); } catch (e) {} }
   }
   return nombre || 'Un visitante';
@@ -1181,7 +1178,7 @@ async function publicarActividad(accion, item) {
 /* Inicio de textoActividad */
 function textoActividad(a) {
   const verbos = { 'va-a-asistir': 'va a asistir a', 'asistio': 'asistió a',
-    'califico': 'calificó', 'reseno': 'reseñó' };
+    'reseno': 'reseñó' };
   return `${a.nombre || 'Alguien'} ${verbos[a.accion] || a.accion || 'visitó'} ${a.itemNombre || 'un lugar'}`;
 }
 /* Fin de textoActividad */
@@ -1195,6 +1192,7 @@ async function cargarActividad() {
   } catch (e) { /* solo local */ }
   const vistos = new Set(), lista = [];
   for (const a of [...remota, ...(Array.isArray(local) ? local : [])]) {
+    if (a.accion === 'califico') continue; // v21: ya no hay calificación de eventos
     const clave = a.id || `${a.fecha}|${a.nombre}|${a.accion}|${a.itemId}`;
     if (vistos.has(clave)) continue;
     vistos.add(clave); lista.push(a);
@@ -1208,9 +1206,9 @@ async function renderActividad() {
   if (!box) return;
   const lista = await cargarActividad();
   box.innerHTML = lista.length
-    ? lista.map(a => `<div class="actividad-item"><span class="ms">${a.accion === 'califico' ? 'star' : a.accion === 'asistio' ? 'check_circle' : 'favorite'}</span>
+    ? lista.map(a => `<div class="actividad-item"><span class="ms">${a.accion === 'calificó' || a.accion === 'reseno' ? 'star' : a.accion === 'asistio' ? 'check_circle' : 'favorite'}</span>
         <div><b>${esc(textoActividad(a))}</b>${a.fecha ? `<small>${esc(new Date(a.fecha).toLocaleString('es-MX', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))}</small>` : ''}</div></div>`).join('')
-    : '<p class="actividad-empty">Todavía no hay actividad. Da favorito, asiste y califica para que aparezca aquí.</p>';
+    : '<p class="actividad-empty">Todavía no hay actividad. Da favorito a un evento para que aparezca aquí.</p>';
 }
 /* Fin de renderActividad */
 /* Inicio de toggleActividadPanel */
@@ -1224,165 +1222,6 @@ function toggleActividadPanel(event) {
   document.getElementById('actividadBtn')?.setAttribute('aria-expanded', String(abrir));
 }
 /* Fin de toggleActividadPanel */
-/* Inicio de asistenciasLocales */
-// Tolera array de ids/objetos u objeto {itemId:...} (Perfect Day
-// comparte 2dtoday_asistencias_v1).
-function asistenciasLocales() {
-  const datos = leerLocalJson(ASISTENCIAS_KEY, []);
-  if (Array.isArray(datos)) return datos.map(a => typeof a === 'object' && a !== null
-    ? { ...a, itemId: String(a.itemId ?? a.id ?? '') } : { itemId: String(a) });
-  if (datos && typeof datos === 'object') return Object.entries(datos)
-    .map(([itemId, v]) => ({ ...(typeof v === 'object' && v !== null ? v : {}), itemId: String(itemId) }));
-  return [];
-}
-/* Fin de asistenciasLocales */
-/* Inicio de yaAsistio */
-function yaAsistio(item) {
-  return asistenciasLocales().some(a => a.itemId === String(item?.id));
-}
-/* Fin de yaAsistio */
-/* Inicio de registrarAsistencia */
-function registrarAsistencia(item) {
-  if (yaAsistio(item)) return;
-  const lista = asistenciasLocales();
-  lista.push({ itemId: String(item.id), itemNombre: item.name || item.title || '',
-    tipo: tipoDeItem(item), fecha: new Date().toISOString() });
-  guardarLocalJson(ASISTENCIAS_KEY, lista);
-  publicarActividad('asistio', item);
-}
-/* Fin de registrarAsistencia */
-/* Inicio de ventanaAsistenciaAbierta */
-// Eventos/carreras: durante su ventana (2 h antes del inicio hasta el
-// fin; sin hora de fin, hasta el fin del día). Lugares y bazares
-// recurrentes: cualquier momento (manda el GPS cercano).
-function ventanaAsistenciaAbierta(item) {
-  const tipo = tipoDeItem(item);
-  if (tipo === 'lugar' || tipo === 'bazar' || tipo === 'ruta') return true;
-  if (!item.start_date) return true;
-  const ahora = new Date();
-  const inicio = new Date(`${item.start_date}T${item.start_time || '00:00'}:00-06:00`);
-  const fin = new Date(`${item.end_date || item.start_date}T${item.end_time || '23:59'}:00-06:00`);
-  return ahora >= new Date(inicio.getTime() - 2 * 3600000) && ahora <= fin;
-}
-/* Fin de ventanaAsistenciaAbierta */
-/* Inicio de marcarAsistencia */
-async function marcarAsistencia(item) {
-  const coords = coordsDe(item);
-  if (!coords) { toast('Este lugar no tiene coordenadas para comprobar tu asistencia'); return false; }
-  if (!ventanaAsistenciaAbierta(item)) {
-    toast('La asistencia se registra durante el evento, estando en el lugar'); return false;
-  }
-  let pos;
-  try { pos = await obtenerUbicacionUsuario(); }
-  catch (e) { toast('Activa tu ubicación para registrar que estás aquí'); return false; }
-  const metros = distanciaKmEntre(pos, coords) * 1000;
-  if (metros > 300) {
-    toast(`Estás a ${formatearDistanciaKm(metros / 1000)}; acércate a menos de 300 m para registrar tu asistencia`);
-    return false;
-  }
-  nombreUsuario(true);
-  registrarAsistencia(item);
-  toast('¡Asistencia registrada! Ya puedes calificar con estrellas');
-  return true;
-}
-/* Fin de marcarAsistencia */
-/* Inicio de calificacionesLocales */
-function calificacionesLocales(itemId) {
-  const datos = leerLocalJson(CALIFICACIONES_KEY, {});
-  const valor = datos?.[String(itemId)];
-  if (Array.isArray(valor)) return valor.filter(c => Number(c?.estrellas) >= 1);
-  if (valor && Number(valor.total) > 0) return [{ estrellas: Number(valor.promedio) || 0, _agregado: Number(valor.total) }];
-  return [];
-}
-/* Fin de calificacionesLocales */
-/* Inicio de promedioLocal */
-function promedioLocal(itemId) {
-  const lista = calificacionesLocales(itemId);
-  const total = lista.reduce((n, c) => n + (c._agregado || 1), 0);
-  if (!total) return { promedio: 0, total: 0 };
-  const suma = lista.reduce((n, c) => n + Number(c.estrellas || 0) * (c._agregado || 1), 0);
-  return { promedio: suma / total, total };
-}
-/* Fin de promedioLocal */
-/* Inicio de cargarPromedio */
-async function cargarPromedio(item) {
-  try {
-    const r = await fetch(`${CLOUDFLARE_PUSH_URL}/calificaciones?itemId=${encodeURIComponent(String(item.id))}`, { cache: 'no-store' });
-    if (r.ok) {
-      const d = await r.json();
-      if (Number(d?.total) > 0) return { promedio: Number(d.promedio) || 0, total: Number(d.total) };
-    }
-  } catch (e) { /* promedio local */ }
-  return promedioLocal(item.id);
-}
-/* Fin de cargarPromedio */
-/* Inicio de calificarItem */
-async function calificarItem(item, estrellas) {
-  if (!yaAsistio(item)) { toast('Primero registra tu asistencia para calificar'); return; }
-  const nombre = nombreUsuario(true);
-  const datos = leerLocalJson(CALIFICACIONES_KEY, {});
-  const previas = Array.isArray(datos[String(item.id)]) ? datos[String(item.id)] : [];
-  datos[String(item.id)] = [...previas.filter(c => c.nombre !== nombre),
-    { estrellas, nombre, fecha: new Date().toISOString() }];
-  guardarLocalJson(CALIFICACIONES_KEY, datos);
-  publicarActividad('califico', item);
-  try {
-    await fetch(`${CLOUDFLARE_PUSH_URL}/calificaciones`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ itemId: String(item.id), estrellas, nombre }),
-    });
-  } catch (e) { /* queda en localStorage */ }
-  toast(`Calificaste con ${estrellas} estrella${estrellas === 1 ? '' : 's'}`);
-  actualizarSeccionCalificacion(item);
-}
-/* Fin de calificarItem */
-/* Inicio de htmlCalificacion */
-function htmlCalificacion(item) {
-  const asistio = yaAsistio(item);
-  const mia = calificacionesLocales(item.id).find(c => c.nombre === nombreUsuario(false))?.estrellas || 0;
-  return `<div class="event-detail-section-title">CALIFICACIÓN</div>
-    <div class="rating-box" data-rating-box>
-      <div class="rating-summary" data-rating-summary><span class="ms">star</span> Cargando promedio…</div>
-      <div class="rating-stars" role="radiogroup" aria-label="Calificar con estrellas">
-        ${[1,2,3,4,5].map(n => `<button type="button" class="rating-star ${n <= mia ? 'active' : ''}" data-star="${n}" ${asistio ? '' : 'disabled aria-disabled="true"'} aria-label="${n} estrella${n === 1 ? '' : 's'}"><span class="ms">${n <= mia ? 'star' : 'star_border'}</span></button>`).join('')}
-      </div>
-      ${asistio
-        ? '<p class="rating-note">Asistencia registrada: toca las estrellas para calificar.</p>'
-        : `<p class="rating-note">Las estrellas se activan cuando asistes: estando en el lugar (GPS a menos de 300 m) o desde tu Perfect Day.</p>
-           <button type="button" class="btn primary rating-asistir" data-asistir><span class="ms">where_to_vote</span>Ya asistí / Estoy aquí</button>`}
-    </div>`;
-}
-/* Fin de htmlCalificacion */
-/* Inicio de actualizarSeccionCalificacion */
-function actualizarSeccionCalificacion(item) {
-  const box = document.querySelector('[data-rating-box]');
-  if (!box || String(currentOpenEvent?.id) !== String(item.id)) return;
-  const contenedor = box.parentElement;
-  const tmp = document.createElement('div');
-  tmp.innerHTML = htmlCalificacion(item);
-  box.replaceWith(tmp.querySelector('[data-rating-box]'));
-  instalarCalificacion(item, contenedor);
-}
-/* Fin de actualizarSeccionCalificacion */
-/* Inicio de instalarCalificacion */
-function instalarCalificacion(item, raiz = document) {
-  raiz.querySelector('[data-asistir]')?.addEventListener('click', async (e) => {
-    e.stopPropagation();
-    if (await marcarAsistencia(item)) actualizarSeccionCalificacion(item);
-  });
-  raiz.querySelectorAll('[data-star]').forEach(b => b.addEventListener('click', (e) => {
-    e.stopPropagation(); calificarItem(item, Number(b.dataset.star));
-  }));
-  cargarPromedio(item).then(({ promedio, total }) => {
-    const el = document.querySelector('[data-rating-summary]');
-    if (el && String(currentOpenEvent?.id) === String(item.id)) {
-      el.innerHTML = total
-        ? `<span class="ms">star</span> <b>${promedio.toFixed(1)}</b> · ${total} calificación${total === 1 ? '' : 'es'}`
-        : '<span class="ms">star_border</span> Sin calificaciones todavía';
-    }
-  });
-}
-/* Fin de instalarCalificacion */
 
 /* ---------- Detalle de negocio tipo Google Maps + bazar ---------- */
 /* Inicio de minutosDeHora */
@@ -1478,18 +1317,16 @@ function htmlBazar(item) {
 }
 /* Fin de htmlBazar */
 /* Inicio de renderSlotMapa */
-// Slot "mapa-banner" de espacios-publicitarios.json; sin vender o sin
-// archivo: placeholder que abre el modal de publicidad.
+// Slot "mapa-banner" de espacios-publicitarios.json: solo se pinta si
+// está vendido. v21: sin placeholder, el único letrero de anunciar en
+// la app/mapa es #anunciateMapaBtn.
 function renderSlotMapa() {
   const box = document.getElementById('mapaBannerSlot');
   if (!box) return;
   const slot = espaciosPublicitarios.find(s => s?.id === 'mapa-banner');
   const vendido = slot && slot.activo !== false && (slot.anunciante || slot.imagen || slot.titulo);
-  if (!vendido) {
-    box.innerHTML = `<button type="button" class="mapa-banner-placeholder" onclick="openAdsModal()">
-      <span class="ms">campaign</span><span>Espacio publicitario disponible</span></button>`;
-    return;
-  }
+  if (!vendido) { box.innerHTML = ''; box.hidden = true; return; }
+  box.hidden = false;
   const img = imgSegura(slot.imagen);
   const contenido = `${img ? `<img src="${esc(img)}" alt="${esc(slot.titulo || slot.anunciante || '')}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}
     ${slot.titulo || slot.texto ? `<span class="mapa-banner-texto"><b>${esc(slot.titulo || slot.anunciante || '')}</b>${slot.texto ? `<small>${esc(slot.texto)}</small>` : ''}</span>` : ''}`;
@@ -1574,7 +1411,6 @@ function openEventDetail(item) {
     html += `<p class="event-source-link"><a href="${esc(enlaceResenas)}">Ver ficha y reseñas en Gastronomía</a></p>`;
   }
   if (item.url || eventoPageUrl(item)) html += `<p class="event-source-link">${item.url ? `<a href="${esc(item.url)}" target="_blank" rel="noopener">Más información en la fuente oficial</a>` : ''}${item.url && eventoPageUrl(item) ? ' · ' : ''}${eventoPageUrl(item) ? `<a href="${esc(eventoPageUrl(item))}">${esc(paginaEtiqueta(item))}</a>` : ''}</p>`;
-  html += htmlCalificacion(item);
   html += `<div class="modal-actions"><button class="btn" data-avisar="${esc(item.id)}"><span class="ms">notifications</span>Avísame</button></div>`;
   body.innerHTML = html;
   const paginaEvento = eventoPageUrl(item);
@@ -1589,7 +1425,6 @@ function openEventDetail(item) {
   body.querySelectorAll('.route-seg').forEach(b => b.addEventListener('click', () => {
     resaltarTramo(map, b.dataset.carrera, +b.dataset.tramo); toast('Tramo resaltado en amarillo en el mapa');
   }));
-  instalarCalificacion(item, body);
   body.querySelector('[data-avisar]')?.addEventListener('click', async () => {
     const r = await activarAvisos(eventoParaPush(item));
     toast(r.ok ? 'Aviso activado para este evento' : (r.error || 'No se pudo activar el aviso'));
@@ -1954,6 +1789,33 @@ function instalarPestanitaSidebar() {
   handle.addEventListener('pointercancel', (e) => terminarArrastrePestanita(e, true));
 }
 /* Fin de instalarPestanitaSidebar */
+
+/* Inicio de guinoPestanitaSidebar */
+/* Guiño al abrir la app (Alan, 21 dic): la sidebar se asoma ~40 px y
+   regresa una sola vez para llamar la atención sobre la pestañita.
+   No cambia el estado final (abierta sigue abierta, cerrada sigue
+   cerrada), no corre si la persona ya tocó/tecleó algo, respeta
+   prefers-reduced-motion y no pelea con toggleSidebar ni el arrastre. */
+let guinoSidebarHecho = false;
+function guinoPestanitaSidebar() {
+  if (guinoSidebarHecho) return;
+  guinoSidebarHecho = true;
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+  let interactuo = false;
+  const marcar = () => { interactuo = true; };
+  window.addEventListener('pointerdown', marcar, { once: true, passive: true });
+  window.addEventListener('keydown', marcar, { once: true });
+  setTimeout(() => {
+    window.removeEventListener('pointerdown', marcar);
+    window.removeEventListener('keydown', marcar);
+    if (interactuo || document.body.classList.contains('sidebar-dragging')) return;
+    const clase = isSidebarOpen() ? 'sidebar-guino-abierta' : 'sidebar-guino-cerrada';
+    document.body.classList.add(clase);
+    setTimeout(() => document.body.classList.remove(clase), 900);
+  }, 500);
+}
+/* Fin de guinoPestanitaSidebar */
+
 /* Inicio de renderEscapaditasPanel */
 function renderEscapaditasPanel() {
   const box = document.getElementById('sidebarEscapaditasEvents');
@@ -2372,13 +2234,11 @@ function abrirModalPublicidad(ad) {
     </div>` : ''}
     <div class="modal-actions">
       ${eventoPageUrl(ad) ? `<a class="btn primary" href="${esc(eventoPageUrl(ad))}"><span class="ms">open_in_new</span>Más Detalles</a>` : ''}
-      <button class="btn gold" id="btn-anunciate"><span class="ms">campaign</span>Quiero anunciarme</button>
       <button class="btn" id="btn-cerrar-modal">Cerrar</button>
     </div></div>`);
   document.querySelector('[data-ad-route]')?.addEventListener('click', (e) => { e.stopPropagation(); if (coordsAdModal) openRoute(coordsAdModal.lat, coordsAdModal.lng, ad.name); });
   document.querySelector('[data-ad-map-route]')?.addEventListener('click', (e) => { e.stopPropagation(); if (coordsAdModal) openMapRoutePicker(coordsAdModal.lat, coordsAdModal.lng, ad.name); });
   document.querySelector('[data-ad-share]')?.addEventListener('click', (e) => { e.stopPropagation(); shareEvent(ad.id, ad.name); });
-  document.getElementById("btn-anunciate").addEventListener("click", openAdsModal);
   document.getElementById("btn-cerrar-modal").addEventListener("click", cerrarModal);
 }
 /* Fin de abrirModalPublicidad */
@@ -2529,6 +2389,7 @@ async function init() {
   const icon = document.getElementById('themeIcon');
   if (icon) icon.textContent = 'dark_mode';
   if (!isDesktop()) closeSidebar(); else openSidebar();
+  guinoPestanitaSidebar(); // guiño único de la pestañita al abrir
   await iniciarMapa();
   map?.on('click', (e) => {
     // Tocar cualquier parte del mapa cierra los modales/paneles (no el
@@ -2536,6 +2397,25 @@ async function init() {
     // no cerrar lo que acaba de abrir.
     const destino = e.originalEvent?.target;
     if (destino instanceof Element && destino.closest('.pin,.food-stop-pin,.maplibregl-marker')) return;
+    // v21: tocar la ruta/zona abre primero de qué evento se trata.
+    try {
+      const capasRuta = (map.getStyle()?.layers || []).map(l => l.id)
+        .filter(id => /^carrera-.*-(linea|tramo-\d+)$/.test(id) ||
+          id === 'bazares-zona-relleno' || id === 'bazares-calles-linea');
+      const tocadas = capasRuta.length ? map.queryRenderedFeatures(e.point, { layers: capasRuta }) : [];
+      const f = tocadas[0];
+      if (f) {
+        const idItem = String(f.properties?.carrera || f.properties?.id || '');
+        const carrera = carreras.find(c => String(c.id) === idItem);
+        const bazar = bazares.find(b => String(b.id) === idItem);
+        if (carrera) {
+          openEventDetail({ ...carrera, _esCarrera: true });
+          if (f.properties?.tramo !== undefined) resaltarTramo(map, carrera.id, Number(f.properties.tramo));
+          return;
+        }
+        if (bazar) { openEventDetail({ ...bazar, _esBazar: true }); return; }
+      }
+    } catch (err) { /* sin capas de ruta: sigue el cierre normal */ }
     cerrarTodosLosModales();
     if (!isDesktop() && isSidebarOpen()) closeSidebar();
   });

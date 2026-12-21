@@ -486,7 +486,7 @@ async function guardarResenaV19(e,lugar){
     await workerFetch('/resenas',{method:'POST',body:JSON.stringify(
       {itemId:String(lugar.id),nombre,estrellas:calificacion,texto,fotos})});
     await workerFetch('/calificaciones',{method:'POST',body:JSON.stringify(
-      {itemId:String(lugar.id),estrellas:calificacion,nombre})});
+      {itemId:String(lugar.id),estrellas:calificacion,nombre,tipo:'gastronomia',itemNombre:lugar.name})});
     publicado=true;
   }catch{/* respaldo local ya guardado */}
   await registrarActividad('calificó',lugar);
@@ -519,7 +519,7 @@ async function pintarSlotPublicitario(){
       ${slot.texto?`<p class="slot-texto">${esc(slot.texto)}</p>`:''}`;
     box.innerHTML=url?`<a href="${esc(url)}" target="_blank" rel="noopener sponsored">${contenido}</a>`:contenido;
   }else{
-    box.innerHTML=`<p class="slot-titulo">Espacio publicitario disponible</p><a href="../legal/contacto.html">Anúnciate aquí</a>`;
+    box.innerHTML=`<p class="slot-titulo">Espacio publicitario disponible</p>`;
   }
 }
 /* Fin de pintarSlotPublicitario */

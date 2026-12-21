@@ -352,7 +352,7 @@ Causa exacta: `.overlay.show` a pantalla completa con pointer-events:auto + blur
 SW v18: solo cachea 200 completas; Range/video/audio directo a red; todo cache.put en try/catch (antes resp.ok incluía 206 del logo.mp4 y tronaba Uncaught). Carrera ejemplo Chapultepec actualizada a 2026-12-20 07:00-10:00 con id nuevo, SEO/sitemap regenerados (704 URLs); esCarreraDemo() la muestra siempre Próxima punteada con pin A/meta en Todas/Carreras y en la lista de Carreras, Hoy no la esconde; reales pasadas ocultas, Circuito histórico sin ruta inventada. Coordenadas validadas (coordenadasRutaValidas) en carreras/tramos/OSRM/Perfect Day y limpieza de null en estilo base: ningún null numérico a MapLibre. content.*.js es extensión del navegador. Verificado node --check todos los JS, JSON, validar-carreras 0 errores, 691 enlaces Más Detalles, pruebas lógicas SW/carrera demo, servido /2d2.0/ y /cintia/ 22/22 en 200. No publicado; falta prueba de Alan con Ctrl+Shift+R.
 
 ## v19 (2026-12-18)
-Monumentos `account_balance`; JSON auto-actualizable sin recargar (no-store + revisión 60 s/foco + SW v19 network-first, 206 sigue corregido); optimización PWA (lazy, debounce, iconos 192/512 reales, preconnect); categoría exclusiva en mapa; búsqueda vuela al pin con pulso; cerca de mí 5 km con círculo y distancias; `bazares.json` zona/calles tipo carreras + plantilla + 1 demo marcado; header claro imagen 1 y tarjetas imagen 3 en hubs/páginas; URLs limpias sin `dist-seo` en raíz (hoy/, fin-de-semana/, conciertos/, bazares/, <id>/), canonical www intacto, sitemap 705; espacios publicitarios propios en `espacios-publicitarios.json` (10 slots, tamaños en README) respetando AdSense; cuenta dashboard accesible; `ciudades.json` enabled/disabled; letrero negocio en mapa/hubs; negocio con horarios/días/teléfono/WhatsApp/redes y Abierto ahora; gastronomía con reseñas/fotos y promedio ponderado; calificar solo estrellas tras asistencia GPS o modal Perfect Day; campanita de actividad entre calendario y cuenta. Reseñas/calificaciones/actividad públicas vía Worker Cloudflare (`/resenas`, `/calificaciones`, `/actividad`) con fallback localStorage: requiere desplegar Worker actualizado. Seguridad honesta F12: frontend no ocultable, sin secretos en cliente, CSP Report-Only + headers en vercel.json. Datos: 533 eventos, 155 lugares, 2 carreras, 1 publicidad, 1 bazar demo, escapadas/rutas [] honestos. Nada publicado.
+Monumentos `account_balance`; JSON auto-actualizable sin recargar (no-store + revisión 60 s/foco + SW v19 network-first, 206 sigue corregido); optimización PWA (lazy, debounce, iconos 192/512 reales, preconnect); categoría exclusiva en mapa; búsqueda vuela al pin con pulso; cerca de mí 5 km con círculo y distancias; `bazares.json` zona/calles tipo carreras + plantilla + 1 demo marcado; header claro imagen 1 y tarjetas imagen 3 en hubs/páginas; URLs limpias sin `dist-seo` en raíz (hoy/, fin-de-semana/, conciertos/, bazares/, <id>/), canonical www intacto, sitemap 705; espacios publicitarios propios en `espacios-publicitarios.json` (10 slots, tamaños en README) respetando AdSense; cuenta dashboard accesible; `ciudades.json` enabled/disabled; letrero negocio en mapa/hubs; negocio con horarios/días/teléfono/WhatsApp/redes y Abierto ahora; gastronomía con reseñas/fotos y promedio ponderado; sin calificación de eventos (v21); campanita de actividad entre calendario y cuenta. Reseñas/calificaciones/actividad públicas vía Worker Cloudflare (`/resenas`, `/calificaciones`, `/actividad`) con fallback localStorage: requiere desplegar Worker actualizado. Seguridad honesta F12: frontend no ocultable, sin secretos en cliente, CSP Report-Only + headers en vercel.json. Datos: 533 eventos, 155 lugares, 2 carreras, 1 publicidad, 1 bazar demo, escapadas/rutas [] honestos. Nada publicado.
 
 ## v20 (2026-12-18): cero carpetas por evento, una plantilla + una función
 Corrección de Alan a la v19 (una carpeta por link no escala). Antes: 553
@@ -367,3 +367,33 @@ limpieza v19; agregar 20 mil eventos = JSON + regenerar sitemap. SW v20.
 Verificado: node --check todo, api simulada evento/lugar/carrera/bazar/
 publicidad 200 + 404, validador v20 OK, subrutas /2d2.0/ y /cintia/ 36/36 200.
 Nada publicado.
+
+## v21 (21 dic 2026) — correcciones de Alan
+
+- **Sin calificación de eventos**: fuera estrellas/promedio de eventos,
+  museos y lugares, modal Perfect Day de asistencia, activación por GPS
+  y actividad «calificó evento». Las reseñas y estrellas de
+  **Gastronomía/negocios** se quedan; el Worker `/calificaciones` solo
+  acepta `tipo:'gastronomia'` (o negocio/restaurante/ruta-de-comida).
+- **Un solo botón de anunciar en la app**: `anunciateMapaBtn`
+  («¿Tienes un negocio? Anúnciate con nosotros»). Fuera el botón de la
+  sidebar y el placeholder del banner del mapa (el slot solo se pinta
+  si está vendido). En hubs/secciones un solo letrero por página.
+- **Boliches** con icono `sports_bowling` (bola/pinos) en categoría,
+  pin, tarjeta y submenú.
+- **Memoriales ya no se carga**: categoría quitada de menú/filtros/mapa.
+  Monumentos sigue con `account_balance`.
+- **Parques** en verde vivo `#2F9E44` (antes `#a8e0a8`), distinto de
+  Museos `#114711` y Boliches `#228b22`; actualizado en categorías,
+  `lugares.json` y relleno de parques del mapa base (`#B2F2BB`).
+- **Primero el evento, la ruta debajo**: capas de ruta de carreras y
+  zona/calles de bazares/tianguis insertadas bajo las etiquetas del
+  mapa; pines HTML (principal, salida A, meta, bazar) con z-index
+  encima. Tocar pin/salida/meta abre el detalle; tocar la ruta/zona
+  también abre de qué evento se trata (y resalta el tramo).
+- **Guiño de la pestañita** `sidebarHandle`: al abrir la app la sidebar
+  se asoma 40 px y regresa una vez (~900 ms), sin cambiar el estado
+  final, sin correr si ya interactuaste y respetando
+  `prefers-reduced-motion`.
+- Service worker **v21** (Ctrl+Shift+R la primera vez). Sin carpeta por
+  evento: 16 carpetas fijas, igual que la v20.

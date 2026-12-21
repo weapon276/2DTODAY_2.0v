@@ -8,7 +8,7 @@ Las 16 categorías actuales de 2dtoday.com.mx son tipos de Google Places
 (`museum`, `art_gallery`, `church`, `library`, `monument`, `park`, `zoo`,
 `aquarium`, `movie_theater`, `stadium`, `amusement_park`, `bowling_alley`,
 `dance`, `parade`, más `all` y `events`). **No tienen Teatro, Centro de
-arte/taller, Recinto de eventos ni Memorial**, que sí están en tu lista de
+arte/taller ni Recinto de eventos**, que sí están en tu lista de
 16 de Overpass.
 
 Por eso en la demo los 8 lugares de muestra quedaron forzados:
@@ -28,7 +28,6 @@ clave propia, con color de tu paleta, donde no existe:
 | amenity=place_of_worship | church | Iglesia | #8B5CF6 |
 | amenity=library | library | Biblioteca | #CA8A04 |
 | historic=monument | monument | Monumento | #2979FF |
-| historic=memorial | memorial *(nueva)* | Memorial | #2979FF |
 | tourism=zoo | zoo | Zoológico | #E91E63 |
 | tourism=aquarium | aquarium | Acuario | #0891B2 |
 | amenity=cinema | movie_theater | Cine | #DB2777 |
@@ -43,7 +42,7 @@ clave propia, con color de tu paleta, donde no existe:
 Decisión tuya: añadir esas 4 como filtros nuevos (recomendado: sin Teatro
 no hay forma de filtrar tus eventos de teatro) o mapearlas a una existente
 (theatre→movie_theater, arts_centre→art_gallery, events_venue→events,
-memorial→monument) y perder la distinción.
+monument) y perder la distinción.
 
 ## Todo Jalisco, sin timeout y sin Overpass en vivo
 
@@ -61,7 +60,7 @@ memorial→monument) y perder la distinción.
 
 ## Ojo con el volumen
 
-`place_of_worship` y `memorial` en todo Jalisco pueden ser miles de pines
+`place_of_worship` en todo Jalisco pueden ser miles de pines
 y tapar museos, talleres y teatros, que es justo lo que quieres destacar.
 Opciones al generar: mostrar iglesias/memoriales solo desde zoom 13, o
 cargarlos como capa apagada por defecto. Se decide con el conteo real de
@@ -74,3 +73,5 @@ lleva hora 11:00–18:00, pero en la lista semanal de Jacaranto del 10 dic
 la hora **todavía no estaba publicada** (quedó en blanco). No publicar esa
 hora hasta que la revisión del jueves 17 la confirme en un post de
 @jacaranto.bazar.
+
+> v21 (2026-12-21): Alan pidió que Memoriales ya no se cargue; la categoría se quitó de la app. Monumentos sigue con `account_balance`.
