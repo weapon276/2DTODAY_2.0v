@@ -3,8 +3,8 @@
   "eliminados_fuera_jalisco": 266,
   "eliminados_sin_coordenadas_jalisco": 685,
   "eliminados_duplicados": 126,
-  "lugares_sin_coordenadas": 3,
-  "lugares_duplicados": 1,
+  "lugares_sin_coordenadas": 0,
+  "lugares_duplicados": 0,
   "eventos_original": 2055,
   "eventos_limpios": 533,
   "eventos_por_categoria": {
@@ -24,12 +24,21 @@
     "2026-01-01",
     "2027-11-10"
   ],
-  "lugares_original": 118,
-  "lugares_limpios": 114,
+  "lugares_original": 165,
+  "lugares_limpios": 165,
   "lugares_por_categoria": {
     "library": 25,
-    "monument": 58,
-    "museum": 30,
+    "dance": 2,
+    "aquarium": 2,
+    "art_gallery": 12,
+    "monument": 72,
+    "museum": 31,
+    "bowling_alley": 2,
+    "park": 7,
+    "movie_theater": 2,
+    "stadium": 4,
+    "amusement_park": 4,
+    "events_venue": 1,
     "theatre": 1
   }
 }
