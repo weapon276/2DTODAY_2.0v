@@ -37,6 +37,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.css" rel="stylesheet">
 <link rel="stylesheet" href="styles/styles.css">
+<link rel="stylesheet" href="styles/asistente.css">
 </head>
 <body class="escapaditas-closed">
 <div class="splash" id="splash">
@@ -115,6 +116,12 @@
       <button class="chip" data-fecha="7dias">Próximos 7 días</button>
       <button class="chip" data-fecha="mes">Este mes</button>
     </div>
+    <!-- v25: filtros Qué tiene (amenidades verificadas de lugares),
+         combinables con categoría y fecha; filtran el mapa. -->
+    <div class="amenidad-filtros" role="group" aria-label="Filtrar por amenidades del lugar">
+      <span class="amenidad-filtros-titulo">Qué tiene</span>
+      <div class="date-chips amenidad-chips" id="amenidadChips"></div>
+    </div>
     <!-- Sin píldoras de categorías aquí: en events-scroll solo salen
          los eventos y la publicidad. Las categorías se eligen con el
          botón flotante de categorías y su submenú. -->
@@ -143,8 +150,6 @@
   <!-- Enlaces -->
   <div class="footer-links">
     <a href="gastronomia/" class="footer-link footer-nav-link"><span class="ms">restaurant</span>Gastronomía</a>
-    <span style="color:var(--text-3); font-size:10px;">•</span>
-    <a href="cuenta/" class="footer-link footer-nav-link"><span class="ms">account_circle</span>Cuenta</a>
     <span style="color:var(--text-3); font-size:10px;">•</span>
     <a href="legal/terminos-y-condiciones.html" class="footer-link">Términos y Condiciones</a>
     <span style="color:var(--text-3); font-size:10px;">•</span>
@@ -206,7 +211,6 @@
 <button class="icon-btn" onclick="toggleFavoritesView()" aria-label="Ver mis favoritos" id="favViewBtn" title="Mis Favoritos"><span class="ms">favorite</span></button>
     <button class="icon-btn" onclick="toggleDateFilterPanel(event)" aria-label="Filtrar por fecha" id="optionsBtn"><span class="ms">tune</span></button>
     <button class="icon-btn" onclick="toggleActividadPanel(event)" aria-label="Actividad reciente" aria-haspopup="true" aria-expanded="false" aria-controls="actividadPanel" id="actividadBtn" title="Actividad"><span class="ms">notifications</span></button>
-    <a class="icon-btn" href="cuenta/" aria-label="Mi cuenta" title="Mi cuenta"><span class="ms">account_circle</span></a>
   </div>
 </header>
 
@@ -223,10 +227,71 @@
 <!-- Inicio de barra cerca de mí (radio 5 km) -->
 <div class="near-me-bar" id="nearMeBar" role="status" aria-live="polite" hidden>
   <span class="ms fill">my_location</span>
-  <span id="nearMeText">Cerca de ti · radio de 5 km</span>
-  <button type="button" class="near-me-clear" onclick="quitarCercaDeMi()" aria-label="Quitar radio de 5 km"><span class="ms">close</span>Quitar radio</button>
+  <span id="nearMeText">5 km a la redonda</span>
+  <button type="button" class="near-me-clear" onclick="quitarCercaDeMi()" aria-label="Quitar filtro de 5 km y ver todo" title="Quitar filtro de 5 km"><span class="ms">close</span></button>
 </div>
 <!-- Fin de barra cerca de mí -->
+
+<!-- Inicio de pop-out de resultados cerca de mí (v24) -->
+<div class="cerca-popout" id="cercaPopout" role="dialog" aria-modal="false" aria-labelledby="cercaPopoutTitulo">
+  <div class="cerca-popout-header">
+    <div class="cerca-popout-title">
+      <span class="ms fill" aria-hidden="true">my_location</span>
+      <div>
+        <b id="cercaPopoutTitulo">Cerca de ti</b>
+        <small id="cercaPopoutSubtitulo">Radio de 5 km, ordenado por distancia</small>
+      </div>
+    </div>
+    <button type="button" class="cerca-popout-close" onclick="cerrarPopoutCercaDeMi()" aria-label="Cerrar resultados cerca de mí"><span class="ms">close</span></button>
+  </div>
+  <div class="cerca-popout-lista" id="cercaPopoutLista" aria-live="polite"></div>
+  <div class="cerca-popout-footer">
+    <button type="button" class="cerca-popout-quitar" onclick="quitarCercaDeMi()" aria-label="Quitar filtro de 5 km y ver todo el mapa"><span class="ms">close</span>Quitar filtro 5 km · ver todo</button>
+  </div>
+</div>
+<!-- Fin de pop-out de resultados cerca de mí -->
+
+<!-- Inicio de controles de ubicación en tiempo real (v24) -->
+<div class="ubicacion-controles" id="ubicacionControles" role="group" aria-label="Mi ubicación">
+  <button type="button" class="ubicacion-btn" id="centrarEnMiBtn" onclick="centrarEnMi()" aria-label="Centrar el mapa en mi ubicación" title="Centrar en mí">
+    <span class="ms fill">my_location</span>
+  </button>
+  <button type="button" class="ubicacion-btn" id="seguimientoBtn" onclick="alternarSeguimientoUbicacion()" aria-label="Seguir mi ubicación en el mapa" aria-pressed="false" title="Seguir mi ubicación">
+    <span class="ms">near_me</span>
+  </button>
+  <div class="ubicacion-estado" id="ubicacionEstado" role="status" aria-live="polite" hidden></div>
+</div>
+<!-- Fin de controles de ubicación en tiempo real -->
+
+<!-- Inicio de asistente 2DTODAY sin IA (v24): burbuja + saludo + panel -->
+<div class="asistente-zona" id="asistenteZona">
+  <div class="asistente-saludo" id="asistenteSaludo" role="status">
+    <button type="button" class="asistente-saludo-texto" id="asistenteSaludoTexto" aria-label="Abrir el asistente de 2DTODAY">
+      ¡Hola! ¿Buscas qué hacer hoy?
+    </button>
+    <button type="button" class="asistente-saludo-cerrar" id="asistenteSaludoCerrar" aria-label="Cerrar saludo del asistente"><span class="ms">close</span></button>
+  </div>
+  <button type="button" class="asistente-burbuja" id="asistenteBurbuja" aria-label="Abrir el asistente de 2DTODAY" aria-haspopup="dialog" aria-expanded="false" aria-controls="asistentePanel" title="Asistente 2DTODAY">
+    <img src="logo.png" alt="" onerror="this.style.display='none'; this.nextElementSibling.style.display='grid';">
+    <span class="asistente-burbuja-fallback" style="display:none"><span class="ms fill">explore</span></span>
+  </button>
+</div>
+<div class="asistente-panel" id="asistentePanel" role="dialog" aria-modal="false" aria-label="Asistente de 2DTODAY">
+  <div class="asistente-header">
+    <span class="asistente-avatar"><img src="logo.png" alt="" onerror="this.style.display='none'; this.nextElementSibling.style.display='grid';"><span class="asistente-burbuja-fallback" style="display:none"><span class="ms fill">explore</span></span></span>
+    <div class="asistente-header-texto">
+      <b>Asistente 2DTODAY</b>
+      <small>Explora o arma tu Perfect Day</small>
+    </div>
+    <button type="button" class="asistente-cerrar" id="asistenteCerrar" aria-label="Cerrar asistente"><span class="ms">close</span></button>
+  </div>
+  <div class="asistente-mensajes" id="asistenteMensajes" aria-live="polite"></div>
+  <div class="asistente-entrada-zona">
+    <input type="text" id="asistenteEntrada" placeholder="Ej.: conciertos gratis el fin de semana" autocomplete="off" aria-label="Escribe qué buscas">
+    <button type="button" class="asistente-enviar" id="asistenteEnviar" aria-label="Enviar"><span class="ms fill">send</span></button>
+  </div>
+</div>
+<!-- Fin de asistente 2DTODAY sin IA -->
 
 <!-- Inicio de letrero y espacio publicitario del mapa -->
 <div class="mapa-ads-stack" id="mapaAdsStack">

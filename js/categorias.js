@@ -29,6 +29,9 @@ export const CATEGORIES = {
   aquarium:       { color: "#a1dede", bg: "#CFFAFE", icon: "water",            label: "Acuarios",             group: "Aire libre" },
   movie_theater:  { color: "#fffaaa", bg: "#FFFDE7", icon: "theaters",         label: "Cines Alternativos",     group: "Entretenimiento" },
   stadium:        { color: "#008080", bg: "#FEE2E2", icon: "stadium",          label: "Estadios",             group: "Entretenimiento" },
+  /* Unidades deportivas (v25): polideportivos y unidades municipales,
+     azul deportivo propio para no chocar con Parques/Estadios/Boliches. */
+  unidad_deportiva:{ color: "#1546A0", bg: "#E3F2FD", icon: "sports_soccer",   label: "Unidades deportivas",  group: "Aire libre" },
   amusement_park: { color: "#801459", bg: "#FCE4EC", icon: "attractions",      label: "Centro de Diversiones", group: "Entretenimiento" },
   /* Boliches (v22): SVG propio, nunca ligadura de fuente. La ligadura
      anterior no renderizaba en el navegador de Alan y se veía el texto
@@ -50,6 +53,45 @@ export const GROUPS = ["General", "Cultura", "Aire libre", "Entretenimiento"];
 /* Inicio de catOf */
 export function catOf(key) { return CATEGORIES[key] || CATEGORIES.events; }
 /* Fin de catOf */
+
+/* Inicio de esColorClaroCategoria (v26) */
+/* Colores claros de categoría (#fffaaa Cines Alternativos, #a1dede
+   Acuarios, #f7b2dc Danza & Baile, #cca300 Circos, #EAB308 dorado):
+   sobre ellos el icono blanco se pierde, así que va oscuro. Se calcula
+   por luminancia relativa para que cualquier color futuro claro
+   también reciba icono oscuro sin tocar listas a mano. */
+export function esColorClaroCategoria(color) {
+  const m = /^#?([0-9a-f]{6})$/i.exec(String(color || "").trim());
+  if (!m) return false;
+  const n = parseInt(m[1], 16);
+  const canal = (v) => { const s = v / 255; return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; };
+  const luminancia = 0.2126 * canal(n >> 16 & 255) + 0.7152 * canal(n >> 8 & 255) + 0.0722 * canal(n & 255);
+  return luminancia > 0.38;
+}
+/* Fin de esColorClaroCategoria (v26) */
+
+/* Inicio de colorIconoSobreCategoria (v26) */
+/* Color del glifo sobre el círculo de la categoría: blanco en colores
+   saturados/oscuros, oscuro legible en colores claros. Es el MISMO
+   criterio que usa el pin del mapa (data-claro en js/app.js). */
+export function colorIconoSobreCategoria(color) {
+  return esColorClaroCategoria(color) ? "#18181B" : "#FFFFFF";
+}
+/* Fin de colorIconoSobreCategoria (v26) */
+
+/* Inicio de iconoPinCategoriaHTML (v26) */
+/* El icono de categoría en lista/menú/tarjeta/búsqueda es EL MISMO del
+   pin del mapa: círculo relleno del color de la categoría con el
+   glifo blanco (u oscuro si el color es claro). Antes era el glifo
+   pálido sobre fondo claro y en Cines Alternativos (#fffaaa) se
+   perdía. claseExtra: cat-pin-icono-sm | cat-pin-icono-lg. */
+export function iconoPinCategoriaHTML(cat, claseExtra = "") {
+  const color = cat?.color || "#1D6A5E";
+  return `<span class="cat-pin-icono ${claseExtra}" aria-hidden="true" ` +
+    `style="background:${color};color:${colorIconoSobreCategoria(color)}">` +
+    `${iconoCategoriaHTML(cat, "ms cat-pin-icono-glifo")}</span>`;
+}
+/* Fin de iconoPinCategoriaHTML (v26) */
 
 /* Inicio de iconoCategoriaHTML */
 /* Único render de icono de categoría: SVG propio si la categoría lo

@@ -32,7 +32,7 @@ RAIZ = Path(__file__).resolve().parent.parent
 MARCA_GENERADA = "<!-- generado por scripts/generar-paginas-seo.py -->"
 CARPETAS_FIJAS = {
     "hoy", "fin-de-semana", "conciertos", "bazares", "perfectday",
-    "gastronomia", "cuenta", "legal", "js", "styles", "api", "cloudflare",
+    "gastronomia", "legal", "js", "styles", "api", "cloudflare",
     "scripts", "public", "evento", "assets", ".github",
 }
 COLECCIONES_V19 = ["eventos", "lugares", "carreras", "publicidad",
@@ -40,13 +40,15 @@ COLECCIONES_V19 = ["eventos", "lugares", "carreras", "publicidad",
 PAGINAS_LEGALES = ["acerca-de", "contacto", "aviso-de-privacidad",
                    "terminos-y-condiciones", "aviso-legal",
                    "politica-de-cookies"]
+# "cuenta" sigue reservado aunque Mi cuenta se eliminó (v24): ningún
+# evento debe reutilizar esa URL histórica. No hay enlace a cuenta.
 RESERVADOS = {
     "hoy", "fin-de-semana", "conciertos", "bazares", "perfectday", "evento",
     "eventos", "lugares", "api", "legal", "acerca-de", "contacto",
     "aviso-de-privacidad", "terminos-y-condiciones", "aviso-legal",
     "politica-de-cookies", "index", "manifest", "sw", "robots", "sitemap",
     "ads", "carreras", "publicidad", "escapadas", "rutas-de-comida",
-    "gastronomia", "cuenta", "js", "styles", "scripts", "cloudflare",
+    "gastronomia", "cuenta", "hoteles", "js", "styles", "scripts", "cloudflare",
     "data", "public", "logo", "icon-192", "icon-512", "vercel", "package",
     "server", "iniciar", "readme", "resumen-v2",
 }
@@ -69,14 +71,54 @@ ICONOS = {
 ICONO_BOLICHE_SVG = """<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M2.6 16.2a5.4 5.4 0 1 0 10.8 0 5.4 5.4 0 1 0-10.8 0ZM6.1 13.7a1.05 1.05 0 1 0 2.1 0 1.05 1.05 0 1 0-2.1 0ZM9.2 15.2a1.05 1.05 0 1 0 2.1 0 1.05 1.05 0 1 0-2.1 0ZM6.9 17.3a1.05 1.05 0 1 0 2.1 0 1.05 1.05 0 1 0-2.1 0Z"/><path d="M16.9 2.4c1.8 0 2.9 1.3 2.9 3 0 1.1-.5 1.9-.9 2.7-.4.7-.7 1.4-.7 2.4l.8 5.1c.2 1.6-.9 3-2.5 3h-.2c-1.6 0-2.7-1.4-2.5-3l.8-5.1c0-1-.3-1.7-.7-2.4-.4-.8-.9-1.6-.9-2.7 0-1.7 1.1-3 2.9-3h1Z"/></svg>"""
 
 
-def icono_html(categoria):
-    """Icono de categoría: SVG para Boliches, ligadura para el resto."""
-    if texto(categoria).lower() == "bowling_alley":
-        return (f'<span class="material-symbols-rounded icono-cat icono-svg" '
-                f'aria-hidden="true">{ICONO_BOLICHE_SVG}</span>')
-    icono = ICONOS.get(texto(categoria).lower(), "event")
-    return (f'<span class="material-symbols-rounded icono-cat" '
-            f'aria-hidden="true">{icono}</span>')
+# v26: colores de categoría espejo de js/categorias.js, para que el
+# icono de las tarjetas de hubs sea el MISMO círculo del pin del mapa.
+COLORES_CATEGORIA = {
+    "all": "#1D6A5E", "events": "#E91E63", "festival": "#F97316",
+    "museum": "#114711", "art_gallery": "#ca2c92", "theatre": "#6D28D9",
+    "arts_centre": "#EAB308", "library": "#004040", "church": "#8B5CF6",
+    "monument": "#2979FF", "park": "#2F9E44", "zoo": "#E91E63",
+    "aquarium": "#a1dede", "movie_theater": "#fffaaa",
+    "stadium": "#008080", "unidad_deportiva": "#1546A0",
+    "amusement_park": "#801459", "bowling_alley": "#228b22",
+    "dance": "#f7b2dc", "parade": "#9d6306", "circus": "#cca300",
+    "events_venue": "#0891B2", "carreras": "#DC2626",
+    "rutas_comida": "#EA580C", "bazar": "#B45309",
+}
+
+
+def es_color_claro(color):
+    """Luminancia relativa > 0.38 = color claro: glifo oscuro (v26)."""
+    m = re.fullmatch(r"#?([0-9a-fA-F]{6})", texto(color))
+    if not m:
+        return False
+    n = int(m.group(1), 16)
+
+    def canal(v):
+        s = v / 255
+        return s / 12.92 if s <= 0.03928 else ((s + 0.055) / 1.055) ** 2.4
+
+    luminancia = (0.2126 * canal(n >> 16 & 255) +
+                  0.7152 * canal(n >> 8 & 255) +
+                  0.0722 * canal(n & 255))
+    return luminancia > 0.38
+
+
+def icono_html(categoria, color=None):
+    """Icono de categoría v26: mismo círculo del pin del mapa, con
+    glifo blanco u oscuro si el color es claro (Cines #fffaaa)."""
+    clave = texto(categoria).lower()
+    fondo = texto(color) if re.fullmatch(r"#[0-9a-fA-F]{6}", texto(color)) \
+        else COLORES_CATEGORIA.get(clave, "#1D6A5E")
+    glifo_color = "#18181B" if es_color_claro(fondo) else "#FFFFFF"
+    if clave == "bowling_alley":
+        glifo = (f'<span class="material-symbols-rounded icono-svg" '
+                 f'aria-hidden="true">{ICONO_BOLICHE_SVG}</span>')
+    else:
+        glifo = (f'<span class="material-symbols-rounded" '
+                 f'aria-hidden="true">{ICONOS.get(clave, "event")}</span>')
+    return (f'<span class="cat-pin-icono" aria-hidden="true" '
+            f'style="background:{fondo};color:{glifo_color}">{glifo}</span>')
 
 
 HOY = datetime.now(ZoneInfo("America/Mexico_City")).date()
@@ -202,7 +244,9 @@ main{max-width:1120px;margin:0 auto;padding:24px 20px 48px}
 h1{font-size:1.7rem;line-height:1.25;margin:.4em 0}h2{color:#1D6A5E;margin-top:1.6em}
 .chip{display:inline-block;background:#F5B027;color:#18181B;font-weight:700;font-size:.8rem;padding:3px 10px;border-radius:999px}
 .chip.horario{background:#1D6A5E;color:#fff}.chip.demo{background:#18181B;color:#F5B027}
-.icono-cat{font-size:1.05rem;vertical-align:-3px}.icono-svg{display:inline-grid;place-items:center;line-height:0}.icono-svg svg{width:1em;height:1em;display:block;fill:currentColor}.card-media .placeholder .icono-svg{font-size:2.2rem}
+.icono-cat{font-size:1.05rem;vertical-align:-3px}.icono-svg{display:inline-grid;place-items:center;line-height:0}.icono-svg svg{width:1em;height:1em;display:block;fill:currentColor}
+.cat-pin-icono{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;border:2px solid #fff;box-shadow:0 2px 8px rgba(24,24,27,.28);vertical-align:-11px;flex:0 0 auto}.cat-pin-icono .material-symbols-rounded{font-size:19px;line-height:1}.cat-pin-icono .icono-svg{font-size:19px}
+.card-media .placeholder .cat-pin-icono{width:56px;height:56px}.card-media .placeholder .cat-pin-icono .material-symbols-rounded{font-size:30px}
 .tarjetas{display:grid;gap:18px;margin:18px 0;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
 .card{background:#fff;border:1px solid #eee5d3;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 2px 10px rgba(24,24,27,.05)}
 .card-media{position:relative;aspect-ratio:16/9;background:linear-gradient(135deg,#1D6A5E,#10B981)}
@@ -310,7 +354,7 @@ def tarjeta(info):
     media = (f'<img src="{html.escape(imagen, quote=True)}" '
              f'alt="{html.escape(nombre, quote=True)}" loading="lazy" decoding="async">'
              if imagen else
-             f'<div class="placeholder">{icono_html(item.get("category"))}'
+             f'<div class="placeholder">{icono_html(item.get("category"), item.get("color"))}'
              f'<span>2DTODAY</span></div>')
     datos = [x for x in (texto(item.get("venue_name")),
                          texto(item.get("venue_city") or item.get("ciudad")),
@@ -323,7 +367,7 @@ def tarjeta(info):
     return f"""<article class="card">
 <div class="card-media">{media}{chip_html}</div>
 <div class="card-cuerpo">
-<p>{icono_html(item.get("category"))} <span class="chip">{html.escape(texto(item.get("categoryLabel") or item.get("categoriaLabel")) or "Evento")}</span> {marcas}</p>
+<p>{icono_html(item.get("category"), item.get("color"))} <span class="chip">{html.escape(texto(item.get("categoryLabel") or item.get("categoriaLabel")) or "Evento")}</span> {marcas}</p>
 <h3><a href="{html.escape(enlace, quote=True)}">{html.escape(nombre)}</a></h3>
 <ul class="datos-lista">{''.join(f'<li>{html.escape(d)}</li>' for d in datos)}</ul>
 <p class="precio">{html.escape(texto(item.get("price")) or "Precio sin publicar")}</p>

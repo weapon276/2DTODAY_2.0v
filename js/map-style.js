@@ -30,16 +30,18 @@ function layout(layer, patch) {
 
 
 /* Inicio de limpiarNulosEstilo */
-/* Causa real de "Expected value to be of type number, but found null"
-   (v22, verificada contra el liberty de OpenFreeMap): no hay ningún
-   null literal en el estilo; viene de la capa building-3d, cuyas
-   propiedades numéricas son ["get","render_height"] y
-   ["get","render_min_height"]. Los edificios sin ese dato en el tile
-   devuelven null y MapLibre truena al evaluar la expresión.
-   Arreglo: toda propiedad NUMÉRICA cuyo valor sea ["get", ...] (o lo
-   contenga como operando directo) se envuelve en
-   ["coalesce", ["to-number", ["get", ...]], 0]. Además se quitan
-   null/undefined literales de paint/layout/minzoom/maxzoom. */
+/* "Expected value to be of type number, but found null" (v22/v23):
+   el estilo liberty no trae null literales; el null sale al EVALUAR
+   expresiones ["get", ...] sobre features del tile sin esa propiedad
+   (building-3d render_height, rank, etc.). Arreglo de raíz v23:
+   1) La capa building-3d se ELIMINA completa (no la necesitamos).
+   2) Toda expresión en propiedad numérica se sanea recursivamente:
+      cualquier ["get",...] en cualquier nivel (interpolate/step/
+      case/match/aritmética) pasa a
+      ["coalesce",["get",...],0].
+   3) Comparaciones numéricas en filter con ["get"] igual.
+   4) text-field/icon-image/color con ["get"] llevan coalesce con
+      respaldo, para que un null no llegue a MapLibre. */
 const PROPIEDADES_NUMERICAS = new Set([
   "fill-opacity", "fill-extrusion-height", "fill-extrusion-base",
   "fill-extrusion-opacity", "line-width", "line-opacity", "line-gap-width",
@@ -47,21 +49,86 @@ const PROPIEDADES_NUMERICAS = new Set([
   "circle-stroke-width", "circle-stroke-opacity", "text-size",
   "text-max-width", "text-letter-spacing", "text-line-height",
   "text-halo-width", "text-halo-blur", "icon-size", "icon-opacity",
-  "icon-rotate", "symbol-spacing", "symbol-sort-key", "text-padding",
-  "icon-padding", "background-opacity", "raster-opacity", "heatmap-radius",
-  "heatmap-weight", "heatmap-intensity", "heatmap-opacity",
+  "icon-rotate", "text-rotate", "symbol-spacing", "symbol-sort-key",
+  "text-padding", "icon-padding", "background-opacity", "raster-opacity",
+  "heatmap-radius", "heatmap-weight", "heatmap-intensity", "heatmap-opacity",
+  "fill-sort-key", "line-sort-key", "circle-sort-key",
+]);
+const PROPIEDADES_TEXTO = new Set(["text-field", "icon-image"]);
+const PROPIEDADES_COLOR = new Set([
+  "fill-color", "fill-outline-color", "fill-extrusion-color", "line-color",
+  "circle-color", "circle-stroke-color", "text-color", "text-halo-color",
+  "icon-color", "icon-halo-color", "background-color",
 ]);
 /* Inicio de numeroSeguroExpresion */
+/* Recursivo y consciente de la forma de cada expresión: envuelve
+   todo ["get"] en contexto numérico en ["coalesce",["get",...],0]
+   (sin to-number: la propiedad del tile ya es numérica o null, y
+   convertir un texto podría tronar). En case solo se sanean las
+   salidas, no las condiciones booleanas; en match/interpolate/step
+   la entrada y las salidas, no las etiquetas/paradas. */
 function numeroSeguroExpresion(valor) {
-  if (Array.isArray(valor) && valor[0] === "get")
-    return ["coalesce", ["to-number", valor], 0];
-  if (Array.isArray(valor) && ["interpolate", "step", "case", "match"].includes(valor[0]))
+  if (!Array.isArray(valor)) return valor;
+  const op = valor[0];
+  if (op === "get") return ["coalesce", valor, 0];
+  if (op === "coalesce" || op === "to-number") return valor;
+  if (op === "case") {
+    return valor.map((v, i) => {
+      if (i === 0) return v;
+      const esSalida = i % 2 === 0 || i === valor.length - 1;
+      return esSalida ? numeroSeguroExpresion(v) : filtroSeguro(v);
+    });
+  }
+  if (op === "match") {
+    return valor.map((v, i) => {
+      if (i === 0) return v;
+      if (i === 1) return numeroSeguroExpresion(v); // entrada
+      const esSalida = i % 2 === 1 || i === valor.length - 1;
+      return esSalida ? numeroSeguroExpresion(v) : v; // etiquetas intactas
+    });
+  }
+  if (op === "interpolate" || op === "interpolate-hcl" || op === "interpolate-lab") {
+    return valor.map((v, i) => {
+      if (i < 2) return v;
+      if (i === 2) return numeroSeguroExpresion(v); // entrada
+      return i % 2 === 1 ? numeroSeguroExpresion(v) : v; // salidas
+    });
+  }
+  if (op === "step") {
+    return valor.map((v, i) => {
+      if (i === 0) return v;
+      if (i === 1 || i % 2 === 0) return numeroSeguroExpresion(v);
+      return v; // paradas intactas
+    });
+  }
+  if (["+", "-", "*", "/", "%", "^", "min", "max", "abs", "ceil", "floor", "round", "sqrt", "log2", "log10", "ln", "sin", "cos", "tan"].includes(op))
     return valor.map((v, i) => (i === 0 ? v : numeroSeguroExpresion(v)));
   return valor;
 }
 /* Fin de numeroSeguroExpresion */
+/* Inicio de textoSeguroExpresion */
+function textoSeguroExpresion(valor, respaldo) {
+  if (Array.isArray(valor) && valor[0] === "get")
+    return ["coalesce", ["to-string", valor], respaldo];
+  if (Array.isArray(valor) && ["case", "match", "step"].includes(valor[0]))
+    return valor.map((v, i) => (i === 0 ? v : textoSeguroExpresion(v, respaldo)));
+  return valor;
+}
+/* Fin de textoSeguroExpresion */
+/* Inicio de filtroSeguro */
+/* En filter, comparaciones <,<=,>,>= contra número con ["get"] que
+   puede ser null: se envuelve el get en coalesce/to-number. */
+function filtroSeguro(valor) {
+  if (!Array.isArray(valor)) return valor;
+  if (["<", "<=", ">", ">="].includes(valor[0]) &&
+      valor.slice(1).some((v) => typeof v === "number"))
+    return [valor[0], ...valor.slice(1).map((v) => numeroSeguroExpresion(v))];
+  return valor.map((v) => filtroSeguro(v));
+}
+/* Fin de filtroSeguro */
 function limpiarNulosEstilo(estilo) {
-  for (const capa of estilo.layers || []) {
+  estilo.layers = (estilo.layers || []).filter((capa) => capa.id !== "building-3d");
+  for (const capa of estilo.layers) {
     for (const grupo of ["paint", "layout"]) {
       if (!capa[grupo]) continue;
       for (const clave of Object.keys(capa[grupo])) {
@@ -69,8 +136,13 @@ function limpiarNulosEstilo(estilo) {
         if (valor === null || valor === undefined) { delete capa[grupo][clave]; continue; }
         if (PROPIEDADES_NUMERICAS.has(clave))
           capa[grupo][clave] = numeroSeguroExpresion(valor);
+        else if (PROPIEDADES_TEXTO.has(clave))
+          capa[grupo][clave] = textoSeguroExpresion(valor, "");
+        else if (PROPIEDADES_COLOR.has(clave) && Array.isArray(valor) && valor[0] === "get")
+          capa[grupo][clave] = ["coalesce", valor, "#000000"];
       }
     }
+    if (capa.filter) capa.filter = filtroSeguro(capa.filter);
     if (!Number.isFinite(capa.minzoom)) delete capa.minzoom;
     if (!Number.isFinite(capa.maxzoom)) delete capa.maxzoom;
   }
@@ -94,7 +166,6 @@ export function to2dtodayStyle(base) {
       case "landcover_grass": paint(l, { "fill-color": "#E6F2F0" }); break;
       case "landuse_residential": paint(l, { "fill-color": "#FDFBF7" }); break;
       case "building": paint(l, { "fill-color": "#E4E4E7", "fill-outline-color": "#D4D4D8" }); break;
-      case "building-3d": paint(l, { "fill-extrusion-color": "#E4E4E7" }); break;
       case "road_motorway": case "bridge_motorway": case "tunnel_motorway":
         paint(l, { "line-color": "#FEF8E7" }); break;
       case "road_motorway_casing": case "bridge_motorway_casing": case "tunnel_motorway_casing":

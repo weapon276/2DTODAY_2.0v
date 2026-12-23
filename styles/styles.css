@@ -2825,11 +2825,7 @@ body.escapaditas-closed .sidebar-right{transform:translateX(105%)!important;visi
 /* Pines de colores claros de Alan: icono oscuro legible */
 .pin[data-claro="1"] .ms{color:#18181B!important}
 
-/* ===== 16 dic 2026 (2): cuenta en header, pestañita sidebar, ruta en mapa ===== */
-
-/* Inicio de botón de cuenta en el header */
-a.icon-btn{text-decoration:none}
-/* Fin de botón de cuenta en el header */
+/* ===== 16 dic 2026 (2): pestañita sidebar, ruta en mapa ===== */
 
 /* Inicio de etiqueta pequeña de patrocinio */
 .sponsored-mini-label{flex:0 0 auto;background:var(--gold);color:#422006;border:1px solid #fff;border-radius:999px;padding:2px 7px;font-size:9px;font-weight:900;letter-spacing:.02em;white-space:nowrap}
@@ -3134,3 +3130,137 @@ body.sidebar-guino-abierta #sidebarHandle.sidebar-handle{left:calc(min(400px,92v
 .pin.sponsored-ad{border:none;box-shadow:none}
 .food-stop-pin>.pin-cuerpo{position:static;top:auto;left:auto;transform:none;background:#EA580C;color:#fff;border-radius:50%;padding:0;font-size:inherit;white-space:normal}
 .food-stop-pin.sponsored>.pin-cuerpo{background:#EAB308;color:#422006}
+
+/* ===== v23: aura de evento de HOY (Alan) =====
+   Inicio de aura de hoy (v23)
+   Anillo pulsante alrededor del pin cuando el evento es hoy, en el
+   color de su categoría (currentColor del pin). Animación solo en el
+   hijo .pin-aura-hoy con transform/opacity (GPU), nunca en la raíz
+   Marker que MapLibre posiciona: el pin no se desplaza. */
+.pin.today .pin-aura-hoy{position:absolute;inset:-9px;border-radius:50%;border:3px solid currentColor;pointer-events:none;opacity:.85;will-change:transform,opacity;animation:auraHoy 1.6s ease-out infinite}
+@keyframes auraHoy{0%{transform:scale(.72);opacity:.9}70%{opacity:.25}100%{transform:scale(1.45);opacity:0}}
+.pin.today::after{content:none!important;animation:none!important}
+@media (prefers-reduced-motion:reduce){.pin.today .pin-aura-hoy{animation:none;opacity:.55;transform:scale(1.08)}}
+/* Fin de aura de hoy (v23) */
+
+/* ===== v24: cerca de mí pop-out + ubicación en tiempo real + asistente =====
+   Colores 2DTODAY (#1D6A5E, #F5B027, #E91E63, #2979FF, fondo #FDFBF7),
+   Plus Jakarta Sans (heredada del body), tarjetas redondeadas y chips.
+   Ninguna capa cerrada captura gestos del mapa: paneles cerrados van
+   con pointer-events:none y solo botones/tarjetas abiertas reciben
+   toques. No se toca el aura de hoy (v23), el guiño (v22) ni la raíz
+   de los pines. */
+
+/* Inicio de pop-out cerca de mí (v24) */
+.cerca-popout{position:fixed;top:calc(72px + var(--safe-top));left:50%;transform:translateX(-50%) translateY(-10px) scale(.97);z-index:2350;width:min(430px,calc(100vw - 24px));max-height:min(72dvh,620px);display:flex;flex-direction:column;background:var(--surface);color:var(--text);border:1px solid var(--outline);border-radius:24px;box-shadow:var(--shadow-4);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s var(--ease-standard),transform .25s var(--ease-spring),visibility .25s}
+body.sidebar-open .cerca-popout{left:calc(50% + 200px)}
+.cerca-popout.open{opacity:1;visibility:visible;transform:translateX(-50%);pointer-events:auto}
+.cerca-popout-header{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:14px 14px 10px;border-bottom:1px solid var(--outline)}
+.cerca-popout-title{display:flex;align-items:center;gap:10px;min-width:0}
+.cerca-popout-title>.ms{flex:0 0 auto;width:40px;height:40px;display:grid;place-items:center;border-radius:14px;background:#E3F2FD;color:#2979FF;font-size:22px}
+.cerca-popout-title b{display:block;font-size:16px;font-weight:900;line-height:1.2}
+.cerca-popout-title small{display:block;font-size:12px;color:var(--text-2);font-weight:600;margin-top:1px}
+.cerca-popout-close{flex:0 0 auto;border:none;background:var(--surface-2);color:var(--text);border-radius:999px;width:34px;height:34px;display:grid;place-items:center;cursor:pointer}
+.cerca-popout-close:hover{background:var(--tertiary-container);color:var(--tertiary)}
+.cerca-popout-lista{overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:8px}
+.cerca-resultado{display:flex;align-items:center;gap:10px;width:100%;padding:9px;border:1px solid var(--outline);border-radius:18px;background:var(--surface);color:var(--text);font:inherit;text-align:left;cursor:pointer;transition:transform .15s var(--ease-spring),box-shadow .15s,border-color .15s}
+.cerca-resultado:hover{transform:translateY(-1px);box-shadow:var(--shadow-2);border-color:var(--primary)}
+.cerca-resultado-media{flex:0 0 auto;width:52px;height:52px;border-radius:14px;overflow:hidden;display:grid;place-items:center}
+.cerca-resultado-media img{width:100%;height:100%;object-fit:cover;display:block}
+.cerca-resultado-media .ms{font-size:26px}
+.cerca-resultado-texto{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;align-items:flex-start}
+.cerca-resultado-texto b{font-size:13.5px;font-weight:800;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cerca-resultado-texto small{font-size:11.5px;color:var(--text-2);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.cerca-resultado-distancia{flex:0 0 auto;display:inline-flex;align-items:center;gap:3px;background:#E3F2FD;color:#1565C0;border-radius:999px;padding:5px 9px;font-size:12px;font-weight:900}
+.cerca-resultado-distancia .ms{font-size:15px}
+.cerca-popout-vacio{text-align:center;padding:22px 14px;color:var(--text-2)}
+.cerca-popout-vacio .ms{font-size:38px;color:#2979FF;display:block;margin-bottom:8px}
+.cerca-popout-vacio b{color:var(--text);font-size:14px;line-height:1.4}
+.cerca-popout-vacio p{font-size:12.5px;line-height:1.5;margin:6px 0 0}
+.cerca-popout-footer{padding:10px 14px calc(12px + var(--safe-bottom));border-top:1px solid var(--outline)}
+.cerca-popout-quitar{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--outline);background:var(--surface-2);color:var(--text);border-radius:999px;padding:8px 13px;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer}
+.cerca-popout-quitar .ms{font-size:16px}
+.cerca-popout-quitar:hover{background:var(--tertiary-container);color:var(--tertiary);border-color:var(--tertiary)}
+@media(max-width:767px){
+  .cerca-popout{top:calc(64px + var(--safe-top));width:calc(100vw - 20px);max-height:68dvh;border-radius:20px}
+  body.sidebar-open .cerca-popout{left:50%}
+  .cerca-resultado-media{width:46px;height:46px}
+}
+/* Fin de pop-out cerca de mí (v24) */
+
+/* Inicio de controles y punto de ubicación en tiempo real (v24) */
+.ubicacion-controles{position:fixed;top:calc(72px + var(--safe-top));right:16px;z-index:2150;display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:none}
+.ubicacion-btn{pointer-events:auto;width:46px;height:46px;border-radius:999px;border:1px solid var(--outline);background:var(--surface);color:#2979FF;display:grid;place-items:center;box-shadow:var(--shadow-3);cursor:pointer;transition:transform .2s var(--ease-spring),background .2s,color .2s}
+.ubicacion-btn .ms{font-size:23px}
+.ubicacion-btn:hover{transform:scale(1.06);background:#E3F2FD}
+.ubicacion-btn:active{transform:scale(.94)}
+.ubicacion-btn.active{background:#2979FF;border-color:#2979FF;color:#fff}
+.ubicacion-estado{pointer-events:none;max-width:min(300px,calc(100vw - 90px));background:var(--surface);color:var(--text-2);border:1px solid var(--secondary);border-radius:16px;box-shadow:var(--shadow-3);padding:10px 12px;font-size:12.5px;font-weight:700;line-height:1.45}
+.ubicacion-estado[hidden]{display:none!important}
+/* Punto azul: la raíz la posiciona MapLibre (sin transform propio, como
+   los pines v22); el centro y su halo viven en el hijo. */
+.ubicacion-punto{width:22px;height:22px;pointer-events:none}
+.ubicacion-punto-centro{position:relative;display:block;width:22px;height:22px;border-radius:50%;background:#2979FF;border:3px solid #fff;box-shadow:0 2px 8px rgba(41,121,255,.55)}
+.ubicacion-punto-centro::after{content:"";position:absolute;inset:-9px;border-radius:50%;border:2px solid rgba(41,121,255,.65);animation:ubicacionPulso 1.8s ease-out infinite;pointer-events:none}
+@keyframes ubicacionPulso{0%{transform:scale(.55);opacity:.9}100%{transform:scale(1.35);opacity:0}}
+@media(max-width:767px){
+  .ubicacion-controles{top:calc(64px + var(--safe-top));right:12px}
+  .ubicacion-btn{width:44px;height:44px}
+}
+@media (prefers-reduced-motion:reduce){.ubicacion-punto-centro::after{animation:none;opacity:.5}}
+/* Fin de controles y punto de ubicación en tiempo real (v24) */
+
+/* v26: estilos del asistente en styles/asistente.css (compartida con Perfect Day). */
+
+/* Fin de v24 */
+
+/* ===== v25: amenidades de lugares (Qué tiene) ===== */
+.amenidad-filtros{padding:2px 0 6px}
+.amenidad-filtros-titulo{display:block;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--text-3);margin:4px 2px 2px}
+.amenidad-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.amenidad-chips::-webkit-scrollbar{display:none}
+.chip.amenidad-filtro{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.chip.amenidad-filtro .ms{font-size:16px}
+.chip.amenidad-filtro.active{background:var(--primary,#1D6A5E);color:#fff;border-color:var(--primary,#1D6A5E)}
+.amenidades-chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.amenidad-chip{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:999px;font-weight:700;font-size:12px;border:1px solid var(--outline,#E4E4E7);background:var(--surface,#fff);color:var(--text-2,#52525B)}
+.amenidad-chip .ms{font-size:16px}
+.amenidad-chip.tiene{background:#E6F2F0;border-color:#1D6A5E;color:#145247}
+.amenidad-chip.no-tiene{opacity:.6;text-decoration:line-through}
+.amenidad-chip.sin-publicar{opacity:.75}
+.amenidad-chip small{font-weight:600;opacity:.75}
+.amenidad-cuota{display:flex;align-items:center;gap:6px;font-weight:700;color:#145247;margin:6px 0}
+.amenidades-mini{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}
+.amenidades-mini .amenidad-chip{font-size:11px;padding:3px 8px}
+/* ===== v25: chip 5 km a la redonda con X visible ===== */
+.near-me-bar{z-index:2400;border:2px solid #2979FF;font-size:13px}
+.near-me-clear{width:34px;height:34px;padding:0;justify-content:center;border-radius:999px;background:#2979FF;color:#fff;border-color:#2979FF}
+.near-me-clear .ms{font-size:20px;font-weight:900}
+.cerca-popout-footer{padding:10px 14px 14px;border-top:1px solid var(--outline)}
+.cerca-popout-quitar{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;border:2px solid #2979FF;background:#E3F2FD;color:#1565C0;border-radius:999px;padding:10px 14px;font:inherit;font-size:13px;font-weight:900;cursor:pointer}
+
+/* ===== v26: mismo icono del mapa en la categoría =====
+   Inicio de icono pin de categoría (v26)
+   Círculo relleno del color de la categoría con glifo blanco (u
+   oscuro si el color es claro: Cines Alternativos #fffaaa, Acuarios
+   #a1dede, Danza & Baile #f7b2dc), igual que el pin del mapa. Se usa
+   en menú de categorías, botón flotante, tarjetas, búsqueda, cerca
+   de mí y asistente: ya no hay glifo pálido que se pierda. */
+.cat-pin-icono{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;border:2px solid #fff;box-shadow:0 2px 8px rgba(24,24,27,.28);flex:0 0 auto;line-height:0}
+.cat-pin-icono .ms{font-size:19px;line-height:1}
+.cat-pin-icono .icono-svg{font-size:19px}
+.cat-pin-icono-sm{width:24px;height:24px;border-width:1.5px;box-shadow:0 1px 5px rgba(24,24,27,.25)}
+.cat-pin-icono-sm .ms{font-size:14px}
+.cat-pin-icono-sm .icono-svg{font-size:14px}
+.cat-pin-icono-lg{width:56px;height:56px;border-width:3px}
+.cat-pin-icono-lg .ms{font-size:30px}
+.cat-pin-icono-lg .icono-svg{font-size:30px}
+.badge-categoria{display:inline-flex;align-items:center;gap:6px;color:#27272A!important;font-weight:800}
+.submenu-option .cat-pin-icono{margin-right:2px}
+.search-result .cat-pin-icono{align-self:center}
+.event-photo .cat-pin-icono-lg,.hero-placeholder .cat-pin-icono-lg{margin:auto}
+.event-photo{display:grid;place-items:center}
+.hero-placeholder{display:grid;place-items:center}
+.amenidad-chip .icono-svg,.chip.amenidad-filtro .icono-svg{font-size:16px}
+.amenidades-mini .amenidad-chip .icono-svg{font-size:13px}
+/* Fin de icono pin de categoría (v26) */

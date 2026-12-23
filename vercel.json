@@ -143,10 +143,6 @@
       "destination": "/gastronomia/index.html"
     },
     {
-      "source": "/cuenta",
-      "destination": "/cuenta/index.html"
-    },
-    {
       "source": "/:id",
       "destination": "/api/evento?id=:id"
     }

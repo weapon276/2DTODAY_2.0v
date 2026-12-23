@@ -86,12 +86,12 @@ export function pintarBazares(map, bazares) {
     else map.addSource(FUENTE_CALLES, { type: "geojson", data: calles });
     if (!map.getLayer("bazares-zona-relleno")) {
       map.addLayer({ id: "bazares-zona-relleno", type: "fill", source: FUENTE_ZONAS,
-        paint: { "fill-color": ["get", "color"], "fill-opacity": 0.22 } }, capaAntesDeEtiquetas(map));
+        paint: { "fill-color": ["coalesce", ["get", "color"], "#B45309"], "fill-opacity": 0.22 } }, capaAntesDeEtiquetas(map));
     }
     if (!map.getLayer("bazares-zona-borde")) {
       map.addLayer({ id: "bazares-zona-borde", type: "line", source: FUENTE_ZONAS,
         layout: { "line-cap": "round", "line-join": "round" },
-        paint: { "line-color": ["get", "color"], "line-width": 2.5, "line-dasharray": [2, 1.5] } }, capaAntesDeEtiquetas(map));
+        paint: { "line-color": ["coalesce", ["get", "color"], "#B45309"], "line-width": 2.5, "line-dasharray": [2, 1.5] } }, capaAntesDeEtiquetas(map));
     }
     const antesDe = capaAntesDeEtiquetas(map);
     if (antesDe) for (const lid of ["bazares-zona-relleno", "bazares-zona-borde", "bazares-calles-linea"]) {
@@ -100,7 +100,7 @@ export function pintarBazares(map, bazares) {
     if (!map.getLayer("bazares-calles-linea")) {
       map.addLayer({ id: "bazares-calles-linea", type: "line", source: FUENTE_CALLES,
         layout: { "line-cap": "round", "line-join": "round" },
-        paint: { "line-color": ["get", "color"], "line-width": 6, "line-opacity": 0.85 } }, capaAntesDeEtiquetas(map));
+        paint: { "line-color": ["coalesce", ["get", "color"], "#B45309"], "line-width": 6, "line-opacity": 0.85 } }, capaAntesDeEtiquetas(map));
     }
   } catch (e) { /* un bazar malo no tumba el mapa */ }
 }

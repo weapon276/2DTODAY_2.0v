@@ -18,6 +18,102 @@
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.css" rel="stylesheet">
 <link rel="stylesheet" href="../styles/perfectday.css">
+<link rel="stylesheet" href="../styles/asistente.css"><!-- v26: asistente conectado con Perfect Day -->
+<!-- Inicio de CSS inline Perfect Day v24: móvil compacto, seleccionado clarísimo y barra fija Continuar.
+     Vive aquí porque styles/perfectday.css no es de este frente; pisa esa hoja solo en esta página. -->
+<style>
+/* Inicio de base anti-salto: elegir una opción no mueve la página */
+html{overflow-anchor:none;scroll-behavior:auto}
+body{font-family:"Plus Jakarta Sans",system-ui,sans-serif;background:#FDFBF7;padding-bottom:104px}
+.step.active{animation:none}
+.options button,.tastes button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+/* Fin de base anti-salto */
+/* Inicio de indicador de pasos tipo wizard */
+.pd-pasos{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;list-style:none;margin:0;padding:14px 14px 4px}
+.pd-pasos li{min-width:0}
+.pd-pasos button{width:100%;border:0;background:none;font:inherit;cursor:pointer;padding:2px 0 6px;color:#8A8A93;text-align:center}
+.pd-pasos .pd-num{display:grid;place-items:center;width:26px;height:26px;margin:0 auto 3px;border-radius:50%;border:2px solid #D8D8DE;background:#fff;font-size:12px;font-weight:800;color:#71717A}
+.pd-pasos .pd-etiq{display:block;font-size:10px;font-weight:700;line-height:1.15;overflow-wrap:anywhere}
+.pd-pasos li.actual button{color:#1D6A5E}
+.pd-pasos li.actual .pd-num{background:#E91E63;border-color:#E91E63;color:#fff;box-shadow:0 0 0 3px rgba(233,30,99,.22)}
+.pd-pasos li.hecho button{color:#1D6A5E}
+.pd-pasos li.hecho .pd-num{background:#1D6A5E;border-color:#1D6A5E;color:#fff}
+.pd-pasos button:disabled{cursor:default;opacity:.75}
+/* Fin de indicador de pasos tipo wizard */
+/* Inicio de seleccionado vs estático: verde 2DTODAY, texto blanco, borde grueso y check */
+body .options button,body .tastes button,body .wide{position:relative;background:#fff;color:#27272A;border:2px solid #DDDDE3}
+body .options button.selected{background:#1D6A5E!important;color:#fff!important;border:3px solid #0E463C!important;box-shadow:0 4px 14px rgba(29,106,94,.35)}
+body .options button.selected b,body .options button.selected span{color:#fff!important}
+body .options button.selected span{opacity:.88}
+body .options button.selected::after{content:"✓";position:absolute;top:7px;right:7px;width:20px;height:20px;border-radius:50%;background:#F5B027;color:#422006;font-size:13px;font-weight:900;line-height:20px;text-align:center}
+body .tastes button.selected{background:#E91E63!important;color:#fff!important;border:3px solid #AD1457!important;box-shadow:0 4px 12px rgba(233,30,99,.32)}
+body .tastes button.selected::after{content:" ✓";font-weight:900}
+body .options button:focus-visible,body .tastes button:focus-visible,.pd-pasos button:focus-visible,#pdContinuar:focus-visible,#pdAtras:focus-visible{outline:3px solid #2979FF;outline-offset:2px}
+/* Fin de seleccionado vs estático */
+/* Inicio de barra fija inferior: Atrás discreto + Continuar grande */
+.pd-barra{position:fixed;left:0;right:0;bottom:0;z-index:60;background:rgba(253,251,247,.97);border-top:1px solid #E7E2D6;box-shadow:0 -6px 22px rgba(24,24,27,.12);padding:8px 12px calc(10px + env(safe-area-inset-bottom))}
+.pd-barra[hidden]{display:none}
+.pd-barra-in{max-width:760px;margin:auto}
+.pd-falta{margin:0 2px 7px;font-size:12.5px;font-weight:700;color:#71717A;text-align:center}
+.pd-falta.listo{color:#1D6A5E}
+.pd-barra-fila{display:flex;gap:10px;align-items:stretch}
+#pdAtras{border:1px solid #D8D8DE;background:#fff;color:#52525B;border-radius:999px;padding:0 18px;font:inherit;font-size:14px;font-weight:800;cursor:pointer}
+#pdAtras[hidden]{display:none}
+#pdContinuar{flex:1;border:0;border-radius:999px;padding:15px 18px;background:#E91E63;color:#fff;font:inherit;font-size:17px;font-weight:900;cursor:pointer;box-shadow:0 6px 18px rgba(233,30,99,.35)}
+#pdContinuar:disabled{background:#D8D8DE;color:#8A8A93;box-shadow:none;cursor:not-allowed}
+body.pd-con-resultados .pd-barra{display:none}
+body .mi-dia-bar{bottom:calc(104px + env(safe-area-inset-bottom))}
+/* Fin de barra fija inferior */
+/* Inicio de acceso al asistente desde Perfect Day (v26) */
+.hero-actions .btn-sec{font-size:13.5px;padding:9px 14px}
+#heroAsistente{border-color:#E91E63;color:#C2185B}
+#heroAsistente:hover{background:#FCE4EC}
+/* Fin de acceso al asistente desde Perfect Day (v26) */
+/* Inicio de móvil compacto: letra chica y legible, tarjetas cortas */
+@media(max-width:640px){
+ main{padding:12px 12px 40px}
+ .pd-header{padding:8px 12px}
+ .brand img{width:34px;height:34px}.brand b{font-size:16px}
+ .top-nav{overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}
+ .top-nav a{font-size:12.5px;padding:6px 9px;white-space:nowrap}
+ .hero{margin:6px auto 14px}
+ .hero h1{font-size:27px;line-height:1.12}
+ .hero p{font-size:14px;line-height:1.45;margin:6px 0}
+ .eyebrow{font-size:13px}
+ .hero-actions{margin-top:10px}
+ .anunciate-negocio{font-size:13px;padding:10px 12px}
+ .slot-publicitario{padding:10px;font-size:13px}
+ form#pdForm{border-radius:18px}
+ .pd-pasos{padding:12px 8px 2px;gap:2px}
+ .pd-pasos .pd-num{width:23px;height:23px;font-size:11px}
+ .pd-pasos .pd-etiq{font-size:9.5px}
+ .step{padding:14px 14px 18px}
+ .step h2{font-size:20px;line-height:1.2}
+ .step h3{font-size:15.5px;margin:18px 0 8px}
+ .sub,.note{font-size:13.5px;line-height:1.45}
+ .options{gap:8px}
+ body .options button{padding:11px 30px 11px 12px;border-radius:13px;font-size:14px}
+ .options button b{font-size:14.5px;line-height:1.25}
+ .options button span{font-size:12px}
+ body .tastes{gap:7px}
+ body .tastes button{padding:8px 12px;font-size:13px;border-radius:999px}
+ body .wide{padding:12px;font-size:14px;border-radius:13px}
+ .counter{gap:14px}
+ .counter button{width:40px;height:40px;font-size:21px}
+ .counter output{font-size:22px}
+ .date-range{gap:10px}
+ .date-range label,.mini-form label,label{font-size:13.5px}
+ input[type="date"],input[type="time"],input[type="number"],input[type="text"]{font-size:16px;padding:10px}
+ .results-head h2{font-size:24px}
+ .featured h3{font-size:20px}
+ #pdMap{min-height:320px}
+ .panel{padding:16px 14px}
+ .panel h2{font-size:20px}
+ footer{font-size:13px;padding-bottom:20px}
+}
+/* Fin de móvil compacto */
+</style>
+<!-- Fin de CSS inline Perfect Day v24 -->
 </head>
 <body>
 <!-- Inicio de header imagen 1: crema claro, logo y navegacion limpia -->
@@ -25,8 +121,8 @@
 <nav class="top-nav" aria-label="Secciones de 2DTODAY"><a href="../hoy/">Hoy</a><a href="../fin-de-semana/">Fin de semana</a><a href="../conciertos/">Conciertos</a><a href="../bazares/">Bazares</a><a href="../perfectday/" class="nav-rosa active" aria-current="page">Perfect Day</a><a href="../gastronomia/">Gastronomía</a></nav></header>
 <!-- Fin de header imagen 1 -->
 <main>
-<section class="hero"><p class="eyebrow">💛 Para compartir y pasarla excelente</p><h1>Armar mi Perfect Day</h1><p>Cuéntanos con quién vas y qué se te antoja. Te armamos varias combinaciones con eventos, lugares y carreras reales de 2DTODAY.</p>
-<div class="hero-actions"><button type="button" class="btn-sec" id="heroAmigos"><span class="ms" aria-hidden="true">group</span> Planear con amigos</button><button type="button" class="btn-sec" id="heroMiDia"><span class="ms" aria-hidden="true">favorite</span> Ver mi día</button></div></section>
+<section class="hero"><p class="eyebrow">💛 Para compartir y pasarla excelente</p><h1>Armar mi Perfect Day</h1><p>Responde 7 pasos cortos y te armamos varias combinaciones con eventos, lugares y carreras reales de 2DTODAY.</p>
+<div class="hero-actions"><button type="button" class="btn-sec" id="heroAsistente"><span class="ms" aria-hidden="true">chat</span> Preguntar al asistente</button><button type="button" class="btn-sec" id="heroMiDia"><span class="ms" aria-hidden="true">favorite</span> Ver mi día</button></div></section>
 
 
   <!-- Inicio de letrero para negocios y espacio publicitario propio de 2DTODAY -->
@@ -39,96 +135,152 @@
   </aside>
   <!-- Fin de letrero para negocios y espacio publicitario propio -->
 <form id="pdForm" novalidate>
+<!-- Inicio de indicador de pasos: flujo corto tipo wizard, textos propios de Perfect Day -->
+<ol class="pd-pasos" id="pdPasos" aria-label="Pasos para armar tu Perfect Day">
+<li data-paso="1"><button type="button" data-ir-paso="1"><span class="pd-num">1</span><span class="pd-etiq">Cuándo</span></button></li>
+<li data-paso="2"><button type="button" data-ir-paso="2"><span class="pd-num">2</span><span class="pd-etiq">Quién</span></button></li>
+<li data-paso="3"><button type="button" data-ir-paso="3"><span class="pd-num">3</span><span class="pd-etiq">Presupuesto</span></button></li>
+<li data-paso="4"><button type="button" data-ir-paso="4"><span class="pd-num">4</span><span class="pd-etiq">Intereses</span></button></li>
+<li data-paso="5"><button type="button" data-ir-paso="5"><span class="pd-num">5</span><span class="pd-etiq">Destino</span></button></li>
+<li data-paso="6"><button type="button" data-ir-paso="6"><span class="pd-num">6</span><span class="pd-etiq">Personalizar</span></button></li>
+<li data-paso="7"><button type="button" data-ir-paso="7"><span class="pd-num">7</span><span class="pd-etiq">Origen</span></button></li>
+</ol>
+<!-- Fin de indicador de pasos -->
 <div class="progress" aria-label="Progreso"><span id="progressBar"></span></div>
+
+<!-- Inicio de paso 1 Cuándo -->
 <section class="step active" data-step="1">
-<h2>¿Con quién vas?</h2><p class="sub">Marca tus gustos y te armamos varias combinaciones de día para elegir</p>
-<div class="options grid2" id="companionOptions">
-<button type="button" data-value="solo"><b>Solo yo</b><span>Un día para mí</span></button>
-<button type="button" data-value="pareja"><b>En pareja</b><span>Romántico y especial</span></button>
-<button type="button" data-value="amigos"><b>Con amigos</b><span>Diversión en grupo</span></button>
-<button type="button" data-value="familia" class="selected"><b>En familia</b><span>Todas las edades</span></button>
-</div>
-<h3>¿Cuántas personas?</h3><div class="counter"><button type="button" data-counter="people" data-delta="-1">−</button><output id="peopleOut">4</output><button type="button" data-counter="people" data-delta="1">+</button></div>
-<div class="nav"><span></span><button type="button" class="primary" data-next>Continuar</button></div>
-</section>
-
-<section class="step" data-step="2">
-<h2>¿Dónde será?</h2><p class="sub">Detectamos tu ubicación o elige tu destino</p>
-<button type="button" class="wide" id="useLocation">◎ Usar mi ubicación exacta</button><p id="locationMsg" class="note"></p>
-<div class="options" id="destinationOptions">
-<button type="button" data-value="Ciudad de México"><b>Ciudad de México</b><span>MX</span></button>
-<button type="button" data-value="Monterrey"><b>Monterrey</b><span>MX</span></button>
-<button type="button" data-value="Guadalajara" class="selected"><b>Guadalajara</b><span>MX</span></button>
-<button type="button" data-value="Medellín"><b>Medellín</b><span>CO</span></button>
-</div>
-<div class="nav"><button type="button" data-back>Atrás</button><button type="button" class="primary" data-next>Continuar</button></div>
-</section>
-
-<section class="step" data-step="3">
-<h2>¿Cuándo y cuánto?</h2><p class="sub">Elige duración y cantidad de actividades</p>
-<div class="options grid2" id="durationOptions"><button type="button" data-value="1" class="selected"><b>Un solo día</b></button><button type="button" data-value="varios"><b>Varios días</b></button></div>
+<h2>1. ¿Cuándo vas?</h2><p class="sub">Elige si es un solo día o varios, y la fecha.</p>
+<div class="options grid2" id="durationOptions"><button type="button" data-value="1" aria-pressed="false"><b>Un solo día</b><span>Perfect Day clásico</span></button><button type="button" data-value="varios" aria-pressed="false"><b>Varios días</b><span>Plan por día</span></button></div>
 <div class="date-range">
 <label>Fecha de inicio<input type="date" id="planDate" required></label>
 <label id="endWrap" hidden>Fecha de fin<input type="date" id="planEndDate"></label>
 </div>
 <p class="note" id="daysInfo" aria-live="polite"></p>
 <p class="aviso error" id="dateError" hidden role="alert"></p>
-<h3>¿Cuántas actividades?</h3><div class="counter"><button type="button" data-counter="activities" data-delta="-1">−</button><output id="activitiesOut">4</output><button type="button" data-counter="activities" data-delta="1">+</button></div>
-<h3>Tu presupuesto <small>Por persona</small></h3>
-<div class="options grid3" id="budgetMode"><button type="button" data-value="gratis"><b>Gratis</b></button><button type="button" data-value="rango" class="selected"><b>Rango</b></button><button type="button" data-value="exacto"><b>Exacto</b></button></div>
-<div class="options grid2" id="budgetOptions">
-<button type="button" data-value="300"><b>Económico</b><span>Hasta $300</span></button>
-<button type="button" data-value="700" class="selected"><b>Moderado</b><span>Hasta $700</span></button>
-<button type="button" data-value="1500"><b>Premium</b><span>Hasta $1,500</span></button>
-<button type="button" data-value="sin-limite"><b>Sin límite</b><span>Sin tope</span></button>
+</section>
+<!-- Fin de paso 1 Cuándo -->
+
+<!-- Inicio de paso 2 Quién -->
+<section class="step" data-step="2">
+<h2>2. ¿Con quién vas?</h2><p class="sub">Así ajustamos el tipo de plan y la cantidad de personas.</p>
+<div class="options grid2" id="companionOptions">
+<button type="button" data-value="solo" aria-pressed="false"><b>Solo yo</b><span>Un día para mí</span></button>
+<button type="button" data-value="pareja" aria-pressed="false"><b>En pareja</b><span>Romántico y especial</span></button>
+<button type="button" data-value="familia" aria-pressed="false"><b>En familia</b><span>Todas las edades</span></button>
+</div>
+<h3>¿Cuántas personas?</h3><div class="counter"><button type="button" data-counter="people" data-delta="-1" aria-label="Una persona menos">−</button><output id="peopleOut">4</output><button type="button" data-counter="people" data-delta="1" aria-label="Una persona más">+</button></div>
+</section>
+<!-- Fin de paso 2 Quién -->
+
+<!-- Inicio de paso 3 Presupuesto -->
+<section class="step" data-step="3">
+<h2>3. ¿Cuál es tu presupuesto?</h2><p class="sub">Por persona. Solo usamos precios publicados; si un plan no publica precio, te lo decimos.</p>
+<div class="options grid3" id="budgetMode"><button type="button" data-value="gratis" aria-pressed="false"><b>Gratis</b></button><button type="button" data-value="rango" aria-pressed="false"><b>Rango</b></button><button type="button" data-value="exacto" aria-pressed="false"><b>Exacto</b></button></div>
+<div class="options grid2" id="budgetOptions" style="display:none">
+<button type="button" data-value="300" aria-pressed="false"><b>Económico</b><span>Hasta $300</span></button>
+<button type="button" data-value="700" aria-pressed="false"><b>Moderado</b><span>Hasta $700</span></button>
+<button type="button" data-value="1500" aria-pressed="false"><b>Premium</b><span>Hasta $1,500</span></button>
+<button type="button" data-value="sin-limite" aria-pressed="false"><b>Sin límite</b><span>Sin tope</span></button>
 </div>
 <label id="exactWrap" hidden>Presupuesto exacto por persona (MXN)<input type="number" id="exactBudget" min="0" step="50" placeholder="Ej. 500"></label>
-<div class="nav"><button type="button" data-back>Atrás</button><button type="button" class="primary" data-next>Continuar</button></div>
 </section>
+<!-- Fin de paso 3 Presupuesto -->
 
+<!-- Inicio de paso 4 Intereses -->
 <section class="step" data-step="4">
-<h2>¿Qué se te antoja?</h2><p class="sub">Cuanto más elijas, mejores rutas</p>
+<h2>4. ¿Qué se te antoja?</h2><p class="sub">Elige uno o varios intereses. Cuanto más elijas, mejores rutas.</p>
 <div class="tastes" id="tasteOptions"></div>
 <button type="button" class="link" id="selectAllTastes">Seleccionar todo</button>
+</section>
+<!-- Fin de paso 4 Intereses -->
+
+<!-- Inicio de paso 5 Destino -->
+<section class="step" data-step="5">
+<h2>5. ¿A dónde vas?</h2><p class="sub">2DTODAY tiene datos completos de Guadalajara y Jalisco.</p>
+<div class="options" id="destinationOptions">
+<button type="button" data-value="Guadalajara" aria-pressed="false"><b>Guadalajara y Jalisco</b><span>Planes reales de 2DTODAY</span></button>
+<button type="button" data-value="Ciudad de México" aria-pressed="false"><b>Ciudad de México</b><span>MX</span></button>
+<button type="button" data-value="Monterrey" aria-pressed="false"><b>Monterrey</b><span>MX</span></button>
+<button type="button" data-value="Medellín" aria-pressed="false"><b>Medellín</b><span>CO</span></button>
+</div>
+</section>
+<!-- Fin de paso 5 Destino -->
+
+<!-- Inicio de paso 6 Personalizar -->
+<section class="step" data-step="6">
+<h2>6. Personaliza tu día</h2><p class="sub">Cuántas actividades quieres y cuánto caminar entre paradas.</p>
+<h3>¿Cuántas actividades?</h3><div class="counter"><button type="button" data-counter="activities" data-delta="-1" aria-label="Una actividad menos">−</button><output id="activitiesOut">4</output><button type="button" data-counter="activities" data-delta="1" aria-label="Una actividad más">+</button></div>
 <h3>¿Cuánto caminar?</h3>
 <div class="options grid3" id="walkOptions">
-<button type="button" data-value="poco"><b>Poco</b><span>Transporte</span></button>
-<button type="button" data-value="normal" class="selected"><b>Normal</b><span>Equilibrado</span></button>
-<button type="button" data-value="mucho"><b>Mucho</b><span>A pie</span></button>
+<button type="button" data-value="poco" aria-pressed="false"><b>Poco</b><span>Transporte</span></button>
+<button type="button" data-value="normal" aria-pressed="false"><b>Normal</b><span>Equilibrado</span></button>
+<button type="button" data-value="mucho" aria-pressed="false"><b>Mucho</b><span>A pie</span></button>
 </div>
-<div class="nav"><button type="button" data-back>Atrás</button><button type="submit" class="primary big">Ver mis planes</button></div>
 </section>
+<!-- Fin de paso 6 Personalizar -->
+
+<!-- Inicio de paso 7 Origen -->
+<section class="step" data-step="7">
+<h2>7. ¿Desde dónde empiezas?</h2><p class="sub">Con tu ubicación ordenamos las paradas desde donde estás. Si no, armamos el plan sin punto de partida fijo.</p>
+<div class="options" id="origenOptions">
+<button type="button" data-value="mi-ubicacion" aria-pressed="false"><b>Desde mi ubicación</b><span>Usa el botón de abajo para detectarla</span></button>
+<button type="button" data-value="centro" aria-pressed="false"><b>Desde el centro</b><span>Zona centro de Guadalajara</span></button>
+<button type="button" data-value="sin-origen" aria-pressed="false"><b>Sin origen fijo</b><span>El mejor orden de paradas</span></button>
+</div>
+<button type="button" class="wide" id="useLocation" style="margin-top:10px">◎ Usar mi ubicación exacta</button><p id="locationMsg" class="note"></p>
+</section>
+<!-- Fin de paso 7 Origen -->
+
+<!-- Inicio de barra fija Continuar: el siguiente paso siempre visible abajo -->
+<div class="pd-barra" id="pdBarra">
+<div class="pd-barra-in">
+<p class="pd-falta" id="pdFalta" aria-live="polite">Paso 1 de 7 · Elige si es un solo día o varios</p>
+<div class="pd-barra-fila">
+<button type="button" id="pdAtras" hidden>← Atrás</button>
+<button type="button" id="pdContinuar" disabled>Continuar →</button>
+</div>
+</div>
+</div>
+<!-- Fin de barra fija Continuar -->
 </form>
 
 <section id="results" hidden aria-live="polite"></section>
 
 <section id="mi-dia" class="panel" hidden aria-live="polite"></section>
 
-<section id="amigos" class="panel" aria-labelledby="amigosTitulo">
-<h2 id="amigosTitulo"><span class="ms" aria-hidden="true">group</span> Planear con amigos</h2>
-<p class="sub">Crea un plan en grupo, comparte el enlace de invitación y voten las propuestas con corazón. Al final generamos el Perfect Day del grupo con eventos reales de esa fecha.</p>
-<p class="aviso">El enlace de invitación lleva el plan completo: quien lo abra se une desde su celular. Cada quien guarda su copia, así que cuando votes o propongas algo, comparte de vuelta tu enlace actualizado para que los demás vean tus cambios.</p>
-<div class="grupo-grid">
-<form id="grupoCrear" class="mini-form" novalidate>
-<h3>Crear plan en grupo</h3>
-<label>Nombre del plan<input type="text" id="grupoNombre" maxlength="60" placeholder="Ej. Cumple de Ana"></label>
-<label>Ciudad<input type="text" id="grupoCiudad" maxlength="40" value="Guadalajara"></label>
-<label>Fecha<input type="date" id="grupoFecha"></label>
-<label>Tu nombre<input type="text" id="grupoTuNombre" maxlength="40" autocomplete="name" placeholder="Ej. Alan"></label>
-<button type="submit" class="want">Crear grupo y generar enlace</button>
-</form>
-<form id="grupoUnirse" class="mini-form" novalidate>
-<h3>Unirse con enlace o código</h3>
-<label>Enlace o código de invitación<input type="text" id="grupoCodigo" maxlength="13000" placeholder="Pega el enlace que te compartieron, o el código HKQR5Z"></label>
-<label>Tu nombre<input type="text" id="grupoNombreUnirse" maxlength="40" autocomplete="name" placeholder="Ej. Cintia"></label>
-<button type="submit" class="want alt">Canjear y unirme</button>
-<p class="note">Con el enlace completo entras de inmediato. El código corto sirve para reconocer la salida cuando ya está en tu dispositivo.</p>
-</form>
-</div>
-<div id="grupoPanel" aria-live="polite"></div>
-</section>
 </main>
 
+<!-- Inicio de asistente 2DTODAY en Perfect Day (v26): mismo bot sin IA
+     del mapa; sus respuestas ajustan este cuestionario en sitio. -->
+<div class="asistente-zona" id="asistenteZona">
+  <div class="asistente-saludo" id="asistenteSaludo" role="status">
+    <button type="button" class="asistente-saludo-texto" id="asistenteSaludoTexto" aria-label="Abrir el asistente de 2DTODAY">
+      ¿Te ayudo a ajustar tu Perfect Day?
+    </button>
+    <button type="button" class="asistente-saludo-cerrar" id="asistenteSaludoCerrar" aria-label="Cerrar saludo del asistente"><span class="ms">close</span></button>
+  </div>
+  <button type="button" class="asistente-burbuja" id="asistenteBurbuja" aria-label="Abrir el asistente de 2DTODAY" aria-haspopup="dialog" aria-expanded="false" aria-controls="asistentePanel" title="Asistente 2DTODAY">
+    <img src="../logo.png" alt="" onerror="this.style.display='none'; this.nextElementSibling.style.display='grid';">
+    <span class="asistente-burbuja-fallback" style="display:none"><span class="ms fill">explore</span></span>
+  </button>
+</div>
+<div class="asistente-panel" id="asistentePanel" role="dialog" aria-modal="false" aria-label="Asistente de 2DTODAY">
+  <div class="asistente-header">
+    <span class="asistente-avatar"><img src="../logo.png" alt="" onerror="this.style.display='none'; this.nextElementSibling.style.display='grid';"><span class="asistente-burbuja-fallback" style="display:none"><span class="ms fill">explore</span></span></span>
+    <div class="asistente-header-texto">
+      <b>Asistente 2DTODAY</b>
+      <small>Explora o ajusta tu Perfect Day</small>
+    </div>
+    <button type="button" class="asistente-cerrar" id="asistenteCerrar" aria-label="Cerrar asistente"><span class="ms">close</span></button>
+  </div>
+  <div class="asistente-mensajes" id="asistenteMensajes" aria-live="polite"></div>
+  <div class="asistente-entrada-zona">
+    <input type="text" id="asistenteEntrada" placeholder="Ej.: museos gratis el fin de semana" autocomplete="off" aria-label="Escribe qué buscas">
+    <button type="button" class="asistente-enviar" id="asistenteEnviar" aria-label="Enviar"><span class="ms fill">send</span></button>
+  </div>
+</div>
+<!-- Fin de asistente 2DTODAY en Perfect Day -->
 <div id="miDiaBar" class="mi-dia-bar" hidden></div>
 <footer><a href="../">Mapa</a> · <a href="../legal/acerca-de.html">Acerca de</a> · <a href="../legal/contacto.html">Contacto</a> · <a href="../legal/aviso-de-privacidad.html">Aviso de privacidad</a><p>© 2026 2DTODAY — No compres un ticket, arma tu Perfect Day.</p></footer>
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.js"></script>

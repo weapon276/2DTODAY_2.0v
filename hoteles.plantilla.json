@@ -1,0 +1,36 @@
+[
+  {
+    "_plantilla": "PLANTILLA — NO es un dato real. Copia esta ficha a hoteles.json solo con un hotel real y verificado. La recomendación de hoteles está desactivada (HOTELES_ENABLED = false en js/hoteles.js): mientras siga en false, hoteles.json no se carga ni se pinta nada en la app.",
+    "_comentario_id": "id único sin espacios ni acentos. No uses ids reservados (hoy, conciertos, bazares, perfectday, gastronomia, cuenta, hoteles, legal, js, styles, scripts, api, cloudflare, data, public).",
+    "_comentario_coordenadas": "latitude/longitude reales verificadas en el mapa; nunca inventar ni usar el centro de la ciudad. Vacías si no se verificaron (ese hotel no se recomienda por cercanía).",
+    "_comentario_estrellas_precio": "estrellas y precio_desde solo si el hotel los publicó (p. ej. estrellas: 4, precio_desde: \"$1,200 MXN/noche\"). Vacíos si no se publicaron; no inventar precios.",
+    "_comentario_contacto": "telefono y whatsapp con lada, p. ej. \"33 0000 0000\"; redes con URL completa o @usuario. Vacíos si no se publicaron.",
+    "_comentario_hours": "hours por día: \"00:00-23:59\" si recepción 24 h, \"09:00-18:00\" o \"cerrado\". Vacío si no se publicó.",
+    "id": "PLANTILLA-hotel-ejemplo",
+    "name": "PLANTILLA: nombre del hotel",
+    "latitude": "",
+    "longitude": "",
+    "venue_city": "Guadalajara",
+    "summary": "PLANTILLA: descripción propia (zona, qué ofrece, para quién). No inventar precios ni servicios.",
+    "image_url": "",
+    "url": "",
+    "estrellas": "",
+    "precio_desde": "",
+    "telefono": "",
+    "whatsapp": "",
+    "redes": {
+      "instagram": "",
+      "facebook": "",
+      "tiktok": ""
+    },
+    "hours": {
+      "lunes": "",
+      "martes": "",
+      "miercoles": "",
+      "jueves": "",
+      "viernes": "",
+      "sabado": "",
+      "domingo": ""
+    }
+  }
+]

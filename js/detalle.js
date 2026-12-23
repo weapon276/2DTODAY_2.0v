@@ -8,16 +8,22 @@
      pinta evento/?id=<id> en el navegador, dentro de la subruta real.
    Agregar eventos = editar el JSON. Nada más. */
 
+import { htmlAmenidades } from "./amenidades.js"; // v25: qué tiene el lugar
+import { catOf, iconoPinCategoriaHTML } from "./categorias.js"; // v26: mismo icono del pin en la ficha
+
 export const BASE_CANONICA = "https://www.2dtoday.com.mx";
 
-/* Ids que chocan con carpetas/archivos fijos de la app: llevan prefijo. */
+/* Ids que chocan con carpetas/archivos fijos de la app: llevan prefijo.
+   "cuenta" se queda reservado aunque la sección Mi cuenta se eliminó
+   (v24): ningún evento debe reutilizar esa URL histórica. Sin enlace
+   visible a cuenta en ninguna ficha, cabecera ni pie. */
 export const RESERVADOS = new Set([
   "hoy", "fin-de-semana", "conciertos", "bazares", "perfectday", "evento",
   "eventos", "lugares", "api", "legal", "acerca-de", "contacto",
   "aviso-de-privacidad", "terminos-y-condiciones", "aviso-legal",
   "politica-de-cookies", "index", "manifest", "sw", "robots", "sitemap",
   "ads", "carreras", "publicidad", "escapadas", "rutas-de-comida",
-  "gastronomia", "cuenta", "js", "styles", "scripts", "cloudflare", "data",
+  "gastronomia", "cuenta", "hoteles", "js", "styles", "scripts", "cloudflare", "data",
   "public", "logo", "icon-192", "icon-512", "vercel", "package", "server",
   "iniciar", "readme", "resumen-v2",
 ]);
@@ -137,37 +143,19 @@ export function construirIndice(datos = {}) {
 }
 /* Fin de construirIndice */
 
-const ICONOS = {
-  monument: "account_balance", museum: "museum", library: "local_library",
-  art_gallery: "palette", park: "park", movie_theater: "movie",
-  aquarium: "water", amusement_park: "attractions", stadium: "stadium",
-  dance: "music_note",
-  theatre: "theater_comedy", bazar: "storefront", carrera: "directions_run",
-  "ruta-de-comida": "restaurant", escapada: "explore", events: "event",
-  festival: "celebration", church: "church", zoo: "pets",
-};
-
-/* Inicio de icono de boliche SVG (v22) */
-/* Mismo SVG propio que js/categorias.js: la ligadura de fuente no
-   renderizaba y se veía el texto del nombre del icono. */
-const ICONO_BOLICHE_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M2.6 16.2a5.4 5.4 0 1 0 10.8 0 5.4 5.4 0 1 0-10.8 0ZM6.1 13.7a1.05 1.05 0 1 0 2.1 0 1.05 1.05 0 1 0-2.1 0ZM9.2 15.2a1.05 1.05 0 1 0 2.1 0 1.05 1.05 0 1 0-2.1 0ZM6.9 17.3a1.05 1.05 0 1 0 2.1 0 1.05 1.05 0 1 0-2.1 0Z"/><path d="M16.9 2.4c1.8 0 2.9 1.3 2.9 3 0 1.1-.5 1.9-.9 2.7-.4.7-.7 1.4-.7 2.4l.8 5.1c.2 1.6-.9 3-2.5 3h-.2c-1.6 0-2.7-1.4-2.5-3l.8-5.1c0-1-.3-1.7-.7-2.4-.4-.8-.9-1.6-.9-2.7 0-1.7 1.1-3 2.9-3h1Z"/></svg>`;
-/* Fin de icono de boliche SVG (v22) */
-
-/* Inicio de iconoDe */
-function iconoDe(item) {
-  return ICONOS[texto(item.category).toLowerCase()] || "event";
-}
-/* Fin de iconoDe */
-
-/* Inicio de iconoHTMLDe */
-/* Único render del icono de categoría en la ficha: SVG para
-   Boliches, ligadura Material Symbols para el resto. */
+/* Inicio de iconoHTMLDe (v26) */
+/* Único render del icono de categoría en la ficha: el MISMO círculo
+   del pin del mapa (color de la categoría, glifo blanco u oscuro si
+   el color es claro, SVG propio en Boliches). Antes era el glifo
+   pálido suelto y en Cines Alternativos (#fffaaa) se perdía. La
+   categoría sale de js/categorias.js; si el registro trae su propio
+   color, manda ese, como en el pin. */
 function iconoHTMLDe(item) {
-  if (texto(item.category).toLowerCase() === "bowling_alley")
-    return `<span class="material-symbols-rounded icono-cat icono-svg" aria-hidden="true">${ICONO_BOLICHE_SVG}</span>`;
-  return `${iconoHTMLDe(item)}`;
+  const cat = { ...catOf(texto(item.category).toLowerCase() || "events") };
+  if (/^#[0-9a-f]{6}$/i.test(texto(item.color))) cat.color = texto(item.color);
+  return iconoPinCategoriaHTML(cat);
 }
-/* Fin de iconoHTMLDe */
+/* Fin de iconoHTMLDe (v26) */
 
 const AUDIENCIA = { adults: "Adultos", teens: "Adolescentes", kids: "Niñas y niños", bebes: "Bebés" };
 const ACCESIBILIDAD = {
@@ -203,6 +191,15 @@ function bloqueEstrellas(item) {
   return `<p class="estrellas sin-datos" aria-label="Sin reseñas todavía">☆☆☆☆☆ <span>Sin reseñas todavía</span></p>`;
 }
 /* Fin de bloqueEstrellas */
+
+/* Inicio de bloqueAmenidades */
+/* v25: "Qué tiene" solo en lugares con amenidades en su JSON; lo sin
+   publicar se dice así, nunca como que no tiene. */
+function bloqueAmenidades(item) {
+  const html = htmlAmenidades(item, esc, "material-symbols-rounded");
+  return html ? `<h2>Qué tiene</h2>${html}` : "";
+}
+/* Fin de bloqueAmenidades */
 
 /* Inicio de bloqueNegocio */
 function bloqueNegocio(item) {
@@ -290,13 +287,15 @@ main.ancho{max-width:1120px}
 h1{font-size:1.7rem;line-height:1.25;margin:.4em 0}h2{color:#1D6A5E;margin-top:1.6em}
 .chip{display:inline-block;background:#F5B027;color:#18181B;font-weight:700;font-size:.8rem;padding:3px 10px;border-radius:999px}
 .chip.horario{background:#1D6A5E;color:#fff}.chip.demo{background:#18181B;color:#F5B027}
-.icono-cat{font-size:1.05rem;vertical-align:-3px}.icono-svg{display:inline-grid;place-items:center;line-height:0}.icono-svg svg{width:1em;height:1em;display:block}
+.icono-cat{font-size:1.05rem;vertical-align:-3px}.icono-svg{display:inline-grid;place-items:center;line-height:0}.icono-svg svg{width:1em;height:1em;display:block;fill:currentColor}
+.cat-pin-icono{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;border:2px solid #fff;box-shadow:0 2px 8px rgba(24,24,27,.28);vertical-align:-11px;flex:0 0 auto}.cat-pin-icono .ms{font-family:'Material Symbols Rounded';font-size:19px;line-height:1}.cat-pin-icono .icono-svg{font-size:19px}
+.amenidad-chip .icono-svg{font-size:16px}.amenidad-chip .material-symbols-rounded{font-size:16px}
 .tarjetas{display:grid;gap:18px;margin:18px 0;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
 .card{background:#fff;border:1px solid #eee5d3;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 2px 10px rgba(24,24,27,.05)}
 .card-media{position:relative;aspect-ratio:16/9;background:linear-gradient(135deg,#1D6A5E,#10B981)}
 .card-media img{width:100%;height:100%;object-fit:cover;display:block}
 .card-media .placeholder{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-weight:800;gap:2px}
-.card-media .placeholder .material-symbols-rounded{font-size:2.2rem}
+.card-media .placeholder .material-symbols-rounded{font-size:2.2rem}.card-media .placeholder .cat-pin-icono{width:56px;height:56px}.card-media .placeholder .cat-pin-icono .ms{font-size:30px}
 .card-media .chip.horario{position:absolute;left:10px;bottom:10px}
 .card-cuerpo{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
 .card h3{margin:0;font-size:1.05rem;line-height:1.35}.card h3 a{text-decoration:none;color:#18181B}
@@ -319,6 +318,7 @@ dl.datos dt{font-weight:700;color:#1D6A5E}dl.datos dd{margin:0}
 .estrellas{color:#F5B027;font-size:1.15rem;letter-spacing:.08em}
 .estrellas span{color:#57534e;font-size:.9rem;letter-spacing:0}
 .estrellas.sin-datos{color:#d6c9a8}
+.amenidades-chips{display:flex;flex-wrap:wrap;gap:8px}.amenidad-chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;font-weight:700;font-size:.88rem;border:1px solid #d6c9a8;background:#fff;color:#57534e}.amenidad-chip.tiene{background:#E6F2F0;border-color:#1D6A5E;color:#145247}.amenidad-chip.no-tiene{opacity:.65;text-decoration:line-through}.amenidad-chip small{font-weight:600;opacity:.75}.amenidad-cuota{font-weight:700;color:#145247}
 @media(max-width:560px){header{padding:8px 14px}header nav{gap:4px 12px;font-size:.9rem}main{padding:18px 14px 40px}}`;
 }
 /* Fin de cssDetalle */
@@ -411,7 +411,7 @@ export function tarjetaHtml(info, enlaceDetalle) {
     || (Array.isArray(item.dias) ? item.dias.map(texto).filter(Boolean).join(", ") : "");
   const media = imagen
     ? `<img src="${esc(imagen)}" alt="${esc(nombre)}" loading="lazy" decoding="async">`
-    : `<div class="placeholder"><span class="material-symbols-rounded" aria-hidden="true">${iconoDe(item)}</span><span>2DTODAY</span></div>`;
+    : `<div class="placeholder">${iconoHTMLDe(item)}<span>2DTODAY</span></div>`;
   const datos = [texto(item.venue_name), texto(item.venue_city || item.ciudad),
     texto(item.categoryLabel || item.categoriaLabel)].filter(Boolean);
   if (texto(item.start_street) && texto(item.end_street))
@@ -530,6 +530,7 @@ ${extra}
 <p>${esc(aud.join(", ") || "Audiencia no publicada por la fuente.")}</p>
 <h2>Accesibilidad</h2>
 <p>${esc(acc.join(", ") || "Accesibilidad no publicada por la fuente.")}</p>
+${bloqueAmenidades(item)}
 ${bloqueNegocio(item)}
 <h2>Cómo llegar</h2>
 <p>${esc(comoLlegar)} <a href="${esc(mapaHref)}">Ver el pin en el mapa de 2DTODAY</a>.${conCoords ? ` <a href="https://www.google.com/maps/dir/?api=1&amp;destination=${lat},${lng}" rel="noopener">Cómo llegar en tu app de mapas</a>.` : ""}</p>

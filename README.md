@@ -1,5 +1,116 @@
 # 2DTODAY v2.0
 
+## Novedades v26 (23 dic 2026)
+
+- **Fuera planear con amigos:** eliminados de Perfect Day la sección,
+  el botón, la invitación por enlace/código, los votos y la
+  disponibilidad. Quedan el cuestionario, los planes, Mi día y
+  compartir tu plan individual. Un enlace viejo `#g=...` ya no rompe
+  nada: muestra un mensaje amable y te deja armar tu Perfect Day.
+- **Asistente relacionado con Perfect Day:** el bot sin IA es el
+  mismo en el mapa y dentro de Perfect Day (`styles/asistente.css`
+  compartida). Al planear pregunta cuándo, con quién y presupuesto,
+  y esas respuestas alimentan el cuestionario; los resultados traen
+  **«Armar mi Perfect Day con esto»** ya prellenado (fecha, con
+  quién, presupuesto, intereses, amenidades e ids mostrados, que
+  mandan en el puntaje). Dentro de Perfect Day el asistente ajusta
+  el cuestionario en sitio sin navegar, y al explorar sugiere armar
+  tu Perfect Day como siguiente paso. Una sola experiencia.
+- **Icono de kiosko corregido:** SVG propio de kiosko (techo,
+  columnas y base) en `js/amenidades.js`, como el boliche de la v22.
+  Ya no se ve el texto del nombre del icono en chips, filtros,
+  detalle ni Más Detalles.
+- **Mismo icono del mapa en la categoría:** menú, botón flotante,
+  tarjetas, búsqueda, cerca de mí, asistente, hubs y ficha muestran
+  el mismo círculo del pin: color de la categoría con glifo blanco,
+  u oscuro legible si el color es claro (Cines Alternativos
+  `#fffaaa`, Acuarios `#a1dede`, Danza & Baile `#f7b2dc`, Circos
+  `#cca300`). El contraste se calcula por luminancia en
+  `js/categorias.js` (`iconoPinCategoriaHTML`), el mismo criterio
+  que usa el pin. Service worker **v26**: haz Ctrl+Shift+R la
+  primera vez.
+
+## Novedades v25 (23 dic 2026)
+
+- **Qué tiene cada lugar (amenidades):** cada registro de `lugares.json`
+  trae `amenidades` (y espejo `amenities`): `pista_correr`,
+  `juegos_ninos`, `asadores`, `banquitas`, `area_perros`, `kioskos`,
+  `canchas` y `cuota_recuperacion` opcional `{cobra, monto, nota}`.
+  Cada una es `true` (verificado con fuente en `fuentes_amenidades`),
+  `false` (verificado que no tiene) o `null` (**sin publicar**: la
+  fuente no lo dice y no se afirma que no tenga). En el detalle del
+  mapa y en Más Detalles sale la sección **Qué tiene** con chips;
+  la cuota solo se muestra si cobra o si está verificado que no cobra.
+- **Filtros Qué tiene:** chips Pista para correr, Juegos niños,
+  Asadores, Banquitas, Perros, Kioskos, Canchas y Cuota, combinables
+  con categoría y fecha; solo pasan lugares con eso verificado.
+  El buscador y el asistente sin IA entienden «parque con asadores»,
+  «pista para correr», «canchas», «perros» y responden con lugares
+  reales. Perfect Day puntúa también por amenidades verificadas.
+- **Nueva categoría Unidades deportivas** (`unidad_deportiva`, azul
+  deportivo `#1546A0`, icono `sports_soccer`): 10 reales verificadas
+  con coordenadas y fuente (Polideportivos CODE Alcalde, Ávila
+  Camacho, López Mateos, Metropolitano, Paradero y Revolución;
+  Tabachines y Ciudad Deportiva en Zapopan; Mariano Otero en
+  Tlajomulco; Miguel Hidalgo en Tonalá). Lugares: 155 → 165,
+  fichas 702, sitemap 715 URLs. Amenidades verificadas también en
+  Parque Metropolitano, Bosque Los Colomos, Parque Alcalde y
+  Parque Agua Azul; el resto quedó sin publicar, sin inventar.
+- **5 km a la redonda manda en el mapa:** con Buscar cerca de mí
+  activo, en el mapa SOLO se ven pines, rutas y zonas dentro de los
+  5 km (círculo azul), además del pop-out. Chip flotante
+  «5 km a la redonda» con **✕** visible y botón en el pop-out
+  «Quitar filtro 5 km · ver todo» para volver a ver todo.
+- **Cómo agregar una unidad deportiva o amenidad:** copia un registro
+  de `lugares.json` con `category: "unidad_deportiva"`,
+  `categoryLabel: "Unidades deportivas"`, `color: "#1546A0"`,
+  coordenadas verificadas y `fuente`; marca `true` solo con fuente y
+  guarda la URL en `fuentes_amenidades`. Plantilla:
+  `lugares.plantilla.json`. Después corre
+  `python3 scripts/generar-paginas-seo.py` para el sitemap.
+  Service worker **v25**: haz Ctrl+Shift+R la primera vez.
+
+## Novedades v24 (23 dic 2026)
+
+- **Más Detalles sin error:** corregida la recursión de `iconoHTMLDe` en
+  `js/detalle.js` que tronaba cada ficha con
+  `RangeError: Maximum call stack size exceeded`. La ficha de evento,
+  lugar, carrera, bazar y boliche (SVG propio) renderiza sin error.
+- **Buscar cerca de mí en pop-out:** panel emergente sobre el mapa con
+  «N eventos cerca de ti» en 5 km, tarjetas con distancia ordenadas,
+  círculo en el mapa y cierre con X, fuera, mapa o ESC. Tocar una
+  tarjeta vuela al pin y abre su detalle.
+- **Sidebar auto-retráctil:** al seleccionar categoría, búsqueda, fecha,
+  cerca de mí, vista o ciudad, la pestaña izquierda se retrae sola para
+  dejar ver el mapa. El guiño de `sidebarHandle` y el aura de hoy siguen.
+- **Ubicación exacta en tiempo real automática:** al abrir se activa
+  `watchPosition`, punto azul con círculo de precisión que se actualiza
+  solo, botón «Centrar en mí» y seguimiento opcional. La cámara no se
+  mueve en cada lectura salvo que actives el seguimiento.
+- **Perfect Day móvil sin perderte:** elegir una opción ya no regresa
+  arriba; letra más chica, seleccionado en verde/rosa 2DTODAY con check
+  contra estático blanco, barra fija abajo con **Continuar** y pasos
+  1 Cuándo, 2 Quién, 3 Presupuesto, 4 Intereses, 5 Destino,
+  6 Personalizar, 7 Origen. Plan con amigos quedó aparte y secundario.
+- **Asistente de ayuda sin IA** (`js/asistente.js`): burbuja con el logo
+  de 2DTODAY que pregunta si quieres explorar o planear un viaje,
+  responde solo con la información de la app (eventos, lugares, bazares,
+  carreras, gastronomía, escapadas), tarjetas tocables y botón
+  «Armar mi plan con esto» que abre Perfect Day prellenado. No inventa
+  datos: si no hay, lo dice.
+- **Hoteles pendiente, desactivado:** `hoteles.json` vacío,
+  `hoteles.plantilla.json` con el formato y `js/hoteles.js` con
+  `HOTELES_ENABLED = false`. No se muestra ninguna UI de hoteles.
+  **Para activarlo:** 1) llena `hoteles.json` con hoteles reales
+  verificados siguiendo la plantilla; 2) pon `HOTELES_ENABLED = true`
+  en `js/hoteles.js`; 3) conecta `pintarRecomendacionHoteles()` donde
+  quieras mostrarlos (ejemplo comentado en la cabecera del módulo).
+- **Fuera Mi cuenta:** eliminados el apartado `cuenta/`, `js/cuenta.js`,
+  el botón del header, el enlace del footer, el shortcut del manifest,
+  el rewrite de Vercel y el slot publicitario de cuenta. Favoritos,
+  campanita de actividad y Mi día (dentro de Perfect Day) se quedan.
+  Service worker **v24**: haz Ctrl+Shift+R la primera vez.
+
 ## Probar en tu computadora (sin Vercel)
 
 **No abras `index.html` con doble clic.** El navegador bloquea `file://` los módulos JS, el manifest y los JSON (error CORS `origin null`).
@@ -700,3 +811,29 @@ lugares, 2 carreras, 1 bazar demo, 1 publicidad) ya no son carpetas.
   animación en decenas de pines.
 - Service worker **v22** (Ctrl+Shift+R la primera vez). Sin carpeta por
   evento: 16 carpetas fijas, igual que la v20/v21.
+
+## v23 (21 dic 2026) — aura de hoy, consola y rendimiento
+
+- **Aura de hoy de vuelta**: el pin de un evento de hoy (fecha local
+  de Guadalajara, `America/Mexico_City`) lleva anillo pulsante en el
+  color de su categoría, animado solo en el hijo `.pin-aura-hoy` con
+  transform/opacity; la raíz Marker no se toca y el pin no se
+  desplaza. Eventos que no son hoy no llevan aura. Respeta
+  `prefers-reduced-motion`.
+- **Consola sin "Expected value to be of type number, but found
+  null"**: la capa `building-3d` del estilo base se elimina completa
+  y toda expresión `["get",...]` en contexto numérico (interpolate/
+  step/case/match/aritmética, filtros con comparación numérica,
+  text-field/icon-image/color) se sanea con `coalesce` en
+  `js/map-style.js`, en claro y oscuro. Capas propias (carreras,
+  bazares, rutas de comida, OSRM, círculo 5 km) solo usan valores
+  constantes o con respaldo.
+- **Repintado por lotes**: los pines se reutilizan por clave (no se
+  recrea el DOM si ya existe), los nuevos/obsoletos se procesan en
+  trozos de 40 con `requestIdleCallback`/`requestAnimationFrame`, y
+  la distancia al centro se precalcula una vez por pin. Sin la
+  violación de `setTimeout` de 68 ms al terminar de mover el mapa.
+- `content.452ac7d6.js` en consola es de una extensión del
+  navegador, no de 2DTODAY.
+- Service worker **v23** (Ctrl+Shift+R la primera vez). Sin carpeta
+  por evento: 16 carpetas fijas.

@@ -1,0 +1,80 @@
+[
+ {
+  "id": "lugar-unidad-deportiva-ejemplo",
+  "name": "Unidad Deportiva Ejemplo (plantilla, no es un lugar real)",
+  "start_date": "",
+  "start_time": "",
+  "latitude": "",
+  "longitude": "",
+  "venue_name": "Dirección verificada",
+  "venue_city": "Guadalajara",
+  "summary": "Resumen sin inventar horarios ni precios.",
+  "descripcion": "Resumen sin inventar horarios ni precios.",
+  "image_url": "",
+  "url": "https://fuente-oficial.example/",
+  "category": "unidad_deportiva",
+  "categoryLabel": "Unidades deportivas",
+  "categoriaLabel": "Unidades deportivas",
+  "color": "#1546A0",
+  "audience": {
+   "adults": false,
+   "teens": false,
+   "kids": false,
+   "bebes": false
+  },
+  "audiencia": {
+   "adults": false,
+   "teens": false,
+   "kids": false,
+   "bebes": false
+  },
+  "accessibility": {
+   "wheelchair": false,
+   "pet": false,
+   "smokeFree": false
+  },
+  "accesibilidad": {
+   "wheelchair": false,
+   "pet": false,
+   "smokeFree": false
+  },
+  "ciudad": "Guadalajara",
+  "zona": "",
+  "is_sponsored": false,
+  "sponsor_level": "",
+  "sponsor_name": "",
+  "como_llegar": "",
+  "fuente": "https://fuente-oficial.example/",
+  "amenidades": {
+   "pista_correr": null,
+   "juegos_ninos": null,
+   "asadores": null,
+   "banquitas": null,
+   "area_perros": null,
+   "kioskos": null,
+   "canchas": null,
+   "cuota_recuperacion": {
+    "cobra": null,
+    "monto": "",
+    "nota": "true solo con fuente; null = sin publicar"
+   }
+  },
+  "amenities": {
+   "pista_correr": null,
+   "juegos_ninos": null,
+   "asadores": null,
+   "banquitas": null,
+   "area_perros": null,
+   "kioskos": null,
+   "canchas": null,
+   "cuota_recuperacion": {
+    "cobra": null,
+    "monto": "",
+    "nota": "true only with a source; null = unpublished"
+   }
+  },
+  "fuentes_amenidades": {
+   "canchas": "https://url-que-verifica-la-amenidad.example/"
+  }
+ }
+]

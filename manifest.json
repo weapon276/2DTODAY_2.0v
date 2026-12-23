@@ -86,19 +86,6 @@
       "name": "Gastronomía",
       "short_name": "Gastronomía",
       "url": "gastronomia/"
-    },
-    {
-      "description": "Favoritos, reseñas y tu Perfect Day",
-      "icons": [
-        {
-          "sizes": "192x192",
-          "src": "icon-192.png",
-          "type": "image/png"
-        }
-      ],
-      "name": "Mi cuenta",
-      "short_name": "Cuenta",
-      "url": "cuenta/"
     }
   ]
 }

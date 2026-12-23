@@ -1,4 +1,4 @@
-// sw.js — Service Worker de 2DTODAY (v22).
+// sw.js — Service Worker de 2DTODAY (v26).
 //
 // Estrategias de caché:
 //  - JSON de datos (eventos, lugares, carreras, bazares, publicidad,
@@ -25,7 +25,7 @@
 //    postMessage { type: 'OPEN_EVENT', eventId } en vez de recargar.
 
 /* Inicio de constantes del Service Worker */
-const CACHE_VERSION = "v22";
+const CACHE_VERSION = "v26";
 const CACHE_NAME = `2dtoday-${CACHE_VERSION}`;
 
 // Shell de la app: lo mínimo para abrir 2DTODAY sin conexión.
@@ -40,6 +40,7 @@ const SHELL = [
   "manifest.json",
   "styles/styles.css",
   "styles/perfectday.css",
+  "styles/asistente.css", // v26: asistente compartido mapa + Perfect Day
   "styles/gastronomia.css",
   "js/app.js",
   "js/festivos.js",
@@ -50,7 +51,8 @@ const SHELL = [
   "js/push-client.js",
   "js/perfectday.js",
   "js/gastronomia.js",
-  "js/cuenta.js",
+  "js/asistente.js", // v24: asistente de ayuda sin IA
+  "js/amenidades.js", // v25: qué tiene cada lugar
   "js/detalle.js", // v20: plantilla única de ficha, sin carpetas por evento
   "logo.png",
   "icon-192.png",
@@ -58,7 +60,6 @@ const SHELL = [
   "perfectday/index.html",
   "evento/index.html", // v20: única plantilla evento/?id=<id>
   "gastronomia/index.html",
-  "cuenta/index.html",
 ];
 
 // JSON de datos conocidos. La regla general de esJsonDeDatos() cubre
