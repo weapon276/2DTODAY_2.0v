@@ -1,0 +1,39 @@
+==========================================================================
+        RESUMEN DE VALIDACIÓN DE EVENTOS v2 – PARA CINTIA
+==========================================================================
+Fecha del reporte: 24/12/2026 a las 19:27:35
+Fecha de corte (hoy): 24/12/2026
+Supervisora: Cintia
+==========================================================================
+  TOTALES
+==========================================================================
+  eventos: antes 533 -> después 153 (eliminados 368, duplicados 12, sin fecha en cuarentena 0, sin coords 0)
+==========================================================================
+  COMPARATIVA CON LA ÚLTIMA VALIDACIÓN
+==========================================================================
+  ℹ️ Primera corrida con historial. La próxima mostrará nuevos/desaparecidos.
+==========================================================================
+  EVENTOS NUEVOS DESDE LA ÚLTIMA VALIDACIÓN
+==========================================================================
+  (No se agregaron eventos nuevos en esta corrida)
+==========================================================================
+  ELIMINADOS POR MOTIVO (main)
+==========================================================================
+  • fecha_pasada: 368
+  Duplicados eliminados (se conserva el más completo):
+  • Avatar en Guadalajara — 22/01/2027 (nombre_similar_1.00_misma_fecha; se conserva Avatar13)
+  • Canticuénticos — 09/01/2027 (misma_url_y_fecha; se conserva Canticuenticos1)
+  • Conociendo Rusia — 20/03/2027 (nombre_similar_1.00_misma_fecha; se conserva ConociendoRusia5)
+  • Andrés Cepeda — 14/03/2027 (misma_url_y_fecha; se conserva AndrsCepeda)
+  • Ara Malikian — 29/05/2027 (misma_url_y_fecha; se conserva AraMalikian)
+  • Arch Enemy en Guadalajara — 04/03/2027 (nombre_similar_1.00_misma_fecha; se conserva ArchEnemy10)
+  • Asana Yoga Experience 2027 — 30/01/2027 (misma_url_y_fecha; se conserva AsanaYogaExperience2027)
+  • Canticuenticos — 09/01/2027 (misma_url_y_fecha; se conserva Canticuenticos1)
+  • Conociendo Rusia — 20/03/2027 (nombre_similar_1.00_misma_fecha; se conserva ConociendoRusia5)
+  • El fantasma de la ópera — 20/02/2027 (misma_url_y_fecha; se conserva Elfantasmadelapera)
+  • El invencible verano de Liliana — 13/02/2027 (misma_url_y_fecha; se conserva ElinvencibleveranodeLiliana)
+  • Zurdok — Gira 2027 — 05/06/2027 (mismo_nombre_fecha_venue; se conserva Zurdok5)
+  👀 Para revisar (403/5xx/timeout, se conservaron): 124 (ver eventos_revision.json)
+==========================================================================
+  Fin del reporte. Generado por validar_eventos_v2.py
+==========================================================================

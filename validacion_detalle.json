@@ -1,0 +1,4353 @@
+[
+  {
+    "origen": "eventos",
+    "id": "KidZaniaGuadalajara1",
+    "name": "KidZania Guadalajara",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-01-01"
+  },
+  {
+    "origen": "eventos",
+    "id": "Bruses4",
+    "name": "Bruses",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-05-29"
+  },
+  {
+    "origen": "eventos",
+    "id": "CristianCastro8",
+    "name": "Cristian Castro",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-05-29"
+  },
+  {
+    "origen": "eventos",
+    "id": "LeireMartnez10",
+    "name": "Leire Martínez",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-05-29"
+  },
+  {
+    "origen": "eventos",
+    "id": "VictorGarciaMiregresoTour2",
+    "name": "Victor Garcia \"Mi regreso Tour\"",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-05-29"
+  },
+  {
+    "origen": "eventos",
+    "id": "CornelioVegayT3rElemento1",
+    "name": "Cornelio Vega y T3r Elemento",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-05-30"
+  },
+  {
+    "origen": "eventos",
+    "id": "Jumbo2",
+    "name": "Jumbo",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-05-30"
+  },
+  {
+    "origen": "eventos",
+    "id": "LosMeiquesdelacasaySaritahBebe2",
+    "name": "Los Meñiques de la casa y Saritah Bebe",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-05-31"
+  },
+  {
+    "origen": "eventos",
+    "id": "NochedeAmigosKidZaniaGuadalajara2",
+    "name": "Noche de Amigos KidZania Guadalajara",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-06-01"
+  },
+  {
+    "origen": "eventos",
+    "id": "MiloJ11",
+    "name": "Milo J",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-06-04"
+  },
+  {
+    "origen": "eventos",
+    "id": "Marisela5",
+    "name": "Marisela",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-06-05"
+  },
+  {
+    "origen": "eventos",
+    "id": "LordoftheDanceGranGalade30Aniversario8",
+    "name": "Lord of the Dance: Gran Gala de 30° Aniversario",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-06-07"
+  },
+  {
+    "origen": "eventos",
+    "id": "Gala45aniversarioBalletdeCamaradeJalisco2",
+    "name": "Gala 45 aniversario - Ballet de Camara de Jalisco",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-06-10"
+  },
+  {
+    "origen": "eventos",
+    "id": "Rawayana10",
+    "name": "Rawayana",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-06-10"
+  },
+  {
+    "origen": "eventos",
+    "id": "Afterglow5",
+    "name": "Afterglow",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-06-11"
+  },
+  {
+    "origen": "eventos",
+    "id": "EscueladedanzasrabesYoucefThonnypresenta11",
+    "name": "Escuela de danzas árabes Youcef Thonny presenta \"Revelacion\"",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-06-13"
+  },
+  {
+    "origen": "eventos",
+    "id": "BandaMachos2",
+    "name": "Banda Machos",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-06-13"
+  },
+  {
+    "origen": "eventos",
+    "id": "PawPatrolenbuscadeltesoroperdido14",
+    "name": "Paw Patrol en busca del tesoro perdido",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-06-14"
+  },
+  {
+    "origen": "eventos",
+    "id": "EstacionamientoGeneralMxicovsCoreadelSur2",
+    "name": "Estacionamiento General - México vs. Corea del Sur",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-06-18"
+  },
+  {
+    "origen": "eventos",
+    "id": "JulietaVenegas14",
+    "name": "Julieta Venegas",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-06-20"
+  },
+  {
+    "origen": "eventos",
+    "id": "SebastianYatraEntretantagenteTour2",
+    "name": "Sebastian Yatra- Entre tanta gente Tour",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-06-20"
+  },
+  {
+    "origen": "eventos",
+    "id": "JulietaVenegas13",
+    "name": "Julieta Venegas",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-06-21"
+  },
+  {
+    "origen": "eventos",
+    "id": "ConjuntoPrimavera5",
+    "name": "Conjunto Primavera",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-06-27"
+  },
+  {
+    "origen": "eventos",
+    "id": "BalletFolclricoInfantildelaUdeGpresentaL1",
+    "name": "Ballet Folclórico Infantil de la U de G presenta La Fiesta de Fandango",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-07-04"
+  },
+  {
+    "origen": "eventos",
+    "id": "VirlanGarcia1",
+    "name": "Virlan Garcia",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-07-04"
+  },
+  {
+    "origen": "eventos",
+    "id": "MatildaTheMusical1",
+    "name": "Matilda The Musical",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-07-07"
+  },
+  {
+    "origen": "eventos",
+    "id": "FLOWenZapopan2026",
+    "name": "FLOW en Zapopan 2026",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-07-17"
+  },
+  {
+    "origen": "eventos",
+    "id": "LaArrolladoraBandaLimn1",
+    "name": "La Arrolladora Banda Limón",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-07-17"
+  },
+  {
+    "origen": "eventos",
+    "id": "Cuisillos3",
+    "name": "Cuisillos",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-07-24"
+  },
+  {
+    "origen": "eventos",
+    "id": "Cuisillos2",
+    "name": "Cuisillos",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-07-25"
+  },
+  {
+    "origen": "eventos",
+    "id": "CA7RIELPacoAmoroso4",
+    "name": "CA7RIEL & Paco Amoroso",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-08-02"
+  },
+  {
+    "origen": "eventos",
+    "id": "FelipeAvelloenGuadalajara1",
+    "name": "Felipe Avello en Guadalajara",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-08-08"
+  },
+  {
+    "origen": "eventos",
+    "id": "DanteGebelPresiDanteWorldTour3",
+    "name": "Dante Gebel \"PresiDante World Tour\"",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-08-13"
+  },
+  {
+    "origen": "eventos",
+    "id": "SamSmithToBeFreeGuadalajara2",
+    "name": "Sam Smith - To Be Free: Guadalajara ",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-08-14"
+  },
+  {
+    "origen": "eventos",
+    "id": "PinkFloydSinfonicoVol22",
+    "name": "Pink Floyd Sinfonico Vol.2",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-08-15"
+  },
+  {
+    "origen": "eventos",
+    "id": "ElUnipersonaldeLuchoMellera4",
+    "name": "El Unipersonal de Lucho Mellera",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-08-20"
+  },
+  {
+    "origen": "eventos",
+    "id": "UrbanoFest4",
+    "name": "Urbano Fest",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-08-21"
+  },
+  {
+    "origen": "eventos",
+    "id": "NoTeVaAGustar2",
+    "name": "No Te Va A Gustar",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-08-21"
+  },
+  {
+    "origen": "eventos",
+    "id": "NoTeVaGustar5",
+    "name": "No Te Va Gustar",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-08-21"
+  },
+  {
+    "origen": "eventos",
+    "id": "Aliciaylasmaravillasdelborderline1",
+    "name": "Alicia y las maravillas del borderline",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-08-22"
+  },
+  {
+    "origen": "eventos",
+    "id": "SaraiRiveraInquebrantableTour5",
+    "name": "Sarai Rivera - Inquebrantable Tour",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-08-23"
+  },
+  {
+    "origen": "eventos",
+    "id": "Arcngel4",
+    "name": "Arcángel",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-08-23"
+  },
+  {
+    "origen": "eventos",
+    "id": "NanpaBsico6",
+    "name": "Nanpa Básico",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-08-27"
+  },
+  {
+    "origen": "eventos",
+    "id": "Galasdemariachivocesdemitierra2",
+    "name": "Galas de mariachi voces de mi tierra",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-08-28"
+  },
+  {
+    "origen": "eventos",
+    "id": "CristianCastro6",
+    "name": "Cristian Castro",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-08-28"
+  },
+  {
+    "origen": "eventos",
+    "id": "OrquestaColoradoNaranjoLanicaInternacion1",
+    "name": "Orquesta Colorado Naranjo & La Única Internacional Sonora Santanera",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-08-28"
+  },
+  {
+    "origen": "eventos",
+    "id": "Galasdemariachicantacorazn2",
+    "name": "Galas de mariachi \"canta corazón",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-08-29"
+  },
+  {
+    "origen": "eventos",
+    "id": "CristianCastro7",
+    "name": "Cristian Castro",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-08-29"
+  },
+  {
+    "origen": "eventos",
+    "id": "DragonBallLiveSymphonic8",
+    "name": "Dragon Ball Live Symphonic",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-08-30"
+  },
+  {
+    "origen": "eventos",
+    "id": "Helloween40YearsAnniversaryTour2",
+    "name": "Helloween 40 Years Anniversary Tour",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-08-31"
+  },
+  {
+    "origen": "eventos",
+    "id": "Galasdemariachiconosdehoy2",
+    "name": "Galas de mariachi \"íconos de hoy\"",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-09-02"
+  },
+  {
+    "origen": "eventos",
+    "id": "MijaresSinfnico4",
+    "name": "Mijares Sinfónico",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-09-02"
+  },
+  {
+    "origen": "eventos",
+    "id": "Galasdemariachipocadorada2",
+    "name": "Galas de mariachi \"época dorada\"",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-09-03"
+  },
+  {
+    "origen": "eventos",
+    "id": "AlbertoBarros2",
+    "name": "Alberto Barros",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-09-04"
+  },
+  {
+    "origen": "eventos",
+    "id": "NataliaJimenezyelMariachiCHGconlaOrquest2",
+    "name": "Natalia Jimenez y el Mariachi CHG con la Orquesta Filarmonica de Jal",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-09-04"
+  },
+  {
+    "origen": "eventos",
+    "id": "Galasdemariachilaltimaynosvamos2",
+    "name": "Galas de mariachi \"la última y nos vamos\"",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-09-05"
+  },
+  {
+    "origen": "eventos",
+    "id": "IvnFerreiro2",
+    "name": "Iván Ferreiro",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-09-05"
+  },
+  {
+    "origen": "eventos",
+    "id": "AleksSyntek35aniversario2",
+    "name": "Aleks Syntek 35 aniversario",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-09-05"
+  },
+  {
+    "origen": "eventos",
+    "id": "DavidByrneWhoistheskytour2",
+    "name": "David Byrne Who is the sky tour",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-09-08"
+  },
+  {
+    "origen": "eventos",
+    "id": "PateDeFua4",
+    "name": "Pate De Fua",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-09-11"
+  },
+  {
+    "origen": "eventos",
+    "id": "5SecondsofSummer6",
+    "name": "5 Seconds of Summer",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-09-11"
+  },
+  {
+    "origen": "eventos",
+    "id": "5SOSBITETHEAPPLEUPGRADEboletodeeventonoi6",
+    "name": "5SOS - BITE THE APPLE UPGRADE (boleto de evento no inlcuido)",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-09-11"
+  },
+  {
+    "origen": "eventos",
+    "id": "RodStewartHeinekenPitBarBoletodeEventono1",
+    "name": "Rod Stewart Heineken Pit Bar (Boleto de Evento no Incluido)",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-09-11"
+  },
+  {
+    "origen": "eventos",
+    "id": "RodStewart6",
+    "name": "Rod Stewart",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-09-11"
+  },
+  {
+    "origen": "eventos",
+    "id": "BlackVeilBrides7",
+    "name": "Black Veil Brides",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-09-12"
+  },
+  {
+    "origen": "eventos",
+    "id": "LAGOS4",
+    "name": "LAGOS",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-09-17"
+  },
+  {
+    "origen": "eventos",
+    "id": "NachenZapopan2026",
+    "name": "Nach en Zapopan 2026",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-09-17"
+  },
+  {
+    "origen": "eventos",
+    "id": "NachenGuadalajara2026",
+    "name": "Nach en Guadalajara 2026",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-09-17"
+  },
+  {
+    "origen": "eventos",
+    "id": "CharlesAns2",
+    "name": "Charles Ans",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-09-18"
+  },
+  {
+    "origen": "eventos",
+    "id": "MykeTowers2",
+    "name": "Myke Towers",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-09-18"
+  },
+  {
+    "origen": "eventos",
+    "id": "DrPinkAmigxsTour2",
+    "name": "Dr. Pink! Amigxs Tour",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-09-19"
+  },
+  {
+    "origen": "eventos",
+    "id": "TheNeighbourhoodTHEWOURLDTOUR8",
+    "name": "The Neighbourhood: THE WOURLD TOUR",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-09-21"
+  },
+  {
+    "origen": "eventos",
+    "id": "MichaelBublHeinekenPitBarBoletodeEventoN1",
+    "name": "Michael Bublé Heineken Pit Bar (Boleto de Evento No Incluido)",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-09-22"
+  },
+  {
+    "origen": "eventos",
+    "id": "MichaelBubl2",
+    "name": "Michael Bublé",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-09-22"
+  },
+  {
+    "origen": "eventos",
+    "id": "AlexFernndez2",
+    "name": "Alex Fernández",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-09-24"
+  },
+  {
+    "origen": "eventos",
+    "id": "GondwanaQuiqueNeira9",
+    "name": "Gondwana & Quique Neira",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-09-24"
+  },
+  {
+    "origen": "eventos",
+    "id": "AlvaroDiaz6",
+    "name": "Alvaro Diaz",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-09-25"
+  },
+  {
+    "origen": "eventos",
+    "id": "NatanaelCanoVol1Tour2",
+    "name": "Natanael Cano Vol 1 Tour",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-09-25"
+  },
+  {
+    "origen": "eventos",
+    "id": "NatanaelCanoVol1TourHeinekenPitBarBoleto1",
+    "name": "Natanael Cano Vol1 Tour Heineken Pit Bar(Boleto de Evento No Incluido)",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-09-25"
+  },
+  {
+    "origen": "eventos",
+    "id": "SentidosOpuestos6",
+    "name": "Sentidos Opuestos",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-09-25"
+  },
+  {
+    "origen": "eventos",
+    "id": "LevinSwag72",
+    "name": "Levin : Swag7",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-09-26"
+  },
+  {
+    "origen": "eventos",
+    "id": "AltaConsigna2",
+    "name": "Alta Consigna",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-09-26"
+  },
+  {
+    "origen": "eventos",
+    "id": "DragRaceMexicoLatinaRoyale2",
+    "name": "Drag Race Mexico: Latina Royale",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-10-01"
+  },
+  {
+    "origen": "eventos",
+    "id": "Siddhartha23",
+    "name": "Siddhartha",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-10-02"
+  },
+  {
+    "origen": "eventos",
+    "id": "AlejandroSanzHeinekenPitBarBoletodeEvent1",
+    "name": "Alejandro Sanz Heineken Pit Bar (Boleto de Evento no Incluido)",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-10-03"
+  },
+  {
+    "origen": "eventos",
+    "id": "AlejandroSanz5",
+    "name": "Alejandro Sanz",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-10-03"
+  },
+  {
+    "origen": "eventos",
+    "id": "CulturaProftica4",
+    "name": "Cultura Profética",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-10-04"
+  },
+  {
+    "origen": "eventos",
+    "id": "MarianoRazo2",
+    "name": "Mariano Razo",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-10-08"
+  },
+  {
+    "origen": "eventos",
+    "id": "CirqueDuSoleilECHO106",
+    "name": "Cirque Du Soleil ECHO",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-10-08"
+  },
+  {
+    "origen": "eventos",
+    "id": "AkriilaenGuadalajara2",
+    "name": "Akriila 🇨🇱 en Guadalajara",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-10-09"
+  },
+  {
+    "origen": "eventos",
+    "id": "CirqueDuSoleilECHO75",
+    "name": "Cirque Du Soleil ECHO",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-10-09"
+  },
+  {
+    "origen": "eventos",
+    "id": "MentirasAllStars3",
+    "name": "Mentiras, All Stars",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-10-09"
+  },
+  {
+    "origen": "eventos",
+    "id": "Rosana7",
+    "name": "Rosana",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-10-09"
+  },
+  {
+    "origen": "eventos",
+    "id": "AbysmalDawnenGuadalajara2",
+    "name": "Abysmal Dawn en Guadalajara",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-10-10"
+  },
+  {
+    "origen": "eventos",
+    "id": "CirqueDuSoleilECHO67",
+    "name": "Cirque Du Soleil ECHO",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-10-10"
+  },
+  {
+    "origen": "eventos",
+    "id": "CirqueDuSoleilECHO69",
+    "name": "Cirque Du Soleil ECHO",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-10-11"
+  },
+  {
+    "origen": "eventos",
+    "id": "NICenGuadalajara2026",
+    "name": "NIC en Guadalajara 2026",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-10-11"
+  },
+  {
+    "origen": "eventos",
+    "id": "SlavasSnowShow9",
+    "name": "Slava´s SnowShow",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-10-14"
+  },
+  {
+    "origen": "eventos",
+    "id": "CirqueDuSoleilECHO70",
+    "name": "Cirque Du Soleil ECHO",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-10-14"
+  },
+  {
+    "origen": "eventos",
+    "id": "PabloAlboran5",
+    "name": "Pablo Alboran",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-10-14"
+  },
+  {
+    "origen": "eventos",
+    "id": "CirqueDuSoleilECHO71",
+    "name": "Cirque Du Soleil ECHO",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-10-15"
+  },
+  {
+    "origen": "eventos",
+    "id": "MemedelReal1",
+    "name": "Meme del Real",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-10-15"
+  },
+  {
+    "origen": "eventos",
+    "id": "OMDenZapopan2026",
+    "name": "OMD en Zapopan 2026",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-10-15"
+  },
+  {
+    "origen": "eventos",
+    "id": "PacodeMiguelenMiFamiliaestuFamilia10",
+    "name": "Paco de Miguel en Mi Familia es tu Familia",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-10-15"
+  },
+  {
+    "origen": "eventos",
+    "id": "SlavasSnowShow11",
+    "name": "Slava´s SnowShow",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-10-15"
+  },
+  {
+    "origen": "eventos",
+    "id": "SlavasSnowShow12",
+    "name": "Slava´s SnowShow",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-10-16"
+  },
+  {
+    "origen": "eventos",
+    "id": "Caifanes25",
+    "name": "Caifanes",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-10-16"
+  },
+  {
+    "origen": "eventos",
+    "id": "CirqueDuSoleilECHO72",
+    "name": "Cirque Du Soleil ECHO",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-10-16"
+  },
+  {
+    "origen": "eventos",
+    "id": "CirqueDuSoleilECHO73",
+    "name": "Cirque Du Soleil ECHO",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-10-17"
+  },
+  {
+    "origen": "eventos",
+    "id": "SlavasSnowShow13",
+    "name": "Slava´s SnowShow",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-10-17"
+  },
+  {
+    "origen": "eventos",
+    "id": "Caifanes23",
+    "name": "Caifanes",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-10-17"
+  },
+  {
+    "origen": "eventos",
+    "id": "SlavasSnowShow10",
+    "name": "Slava´s SnowShow",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-10-18"
+  },
+  {
+    "origen": "eventos",
+    "id": "CirqueDuSoleilECHO83",
+    "name": "Cirque Du Soleil ECHO",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-10-18"
+  },
+  {
+    "origen": "eventos",
+    "id": "HombresG8",
+    "name": "Hombres G",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-10-20"
+  },
+  {
+    "origen": "eventos",
+    "id": "CirqueDuSoleilECHO85",
+    "name": "Cirque Du Soleil ECHO",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-10-21"
+  },
+  {
+    "origen": "eventos",
+    "id": "EnriqueBunbury5",
+    "name": "Enrique Bunbury",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-10-21"
+  },
+  {
+    "origen": "eventos",
+    "id": "MentiraselMusical24",
+    "name": "Mentiras, el Musical",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-10-22"
+  },
+  {
+    "origen": "eventos",
+    "id": "CirqueDuSoleilECHO87",
+    "name": "Cirque Du Soleil ECHO",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-10-22"
+  },
+  {
+    "origen": "eventos",
+    "id": "HombresG9",
+    "name": "Hombres G",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-10-22"
+  },
+  {
+    "origen": "eventos",
+    "id": "PanteonRococoyLosAutenticosCaligaris2",
+    "name": "Panteon Rococo y Los Autenticos Caligaris",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-10-22"
+  },
+  {
+    "origen": "eventos",
+    "id": "AlanParsonsTheShowMustGoOn2",
+    "name": "Alan Parsons - The Show Must Go On",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-10-23"
+  },
+  {
+    "origen": "eventos",
+    "id": "MentiraselMusical22",
+    "name": "Mentiras, el Musical",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-10-23"
+  },
+  {
+    "origen": "eventos",
+    "id": "CirqueDuSoleilECHO86",
+    "name": "Cirque Du Soleil ECHO",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-10-23"
+  },
+  {
+    "origen": "eventos",
+    "id": "EnriqueBunbury4",
+    "name": "Enrique Bunbury",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-10-23"
+  },
+  {
+    "origen": "eventos",
+    "id": "CirqueDuSoleilECHO88",
+    "name": "Cirque Du Soleil ECHO",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-10-24"
+  },
+  {
+    "origen": "eventos",
+    "id": "MentiraselMusical23",
+    "name": "Mentiras, el Musical",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-10-24"
+  },
+  {
+    "origen": "eventos",
+    "id": "Tiesto4",
+    "name": "Tiesto",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-10-24"
+  },
+  {
+    "origen": "eventos",
+    "id": "TiplingRock4",
+    "name": "Tipling Rock",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-10-24"
+  },
+  {
+    "origen": "eventos",
+    "id": "TodosSomosngelesRockFestenGuadalajara",
+    "name": "Todos Somos Ángeles Rock Fest en Guadalajara",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-10-25"
+  },
+  {
+    "origen": "eventos",
+    "id": "CirqueDuSoleilECHO90",
+    "name": "Cirque Du Soleil ECHO",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-10-25"
+  },
+  {
+    "origen": "eventos",
+    "id": "AngelesdelInfiernoTodosSomosAngelesRockF1",
+    "name": "Angeles del Infierno - Todos Somos Angeles Rock Fest 2026",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-10-25"
+  },
+  {
+    "origen": "eventos",
+    "id": "BadGyal4",
+    "name": "Bad Gyal",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-10-25"
+  },
+  {
+    "origen": "eventos",
+    "id": "DanielDueasDespiertatuFuego2",
+    "name": "Daniel Dueñas - Despierta tu Fuego",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-10-27"
+  },
+  {
+    "origen": "eventos",
+    "id": "CirqueDuSoleilECHO92",
+    "name": "Cirque Du Soleil ECHO",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-10-28"
+  },
+  {
+    "origen": "eventos",
+    "id": "CirqueDuSoleilECHO94",
+    "name": "Cirque Du Soleil ECHO",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-10-29"
+  },
+  {
+    "origen": "eventos",
+    "id": "ElefanteTour30Aniversario4",
+    "name": "Elefante - Tour 30 Aniversario",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-10-29"
+  },
+  {
+    "origen": "eventos",
+    "id": "KapoenZapopan2026",
+    "name": "Kapo en Zapopan 2026",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-10-29"
+  },
+  {
+    "origen": "eventos",
+    "id": "LosPericos4",
+    "name": "Los Pericos",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-10-29"
+  },
+  {
+    "origen": "eventos",
+    "id": "CirqueDuSoleilECHO95",
+    "name": "Cirque Du Soleil ECHO",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-10-30"
+  },
+  {
+    "origen": "eventos",
+    "id": "Roswell1",
+    "name": "Roswell",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-10-30"
+  },
+  {
+    "origen": "eventos",
+    "id": "SOFITUKKERPresentsANIMALTALK1",
+    "name": "SOFI TUKKER Presents: ANIMAL TALK",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-10-30"
+  },
+  {
+    "origen": "eventos",
+    "id": "YolandadelRoElGranRegreso2",
+    "name": "Yolanda del Río, El Gran Regreso",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-10-30"
+  },
+  {
+    "origen": "eventos",
+    "id": "Aitana4",
+    "name": "Aitana",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-10-30"
+  },
+  {
+    "origen": "eventos",
+    "id": "AlejandraGuzmn4",
+    "name": "Alejandra Guzmán",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-10-30"
+  },
+  {
+    "origen": "eventos",
+    "id": "JorgeLozano1",
+    "name": "Jorge Lozano",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-10-30"
+  },
+  {
+    "origen": "eventos",
+    "id": "BalletFolkloricodeMexicodeAmaliaHernande1",
+    "name": "Ballet Folklorico de Mexico de Amalia Hernandez",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-10-31"
+  },
+  {
+    "origen": "eventos",
+    "id": "VersosCompartidosFernandoDelgadilloyAlej1",
+    "name": "Versos Compartidos Fernando Delgadillo y Alejandro Filio",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-10-31"
+  },
+  {
+    "origen": "eventos",
+    "id": "CirqueDuSoleilECHO77",
+    "name": "Cirque Du Soleil ECHO",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-10-31"
+  },
+  {
+    "origen": "eventos",
+    "id": "CirqueDuSoleilECHO79",
+    "name": "Cirque Du Soleil ECHO",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-11-01"
+  },
+  {
+    "origen": "eventos",
+    "id": "ElLagoDeLosCisnes5",
+    "name": "El Lago De Los Cisnes",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-11-01"
+  },
+  {
+    "origen": "eventos",
+    "id": "FenderJohn5enGuadalajara3",
+    "name": "Fender & John 5 en Guadalajara",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-11-05"
+  },
+  {
+    "origen": "eventos",
+    "id": "JeanetteGira50Aniversario3",
+    "name": "Jeanette Gira 50 Aniversario",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-11-06"
+  },
+  {
+    "origen": "eventos",
+    "id": "JeanetteGira50AosAniversario3",
+    "name": "Jeanette Gira 50 Años Aniversario",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-11-06"
+  },
+  {
+    "origen": "eventos",
+    "id": "Tombochio3",
+    "name": "Tombochio",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-11-06"
+  },
+  {
+    "origen": "eventos",
+    "id": "MgodeOzenGuadalajara",
+    "name": "Mägo de Oz en Guadalajara",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-11-07"
+  },
+  {
+    "origen": "eventos",
+    "id": "EMJAY5",
+    "name": "EMJAY",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-11-07"
+  },
+  {
+    "origen": "eventos",
+    "id": "MagodeOzlaNochedelasBrujas20265",
+    "name": "Mago de Oz - la Noche de las Brujas 2026",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-11-07"
+  },
+  {
+    "origen": "eventos",
+    "id": "PedroFernandez6",
+    "name": "Pedro Fernandez",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-11-07"
+  },
+  {
+    "origen": "eventos",
+    "id": "ZZTop5",
+    "name": "ZZ Top",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-11-09"
+  },
+  {
+    "origen": "eventos",
+    "id": "AndrsCalamaro6",
+    "name": "Andrés Calamaro",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-11-11"
+  },
+  {
+    "origen": "eventos",
+    "id": "RicardoMontaner7",
+    "name": "Ricardo Montaner",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-11-11"
+  },
+  {
+    "origen": "eventos",
+    "id": "DanielBoaventura7",
+    "name": "Daniel Boaventura",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-11-13"
+  },
+  {
+    "origen": "eventos",
+    "id": "EslabonArmado3",
+    "name": "Eslabon Armado",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-11-13"
+  },
+  {
+    "origen": "eventos",
+    "id": "GodSaveTheQueen6",
+    "name": "God Save The Queen",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-11-13"
+  },
+  {
+    "origen": "eventos",
+    "id": "NinaPastori3",
+    "name": "Nina Pastori",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-11-14"
+  },
+  {
+    "origen": "eventos",
+    "id": "MyDyingBride3",
+    "name": "My Dying Bride",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-11-17"
+  },
+  {
+    "origen": "eventos",
+    "id": "DimashQudaibergen5",
+    "name": "Dimash Qudaibergen",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-11-17"
+  },
+  {
+    "origen": "eventos",
+    "id": "DRI5",
+    "name": "D.R.I.",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-11-19"
+  },
+  {
+    "origen": "eventos",
+    "id": "DavidBisbalTourEternos20265",
+    "name": "David Bisbal Tour Eternos 2026",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-11-19"
+  },
+  {
+    "origen": "eventos",
+    "id": "AustinTV3",
+    "name": "Austin TV",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-11-20"
+  },
+  {
+    "origen": "eventos",
+    "id": "SinBanderaEscenasTour4",
+    "name": "Sin Bandera: Escenas Tour",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-11-20"
+  },
+  {
+    "origen": "eventos",
+    "id": "LosParras9",
+    "name": "Los Parras",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-11-21"
+  },
+  {
+    "origen": "eventos",
+    "id": "Yuri20266",
+    "name": "Yuri 2026",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-11-21"
+  },
+  {
+    "origen": "eventos",
+    "id": "Trueno5",
+    "name": "Trueno",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-11-24"
+  },
+  {
+    "origen": "eventos",
+    "id": "LPenZapopan2026",
+    "name": "LP en Zapopan 2026",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-11-25"
+  },
+  {
+    "origen": "eventos",
+    "id": "PimpinelaLeyendasTour20265",
+    "name": "Pimpinela Leyendas Tour 2026",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-11-25"
+  },
+  {
+    "origen": "eventos",
+    "id": "Babasonicos3",
+    "name": "Babasonicos",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-11-26"
+  },
+  {
+    "origen": "eventos",
+    "id": "SuperarteJustinQLennyT3",
+    "name": "Superarte Justin Q & Lenny T",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-11-26"
+  },
+  {
+    "origen": "eventos",
+    "id": "EdnMuozenConcierto3",
+    "name": "Edén Muñoz en Concierto",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-11-27"
+  },
+  {
+    "origen": "eventos",
+    "id": "Porter3",
+    "name": "Porter",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-11-27"
+  },
+  {
+    "origen": "eventos",
+    "id": "Easykid5",
+    "name": "Easykid",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-11-28"
+  },
+  {
+    "origen": "eventos",
+    "id": "EdnMuoz5",
+    "name": "Edén Muñoz",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-11-28"
+  },
+  {
+    "origen": "eventos",
+    "id": "GrissRomero3",
+    "name": "Griss Romero",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-11-28"
+  },
+  {
+    "origen": "eventos",
+    "id": "Levante3",
+    "name": "Levante",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-11-28"
+  },
+  {
+    "origen": "eventos",
+    "id": "NachoVegas3",
+    "name": "Nacho Vegas",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-11-28"
+  },
+  {
+    "origen": "eventos",
+    "id": "AmandaMiguel3",
+    "name": "Amanda Miguel",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-11-28"
+  },
+  {
+    "origen": "eventos",
+    "id": "LosAngelesNegros3",
+    "name": "Los Angeles Negros",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-11-29"
+  },
+  {
+    "origen": "eventos",
+    "id": "FestivaldePueblosOriginariosenlaPlazadel6",
+    "name": "Festival de Pueblos Originarios en la Plaza de las Américas",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-11-30"
+  },
+  {
+    "origen": "eventos",
+    "id": "VisitadeSanta28",
+    "name": "Visita de Santa",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-04"
+  },
+  {
+    "origen": "eventos",
+    "id": "SoyLunaelUltimoTour",
+    "name": "Soy Luna el Ultimo Tour",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-04"
+  },
+  {
+    "origen": "eventos",
+    "id": "Gorillaz8",
+    "name": "Gorillaz",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-09"
+  },
+  {
+    "origen": "eventos",
+    "id": "MiqueridoPinochoenelMAZ7",
+    "name": "Mi querido Pinocho… en el MAZ",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-11"
+  },
+  {
+    "origen": "eventos",
+    "id": "DisneyWorldsCollideConcertTour4",
+    "name": "Disney Worlds Collide Concert Tour",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-11"
+  },
+  {
+    "origen": "eventos",
+    "id": "ElCascanuecesporWorldBalletTour3",
+    "name": "El Cascanueces por World Ballet Tour",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-11"
+  },
+  {
+    "origen": "eventos",
+    "id": "Siddhartha22",
+    "name": "Siddhartha",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-11"
+  },
+  {
+    "origen": "eventos",
+    "id": "Exposicin8220AxolotesdeJalisco8221enelMu40",
+    "name": "Exposición &#8220;Axolotes de Jalisco&#8221; en el Museo de Paleontología",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-12"
+  },
+  {
+    "origen": "eventos",
+    "id": "HongosseresocultosyomnipresentesenelMuse18",
+    "name": "Hongos: seres ocultos y omnipresentes en el Museo de Paleontología",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-12"
+  },
+  {
+    "origen": "eventos",
+    "id": "PosadaNavideadePlazadelSol1",
+    "name": "Posada Navideña de Plaza del Sol",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-12"
+  },
+  {
+    "origen": "eventos",
+    "id": "ElDuendeobradetteres1",
+    "name": "El Duende, obra de títeres.",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-12"
+  },
+  {
+    "origen": "eventos",
+    "id": "SamsonetDaliladeSaintSans",
+    "name": "Samson et Dalila de Saint-Saëns",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-12"
+  },
+  {
+    "origen": "eventos",
+    "id": "SamsonetDaliladeSaintSans",
+    "name": "Samson et Dalila de Saint-Saëns",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-12"
+  },
+  {
+    "origen": "eventos",
+    "id": "SamsonetDaliladeSaintSans1",
+    "name": "Sansón y Dalila de Saint-Saëns",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-12"
+  },
+  {
+    "origen": "eventos",
+    "id": "LAPERLAJUEGA20261212",
+    "name": "La Perla Juega x Roll a Game",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-12"
+  },
+  {
+    "origen": "eventos",
+    "id": "LAPERLAGAMER20261212",
+    "name": "Posada Gamer 2026",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-12"
+  },
+  {
+    "origen": "eventos",
+    "id": "CS20261212SAMSON",
+    "name": "Samson et Dalila de Saint-Saëns En vivo desde el MET de Nueva York",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-12"
+  },
+  {
+    "origen": "eventos",
+    "id": "D1726",
+    "name": "MEXICA",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-12"
+  },
+  {
+    "origen": "eventos",
+    "id": "D4526",
+    "name": "Sesión de Dibujo RAYA Y RUIDO",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-12"
+  },
+  {
+    "origen": "eventos",
+    "id": "D5826",
+    "name": "Presentación del libro «Tres Ojos Bajo el Agua Tibia»",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-12"
+  },
+  {
+    "origen": "eventos",
+    "id": "StickerismoXmasFestivaldestickersymerche",
+    "name": "Stickerismo Xmas Festival de stickers y merch en Vía lLibertad",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-12"
+  },
+  {
+    "origen": "eventos",
+    "id": "D1226",
+    "name": "Chi, Pun, Cuaz, Satanás: Pastorela Comedia (13:00)",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-12"
+  },
+  {
+    "origen": "eventos",
+    "id": "D4626",
+    "name": "Taller InventéMONOS",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-12"
+  },
+  {
+    "origen": "eventos",
+    "id": "D5926",
+    "name": "Ciclo de cine MAZ: Pinocchio",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-12"
+  },
+  {
+    "origen": "eventos",
+    "id": "D6026",
+    "name": "Posada en Plaza del Sol",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-12"
+  },
+  {
+    "origen": "eventos",
+    "id": "D12226",
+    "name": "Chi, Pun, Cuaz, Satanás: Pastorela Comedia (17:00)",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-12"
+  },
+  {
+    "origen": "eventos",
+    "id": "NevadasMidtownJalisco20",
+    "name": "Nevadas Midtown Jalisco",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-12"
+  },
+  {
+    "origen": "eventos",
+    "id": "D2026.1",
+    "name": "Amahl y los visitantes nocturnos",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-12"
+  },
+  {
+    "origen": "eventos",
+    "id": "D6126",
+    "name": "El Duende (obra de títeres)",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-12"
+  },
+  {
+    "origen": "eventos",
+    "id": "El misterio de navidad - Dic 12",
+    "name": "El Misterio de Navidad (El Musical)",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-12"
+  },
+  {
+    "origen": "eventos",
+    "id": "ART20261212MISTERIO",
+    "name": "El misterio de navidad, el musical",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-12"
+  },
+  {
+    "origen": "eventos",
+    "id": "Cascanueces2",
+    "name": "El Cascanueces - Ballet de Jalisco",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-12"
+  },
+  {
+    "origen": "eventos",
+    "id": "CS20261212KOPALLI",
+    "name": "Kopalli, el espíritu astral",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-12"
+  },
+  {
+    "origen": "eventos",
+    "id": "POL20261212POSADASAYOCEAN",
+    "name": "Posada Guadalajara 2026: Say Ocean X Blnko",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-12"
+  },
+  {
+    "origen": "eventos",
+    "id": "TDG20261212CASCANUECES",
+    "name": "El Cascanueces",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-12"
+  },
+  {
+    "origen": "eventos",
+    "id": "D4426teaot1",
+    "name": "A lo mejor te encuentro (y cuando te encuentre, voy a abrazarte mucho)",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-12"
+  },
+  {
+    "origen": "eventos",
+    "id": "JorgeMedina5",
+    "name": "Jorge Medina",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-12"
+  },
+  {
+    "origen": "eventos",
+    "id": "OrquestaHiginioRuvalcaba",
+    "name": "Orquesta Higinio Ruvalcaba",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-12"
+  },
+  {
+    "origen": "eventos",
+    "id": "OrquestaHiginioRuvalcaba",
+    "name": "Orquesta Higinio Ruvalcaba",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-12"
+  },
+  {
+    "origen": "eventos",
+    "id": "OHIRPrograma12GalaNavidea3",
+    "name": "OHIR Programa 12: Gala Navideña",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-12"
+  },
+  {
+    "origen": "eventos",
+    "id": "AT20261212IVAN",
+    "name": "Iván Mendoza - Work in progress",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-12"
+  },
+  {
+    "origen": "eventos",
+    "id": "POL20261212LOSVANVAN",
+    "name": "Los Van Van",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-12"
+  },
+  {
+    "origen": "eventos",
+    "id": "ATEL20261212BALLARTA",
+    "name": "Carlos Ballarta",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-12"
+  },
+  {
+    "origen": "eventos",
+    "id": "D3626santateresita2",
+    "name": "Santa Teresita Centro: Festival de Cine LGBTQ+ | Programa 1",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-12"
+  },
+  {
+    "origen": "eventos",
+    "id": "LosVanVan3",
+    "name": "Los Van Van",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-12"
+  },
+  {
+    "origen": "eventos",
+    "id": "ANF20261212BERNARDA",
+    "name": "Los Pensamientos de Bernarda Alba",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-12"
+  },
+  {
+    "origen": "eventos",
+    "id": "D3426",
+    "name": "Masta Quba y Jaguar",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-12"
+  },
+  {
+    "origen": "eventos",
+    "id": "JesseJoyconQuienSeQuedaelReno7",
+    "name": "Jesse & Joy ¿con Quien Se Queda el Reno?",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-12"
+  },
+  {
+    "origen": "eventos",
+    "id": "Juntos12",
+    "name": "Juntos",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-12"
+  },
+  {
+    "origen": "eventos",
+    "id": "POL20261212CARDELLINO",
+    "name": "Cardellino 2026",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-12"
+  },
+  {
+    "origen": "eventos",
+    "id": "Exposicin8220AxolotesdeJalisco8221enelMu41",
+    "name": "Exposición &#8220;Axolotes de Jalisco&#8221; en el Museo de Paleontología",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-13"
+  },
+  {
+    "origen": "eventos",
+    "id": "HongosseresocultosyomnipresentesenelMuse19",
+    "name": "Hongos: seres ocultos y omnipresentes en el Museo de Paleontología",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-13"
+  },
+  {
+    "origen": "eventos",
+    "id": "CIRCUITOINVIERNO20261213",
+    "name": "Circuito de las Estaciones — Invierno Guadalajara 2026",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-13"
+  },
+  {
+    "origen": "eventos",
+    "id": "VaRecreactiva6",
+    "name": "Vía Recreactiva",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-13"
+  },
+  {
+    "origen": "eventos",
+    "id": "EstedomingoenGuadalajara3",
+    "name": "Este domingo en Guadalajara",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-13"
+  },
+  {
+    "origen": "eventos",
+    "id": "SanVenusenGuadalajara7",
+    "name": "San Venus en Guadalajara",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-13"
+  },
+  {
+    "origen": "eventos",
+    "id": "OFJ20261213",
+    "name": "Concierto Decembrino 2026: La juguetería fantástica",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-13"
+  },
+  {
+    "origen": "eventos",
+    "id": "OFJ20261213JUGUETERIA",
+    "name": "La juguetería fantástica",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-13"
+  },
+  {
+    "origen": "eventos",
+    "id": "Cascanueces3",
+    "name": "El Cascanueces - Ballet de Jalisco (Función 1)",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-13"
+  },
+  {
+    "origen": "eventos",
+    "id": "N1026.2",
+    "name": "Historia del otro lado",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-13"
+  },
+  {
+    "origen": "eventos",
+    "id": "OMNIDECK3TheHunt2",
+    "name": "OMNIDECK 3: The Hunt",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-13"
+  },
+  {
+    "origen": "eventos",
+    "id": "D1226Cuaz2",
+    "name": "Chi, Pun, Cuaz, Satanás: Pastorela Comedia (13:00)",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-13"
+  },
+  {
+    "origen": "eventos",
+    "id": "TDG20261213CASCANUECES13",
+    "name": "El Cascanueces",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-13"
+  },
+  {
+    "origen": "eventos",
+    "id": "HistoriadelOtroLadoenelTeatroExperimenta2",
+    "name": "Historia del Otro Lado en el Teatro Experimental",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-13"
+  },
+  {
+    "origen": "eventos",
+    "id": "ElMisteriodelaNavidadenelForoArtem6",
+    "name": "El Misterio de la Navidad en el Foro Artem",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-13"
+  },
+  {
+    "origen": "eventos",
+    "id": "El misterio de navidad - Dic 13",
+    "name": "El Misterio de Navidad (El Musical)",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-13"
+  },
+  {
+    "origen": "eventos",
+    "id": "ART20261213MISTERIO1330",
+    "name": "El misterio de navidad, el musical",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-13"
+  },
+  {
+    "origen": "eventos",
+    "id": "D4126",
+    "name": "Adopta un arbolito",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-13"
+  },
+  {
+    "origen": "eventos",
+    "id": "PatyGeyerDanceCentersucursalSantaAnita",
+    "name": "Paty Geyer Dance Center sucursal Santa Anita",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-13"
+  },
+  {
+    "origen": "eventos",
+    "id": "AcademiaNuevoJaliscopresenta",
+    "name": "Academia Nuevo Jalisco presenta:",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-13"
+  },
+  {
+    "origen": "eventos",
+    "id": "AcademiaNuevoJaliscopresenta",
+    "name": "Academia Nuevo Jalisco presenta: (Función 1)",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-13"
+  },
+  {
+    "origen": "eventos",
+    "id": "PatyGeyerDanceCentersucursalSantaAnita",
+    "name": "Paty Geyer Dance Center (Sucursal Santa Anita)",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-13"
+  },
+  {
+    "origen": "eventos",
+    "id": "AcademiaNuevoJaliscopresenta2",
+    "name": "Academia Nuevo Jalisco presenta:",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-13"
+  },
+  {
+    "origen": "eventos",
+    "id": "PatyGeyerDanceCentersucursalSantaAnita1",
+    "name": "Paty Geyer Dance Center sucursal Santa Anita",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-13"
+  },
+  {
+    "origen": "eventos",
+    "id": "D1226Cua2",
+    "name": "Chi, Pun, Cuaz, Satanás: Pastorela Comedia (17:00)",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-13"
+  },
+  {
+    "origen": "eventos",
+    "id": "ElCascanuecesPatyGeyerDanceCenterSantaAn3",
+    "name": "El Cascanueces: Paty Geyer Dance Center (Santa Anita)",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-13"
+  },
+  {
+    "origen": "eventos",
+    "id": "Cascanueces4",
+    "name": "El Cascanueces - Ballet de Jalisco (Función 2)",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-13"
+  },
+  {
+    "origen": "eventos",
+    "id": "NevadasMidtownJalisco21",
+    "name": "Nevadas Midtown Jalisco",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-13"
+  },
+  {
+    "origen": "eventos",
+    "id": "CS20261213KOPALLI",
+    "name": "Kopalli, el espíritu astral",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-13"
+  },
+  {
+    "origen": "eventos",
+    "id": "D4426gsd2",
+    "name": "A lo mejor te encuentro (y cuando te encuentre, voy a abrazarte mucho)",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-13"
+  },
+  {
+    "origen": "eventos",
+    "id": "D6226",
+    "name": "DOS 19 en Plaza del Sol",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-13"
+  },
+  {
+    "origen": "eventos",
+    "id": "Myrath4",
+    "name": "Myrath",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-13"
+  },
+  {
+    "origen": "eventos",
+    "id": "desfile-navideno-posadas-luces-de-esperanza-2026-N4726",
+    "name": "Desfile Navideño «Posadas Luces de Esperanza 2026»",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-13"
+  },
+  {
+    "origen": "eventos",
+    "id": "PatyGeyerDanceCentersucursalSanIsidro",
+    "name": "Paty Geyer Dance Center sucursal San Isidro",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-13"
+  },
+  {
+    "origen": "eventos",
+    "id": "AcademiaNuevoJaliscopresenta1",
+    "name": "Academia Nuevo Jalisco presenta: (Función 2)",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-13"
+  },
+  {
+    "origen": "eventos",
+    "id": "PatyGeyerDanceCentersucursalSanIsidro",
+    "name": "Paty Geyer Dance Center (Sucursal San Isidro)",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-13"
+  },
+  {
+    "origen": "eventos",
+    "id": "PatyGeyerDanceCentersucursalSanIsidro1",
+    "name": "Paty Geyer Dance Center sucursal San Isidro",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-13"
+  },
+  {
+    "origen": "eventos",
+    "id": "AT20261213IVAN",
+    "name": "Iván Mendoza - Work in progress",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-13"
+  },
+  {
+    "origen": "eventos",
+    "id": "AZTECH20261213MYRATH",
+    "name": "Myrath",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-13"
+  },
+  {
+    "origen": "eventos",
+    "id": "D3626.3",
+    "name": "Santa Teresita Centro: Festival de Cine LGBTQ+ | Programa 2",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-13"
+  },
+  {
+    "origen": "eventos",
+    "id": "ElCascanuecesPatyGeyerDanceCenterSanIsid3",
+    "name": "El Cascanueces: Paty Geyer Dance Center (San Isidro)",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-13"
+  },
+  {
+    "origen": "eventos",
+    "id": "2005557770279",
+    "name": "Música en vivo en Guadalajara | Noches de conciertos en Cafetal 97",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-13"
+  },
+  {
+    "origen": "eventos",
+    "id": "D4726",
+    "name": "Recorridos gratuitos por el Edificio Arroniz",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-14"
+  },
+  {
+    "origen": "eventos",
+    "id": "NevadasMidtownJalisco22",
+    "name": "Nevadas Midtown Jalisco",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-14"
+  },
+  {
+    "origen": "eventos",
+    "id": "N1426.8",
+    "name": "Un diablo de pocas maldades - Gira de pastorelas",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-14"
+  },
+  {
+    "origen": "eventos",
+    "id": "Exposicin8220AxolotesdeJalisco8221enelMu42",
+    "name": "Exposición &#8220;Axolotes de Jalisco&#8221; en el Museo de Paleontología",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-15"
+  },
+  {
+    "origen": "eventos",
+    "id": "HongosseresocultosyomnipresentesenelMuse20",
+    "name": "Hongos: seres ocultos y omnipresentes en el Museo de Paleontología",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-15"
+  },
+  {
+    "origen": "eventos",
+    "id": "D6326",
+    "name": "Los aromas del fin de año (cata olfativa)",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-15"
+  },
+  {
+    "origen": "eventos",
+    "id": "2005555105308",
+    "name": "Desafío Academias 2da Edición",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-15"
+  },
+  {
+    "origen": "eventos",
+    "id": "NevadasMidtownJalisco2",
+    "name": "Nevadas Midtown Jalisco",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-15"
+  },
+  {
+    "origen": "eventos",
+    "id": "Bioregalomakerdiseoecolgicoconnuevastecn4",
+    "name": "Bio-regalo maker: diseño ecológico con nuevas tecnologías",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-15"
+  },
+  {
+    "origen": "eventos",
+    "id": "D4826",
+    "name": "Reconstruyendo el Ixtépete: Memoria arqueológica",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-15"
+  },
+  {
+    "origen": "eventos",
+    "id": "2005557772285",
+    "name": "Música en vivo en Guadalajara | Noches de conciertos en Cafetal 97",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-15"
+  },
+  {
+    "origen": "eventos",
+    "id": "D6426",
+    "name": "Pre-copa Avengers: Doomsday",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-15"
+  },
+  {
+    "origen": "eventos",
+    "id": "DeepPurpleenGuadalajara",
+    "name": "Deep Purple en Guadalajara",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-16"
+  },
+  {
+    "origen": "eventos",
+    "id": "Exposicin8220AxolotesdeJalisco8221enelMu43",
+    "name": "Exposición &#8220;Axolotes de Jalisco&#8221; en el Museo de Paleontología",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-16"
+  },
+  {
+    "origen": "eventos",
+    "id": "HongosseresocultosyomnipresentesenelMuse21",
+    "name": "Hongos: seres ocultos y omnipresentes en el Museo de Paleontología",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-16"
+  },
+  {
+    "origen": "eventos",
+    "id": "D7826",
+    "name": "Recorrido guiado «Bethlehem Reborn» en JAPI",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-16"
+  },
+  {
+    "origen": "eventos",
+    "id": "D4926",
+    "name": "Encore navideño de la Escuela de Música de Zapopan",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-16"
+  },
+  {
+    "origen": "eventos",
+    "id": "NevadasMidtownJalisco24",
+    "name": "Nevadas Midtown Jalisco",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-16"
+  },
+  {
+    "origen": "eventos",
+    "id": "D7526",
+    "name": "Tejiendo la tradición: tiempo de Navidad (inauguración)",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-16"
+  },
+  {
+    "origen": "eventos",
+    "id": "Miércoles de Concierto: Sinfonietta de Zapopan y Coro Municipal de Zapopan-N5026.2",
+    "name": "Miércoles de Concierto: Sinfonietta de Zapopan y Coro Municipal de Zapopan",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-16"
+  },
+  {
+    "origen": "eventos",
+    "id": "PAL20261216QUETZALCOATL",
+    "name": "Quetzalcoatl: la leyenda",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-16"
+  },
+  {
+    "origen": "eventos",
+    "id": "Exposicin8220AxolotesdeJalisco8221enelMu44",
+    "name": "Exposición &#8220;Axolotes de Jalisco&#8221; en el Museo de Paleontología",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-17"
+  },
+  {
+    "origen": "eventos",
+    "id": "HongosseresocultosyomnipresentesenelMuse22",
+    "name": "Hongos: seres ocultos y omnipresentes en el Museo de Paleontología",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-17"
+  },
+  {
+    "origen": "eventos",
+    "id": "D7626",
+    "name": "Prácticas para habitar lo sutil",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-17"
+  },
+  {
+    "origen": "eventos",
+    "id": "NevadasMidtownJalisco25",
+    "name": "Nevadas Midtown Jalisco",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-17"
+  },
+  {
+    "origen": "eventos",
+    "id": "D7726",
+    "name": "TORMENTA, subasta de arte contemporáneo",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-17"
+  },
+  {
+    "origen": "eventos",
+    "id": "5Cascanueces",
+    "name": "El Cascanueces - Ballet de Jalisco",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-17"
+  },
+  {
+    "origen": "eventos",
+    "id": "TDG20261217CASCANUECES",
+    "name": "El Cascanueces",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-17"
+  },
+  {
+    "origen": "eventos",
+    "id": "D2826",
+    "name": "Rojo Mercurio: «Ofrenda a los mares ultrajados»",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-17"
+  },
+  {
+    "origen": "eventos",
+    "id": "EarthWindandFireExperiencebyAlMcKay3",
+    "name": "Earth, Wind and Fire Experience by Al McKay",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-17"
+  },
+  {
+    "origen": "eventos",
+    "id": "Exposicin8220AxolotesdeJalisco8221enelMu45",
+    "name": "Exposición &#8220;Axolotes de Jalisco&#8221; en el Museo de Paleontología",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-18"
+  },
+  {
+    "origen": "eventos",
+    "id": "HongosseresocultosyomnipresentesenelMuse23",
+    "name": "Hongos: seres ocultos y omnipresentes en el Museo de Paleontología",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-18"
+  },
+  {
+    "origen": "eventos",
+    "id": "NevadasMidtownJalisco26",
+    "name": "Nevadas Midtown Jalisco",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-18"
+  },
+  {
+    "origen": "eventos",
+    "id": "LAPERLA20261218",
+    "name": "Posada La Perla",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-18"
+  },
+  {
+    "origen": "eventos",
+    "id": "RescatandolaNavidadenelTeatroGaleras3",
+    "name": "Rescatando la Navidad en el Teatro Galerías",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-18"
+  },
+  {
+    "origen": "eventos",
+    "id": "8",
+    "name": "Los Niños No Lloran",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-18"
+  },
+  {
+    "origen": "eventos",
+    "id": "ANF20261218NINOS",
+    "name": "Los Niños No Lloran",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-18"
+  },
+  {
+    "origen": "eventos",
+    "id": "Cascanueces6",
+    "name": "El Cascanueces - Ballet de Jalisco",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-18"
+  },
+  {
+    "origen": "eventos",
+    "id": "N1231",
+    "name": "El Cascanueces - Orquesta Sinfónica Stellaris",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-18"
+  },
+  {
+    "origen": "eventos",
+    "id": "D1326",
+    "name": "Y así perdió el diablo",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-18"
+  },
+  {
+    "origen": "eventos",
+    "id": "TDG20261218CASCANUECES",
+    "name": "El Cascanueces",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-18"
+  },
+  {
+    "origen": "eventos",
+    "id": "4",
+    "name": "Slaughter To Prevail - Latin America Tour 2026",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-18"
+  },
+  {
+    "origen": "eventos",
+    "id": "LosAngelesAzules1524",
+    "name": "Los Ángeles Azules",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-18"
+  },
+  {
+    "origen": "eventos",
+    "id": "AT20261218NOCHENAVIDENA",
+    "name": "Una Noche Navideña",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-18"
+  },
+  {
+    "origen": "eventos",
+    "id": "AZTECH20261218SLAUGHTER",
+    "name": "Slaughter to Prevail",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-18"
+  },
+  {
+    "origen": "eventos",
+    "id": "SlaughtertoPrevailenGuadalajara",
+    "name": "Slaughter to Prevail en Guadalajara",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-18"
+  },
+  {
+    "origen": "eventos",
+    "id": "LaCotorrisa6",
+    "name": "La Cotorrisa",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-18"
+  },
+  {
+    "origen": "eventos",
+    "id": "LosBukisLaDespedida8",
+    "name": "Los Bukis, La Despedida",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-18"
+  },
+  {
+    "origen": "eventos",
+    "id": "Exposicin8220AxolotesdeJalisco8221enelMu46",
+    "name": "Exposición &#8220;Axolotes de Jalisco&#8221; en el Museo de Paleontología",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-19"
+  },
+  {
+    "origen": "eventos",
+    "id": "HongosseresocultosyomnipresentesenelMuse24",
+    "name": "Hongos: seres ocultos y omnipresentes en el Museo de Paleontología",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-19"
+  },
+  {
+    "origen": "eventos",
+    "id": "CARRERANAVIDENA20261219",
+    "name": "Carrera Navideña 6K",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-19"
+  },
+  {
+    "origen": "eventos",
+    "id": "D7826recorrido1",
+    "name": "Recorrido guiado «Bethlehem Reborn» en JAPI",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-19"
+  },
+  {
+    "origen": "eventos",
+    "id": "D5126",
+    "name": "El arte de la contemplación (taller de escritura creativa)",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-19"
+  },
+  {
+    "origen": "eventos",
+    "id": "D5026",
+    "name": "La percusión contemporánea en Guadalajara",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-19"
+  },
+  {
+    "origen": "eventos",
+    "id": "NevadasMidtownJalisco27",
+    "name": "Nevadas Midtown Jalisco",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-19"
+  },
+  {
+    "origen": "eventos",
+    "id": "D1326.1",
+    "name": "Y así perdió el diablo",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-19"
+  },
+  {
+    "origen": "eventos",
+    "id": "El misterio de navidad - Dic 19",
+    "name": "El Misterio de Navidad (El Musical)",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-19"
+  },
+  {
+    "origen": "eventos",
+    "id": "ART20261219MISTERIO",
+    "name": "El misterio de navidad, el musical",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-19"
+  },
+  {
+    "origen": "eventos",
+    "id": "POL20261219VIVALDI",
+    "name": "Candlelight: Las Cuatro Estaciones de Vivaldi",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-19"
+  },
+  {
+    "origen": "eventos",
+    "id": "Jalisco7",
+    "name": "El Cascanueces - Ballet de Jalisco",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-19"
+  },
+  {
+    "origen": "eventos",
+    "id": "GuerradeTitanesenGuadalajara2026",
+    "name": "Guerra de Titanes en Guadalajara 2026",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-19"
+  },
+  {
+    "origen": "eventos",
+    "id": "GalaNavidenaFilarmonica1526",
+    "name": "Gala Navideña Filarmónica",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-19"
+  },
+  {
+    "origen": "eventos",
+    "id": "ENJAMBRE20261219",
+    "name": "Enjambre",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-19"
+  },
+  {
+    "origen": "eventos",
+    "id": "LOSBUKIS20261219",
+    "name": "Los Bukis, La Despedida",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-19"
+  },
+  {
+    "origen": "eventos",
+    "id": "POL20261219QUEENABBA",
+    "name": "Candlelight: Queen vs. ABBA",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-19"
+  },
+  {
+    "origen": "eventos",
+    "id": "Exposicin8220AxolotesdeJalisco8221enelMu47",
+    "name": "Exposición &#8220;Axolotes de Jalisco&#8221; en el Museo de Paleontología",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-20"
+  },
+  {
+    "origen": "eventos",
+    "id": "HongosseresocultosyomnipresentesenelMuse25",
+    "name": "Hongos: seres ocultos y omnipresentes en el Museo de Paleontología",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-20"
+  },
+  {
+    "origen": "eventos",
+    "id": "VaRecreactiva7",
+    "name": "Vía Recreactiva",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-20"
+  },
+  {
+    "origen": "eventos",
+    "id": "Ballet8",
+    "name": "El Cascanueces - Ballet de Jalisco",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-20"
+  },
+  {
+    "origen": "eventos",
+    "id": "ElMisteriodelaNavidadenelForoArtem7",
+    "name": "El Misterio de la Navidad en el Foro Artem",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-20"
+  },
+  {
+    "origen": "eventos",
+    "id": "El misterio de navidad - Dic 20",
+    "name": "El Misterio de Navidad (El Musical)",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-20"
+  },
+  {
+    "origen": "eventos",
+    "id": "ART20261220MISTERIO1330",
+    "name": "El misterio de navidad, el musical",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-20"
+  },
+  {
+    "origen": "eventos",
+    "id": "D4126adopta1",
+    "name": "Adopta un arbolito",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-20"
+  },
+  {
+    "origen": "eventos",
+    "id": "VisitadeSanta33",
+    "name": "Visita de Santa",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-20"
+  },
+  {
+    "origen": "eventos",
+    "id": "D6526",
+    "name": "De diablos y pastorelas",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-20"
+  },
+  {
+    "origen": "eventos",
+    "id": "D426.1",
+    "name": "Los fantasmas del Señor Spunch",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-20"
+  },
+  {
+    "origen": "eventos",
+    "id": "NevadasMidtownJalisco4",
+    "name": "Nevadas Midtown Jalisco",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-20"
+  },
+  {
+    "origen": "eventos",
+    "id": "CamilaAdiosWorldTour6",
+    "name": "Camila Adios... World Tour",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-20"
+  },
+  {
+    "origen": "eventos",
+    "id": "NevadasMidtownJalisco7",
+    "name": "Nevadas Midtown Jalisco",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-21"
+  },
+  {
+    "origen": "eventos",
+    "id": "51",
+    "name": "Sleeping With Sirens - An Ending In Itself Tour",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-21"
+  },
+  {
+    "origen": "eventos",
+    "id": "AZTECH20261221SWS",
+    "name": "Sleeping With Sirens",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-21"
+  },
+  {
+    "origen": "eventos",
+    "id": "SleepingWithSirensenGuadalajara",
+    "name": "Sleeping With Sirens en Guadalajara",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-21"
+  },
+  {
+    "origen": "eventos",
+    "id": "Exposicin8220AxolotesdeJalisco8221enelMu48",
+    "name": "Exposición &#8220;Axolotes de Jalisco&#8221; en el Museo de Paleontología",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-22"
+  },
+  {
+    "origen": "eventos",
+    "id": "HongosseresocultosyomnipresentesenelMuse26",
+    "name": "Hongos: seres ocultos y omnipresentes en el Museo de Paleontología",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-22"
+  },
+  {
+    "origen": "eventos",
+    "id": "NevadasMidtownJalisco30",
+    "name": "Nevadas Midtown Jalisco",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-22"
+  },
+  {
+    "origen": "eventos",
+    "id": "Exposicin8220AxolotesdeJalisco8221enelMu49",
+    "name": "Exposición &#8220;Axolotes de Jalisco&#8221; en el Museo de Paleontología",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-23"
+  },
+  {
+    "origen": "eventos",
+    "id": "HongosseresocultosyomnipresentesenelMuse27",
+    "name": "Hongos: seres ocultos y omnipresentes en el Museo de Paleontología",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-23"
+  },
+  {
+    "origen": "eventos",
+    "id": "NevadasMidtownJalisco31",
+    "name": "Nevadas Midtown Jalisco",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-23"
+  },
+  {
+    "origen": "eventos",
+    "id": "AvatarenGuadalajara",
+    "name": "Avatar en Guadalajara",
+    "motivo": "duplicado",
+    "detalle": "nombre_similar_1.00_misma_fecha; se conserva Avatar13",
+    "start_date": "2027-01-22"
+  },
+  {
+    "origen": "eventos",
+    "id": "Canticuenticos",
+    "name": "Canticuénticos",
+    "motivo": "duplicado",
+    "detalle": "misma_url_y_fecha; se conserva Canticuenticos1",
+    "start_date": "2027-01-09"
+  },
+  {
+    "origen": "eventos",
+    "id": "ConociendoRusia",
+    "name": "Conociendo Rusia",
+    "motivo": "duplicado",
+    "detalle": "nombre_similar_1.00_misma_fecha; se conserva ConociendoRusia5",
+    "start_date": "2027-03-20"
+  },
+  {
+    "origen": "eventos",
+    "id": "AndrsCepeda",
+    "name": "Andrés Cepeda",
+    "motivo": "duplicado",
+    "detalle": "misma_url_y_fecha; se conserva AndrsCepeda",
+    "start_date": "2027-03-14"
+  },
+  {
+    "origen": "eventos",
+    "id": "AraMalikian",
+    "name": "Ara Malikian",
+    "motivo": "duplicado",
+    "detalle": "misma_url_y_fecha; se conserva AraMalikian",
+    "start_date": "2027-05-29"
+  },
+  {
+    "origen": "eventos",
+    "id": "ArchEnemyenGuadalajara",
+    "name": "Arch Enemy en Guadalajara",
+    "motivo": "duplicado",
+    "detalle": "nombre_similar_1.00_misma_fecha; se conserva ArchEnemy10",
+    "start_date": "2027-03-04"
+  },
+  {
+    "origen": "eventos",
+    "id": "AsanaYogaExperience2027",
+    "name": "Asana Yoga Experience 2027",
+    "motivo": "duplicado",
+    "detalle": "misma_url_y_fecha; se conserva AsanaYogaExperience2027",
+    "start_date": "2027-01-30"
+  },
+  {
+    "origen": "eventos",
+    "id": "Canticuenticos",
+    "name": "Canticuenticos",
+    "motivo": "duplicado",
+    "detalle": "misma_url_y_fecha; se conserva Canticuenticos1",
+    "start_date": "2027-01-09"
+  },
+  {
+    "origen": "eventos",
+    "id": "ConociendoRusia",
+    "name": "Conociendo Rusia",
+    "motivo": "duplicado",
+    "detalle": "nombre_similar_1.00_misma_fecha; se conserva ConociendoRusia5",
+    "start_date": "2027-03-20"
+  },
+  {
+    "origen": "eventos",
+    "id": "Elfantasmadelapera",
+    "name": "El fantasma de la ópera",
+    "motivo": "duplicado",
+    "detalle": "misma_url_y_fecha; se conserva Elfantasmadelapera",
+    "start_date": "2027-02-20"
+  },
+  {
+    "origen": "eventos",
+    "id": "ElinvencibleveranodeLiliana1",
+    "name": "El invencible verano de Liliana",
+    "motivo": "duplicado",
+    "detalle": "misma_url_y_fecha; se conserva ElinvencibleveranodeLiliana",
+    "start_date": "2027-02-13"
+  },
+  {
+    "origen": "eventos",
+    "id": "D5226",
+    "name": "Zurdok — Gira 2027",
+    "motivo": "duplicado",
+    "detalle": "mismo_nombre_fecha_venue; se conserva Zurdok5",
+    "start_date": "2027-06-05"
+  },
+  {
+    "origen": "eventos",
+    "id": "NevadasMidtownJalisco32",
+    "name": "Nevadas Midtown Jalisco",
+    "url": "https://mid-townjalisco.com.mx/eventos/2026-12-24/",
+    "start_date": "2026-12-24",
+    "motivo": "ok",
+    "detalle": "HTTP 200",
+    "status": 200,
+    "url_final": "https://mid-townjalisco.com.mx/eventos/2026-12-24/"
+  },
+  {
+    "origen": "eventos",
+    "id": "Exposicin8220AxolotesdeJalisco8221enelMu50",
+    "name": "Exposición &#8220;Axolotes de Jalisco&#8221; en el Museo de Paleontología",
+    "url": "https://tiempo-mandarina.org/evento/exposicion-axolotes-de-jalisco-en-el-museo-de-paleontologia/2026-12-24/",
+    "start_date": "2026-12-24",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://tiempo-mandarina.org/evento/exposicion-axolotes-de-jalisco-en-el-museo-de-paleontologia/2026-12-24/"
+  },
+  {
+    "origen": "eventos",
+    "id": "HongosseresocultosyomnipresentesenelMuse28",
+    "name": "Hongos: seres ocultos y omnipresentes en el Museo de Paleontología",
+    "url": "https://tiempo-mandarina.org/evento/hongos-seres-ocultos-y-omnipresentes-en-el-museo-de-paleontologia/2026-12-24/",
+    "start_date": "2026-12-24",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://tiempo-mandarina.org/evento/hongos-seres-ocultos-y-omnipresentes-en-el-museo-de-paleontologia/2026-12-24/"
+  },
+  {
+    "origen": "eventos",
+    "id": "HongosseresocultosyomnipresentesenelMuse29",
+    "name": "Hongos: seres ocultos y omnipresentes en el Museo de Paleontología",
+    "url": "https://tiempo-mandarina.org/evento/hongos-seres-ocultos-y-omnipresentes-en-el-museo-de-paleontologia/2026-12-25/",
+    "start_date": "2026-12-25",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://tiempo-mandarina.org/evento/hongos-seres-ocultos-y-omnipresentes-en-el-museo-de-paleontologia/2026-12-25/"
+  },
+  {
+    "origen": "eventos",
+    "id": "Exposicin8220AxolotesdeJalisco8221enelMu51",
+    "name": "Exposición &#8220;Axolotes de Jalisco&#8221; en el Museo de Paleontología",
+    "url": "https://tiempo-mandarina.org/evento/exposicion-axolotes-de-jalisco-en-el-museo-de-paleontologia/2026-12-25/",
+    "start_date": "2026-12-25",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://tiempo-mandarina.org/evento/exposicion-axolotes-de-jalisco-en-el-museo-de-paleontologia/2026-12-25/"
+  },
+  {
+    "origen": "eventos",
+    "id": "HongosseresocultosyomnipresentesenelMuse30",
+    "name": "Hongos: seres ocultos y omnipresentes en el Museo de Paleontología",
+    "url": "https://tiempo-mandarina.org/evento/hongos-seres-ocultos-y-omnipresentes-en-el-museo-de-paleontologia/2026-12-26/",
+    "start_date": "2026-12-26",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://tiempo-mandarina.org/evento/hongos-seres-ocultos-y-omnipresentes-en-el-museo-de-paleontologia/2026-12-26/"
+  },
+  {
+    "origen": "eventos",
+    "id": "Exposicin8220AxolotesdeJalisco8221enelMu52",
+    "name": "Exposición &#8220;Axolotes de Jalisco&#8221; en el Museo de Paleontología",
+    "url": "https://tiempo-mandarina.org/evento/exposicion-axolotes-de-jalisco-en-el-museo-de-paleontologia/2026-12-26/",
+    "start_date": "2026-12-26",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://tiempo-mandarina.org/evento/exposicion-axolotes-de-jalisco-en-el-museo-de-paleontologia/2026-12-26/"
+  },
+  {
+    "origen": "eventos",
+    "id": "Exposicin8220AxolotesdeJalisco8221enelMu53",
+    "name": "Exposición &#8220;Axolotes de Jalisco&#8221; en el Museo de Paleontología",
+    "url": "https://tiempo-mandarina.org/evento/exposicion-axolotes-de-jalisco-en-el-museo-de-paleontologia/2026-12-27/",
+    "start_date": "2026-12-27",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://tiempo-mandarina.org/evento/exposicion-axolotes-de-jalisco-en-el-museo-de-paleontologia/2026-12-27/"
+  },
+  {
+    "origen": "eventos",
+    "id": "HongosseresocultosyomnipresentesenelMuse31",
+    "name": "Hongos: seres ocultos y omnipresentes en el Museo de Paleontología",
+    "url": "https://tiempo-mandarina.org/evento/hongos-seres-ocultos-y-omnipresentes-en-el-museo-de-paleontologia/2026-12-27/",
+    "start_date": "2026-12-27",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://tiempo-mandarina.org/evento/hongos-seres-ocultos-y-omnipresentes-en-el-museo-de-paleontologia/2026-12-27/"
+  },
+  {
+    "origen": "eventos",
+    "id": "VaRecreactiva8",
+    "name": "Vía Recreactiva",
+    "url": "https://tiempo-mandarina.org/evento/via-recreactiva/2026-12-27/",
+    "start_date": "2026-12-27",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://tiempo-mandarina.org/evento/via-recreactiva/2026-12-27/"
+  },
+  {
+    "origen": "eventos",
+    "id": "Exposicin8220AxolotesdeJalisco8221enelMu54",
+    "name": "Exposición &#8220;Axolotes de Jalisco&#8221; en el Museo de Paleontología",
+    "url": "https://tiempo-mandarina.org/evento/exposicion-axolotes-de-jalisco-en-el-museo-de-paleontologia/2026-12-29/",
+    "start_date": "2026-12-29",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://tiempo-mandarina.org/evento/exposicion-axolotes-de-jalisco-en-el-museo-de-paleontologia/2026-12-29/"
+  },
+  {
+    "origen": "eventos",
+    "id": "HongosseresocultosyomnipresentesenelMuse32",
+    "name": "Hongos: seres ocultos y omnipresentes en el Museo de Paleontología",
+    "url": "https://tiempo-mandarina.org/evento/hongos-seres-ocultos-y-omnipresentes-en-el-museo-de-paleontologia/2026-12-29/",
+    "start_date": "2026-12-29",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://tiempo-mandarina.org/evento/hongos-seres-ocultos-y-omnipresentes-en-el-museo-de-paleontologia/2026-12-29/"
+  },
+  {
+    "origen": "eventos",
+    "id": "Exposicin8220AxolotesdeJalisco8221enelMu55",
+    "name": "Exposición &#8220;Axolotes de Jalisco&#8221; en el Museo de Paleontología",
+    "url": "https://tiempo-mandarina.org/evento/exposicion-axolotes-de-jalisco-en-el-museo-de-paleontologia/2026-12-30/",
+    "start_date": "2026-12-30",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://tiempo-mandarina.org/evento/exposicion-axolotes-de-jalisco-en-el-museo-de-paleontologia/2026-12-30/"
+  },
+  {
+    "origen": "eventos",
+    "id": "HongosseresocultosyomnipresentesenelMuse33",
+    "name": "Hongos: seres ocultos y omnipresentes en el Museo de Paleontología",
+    "url": "https://tiempo-mandarina.org/evento/hongos-seres-ocultos-y-omnipresentes-en-el-museo-de-paleontologia/2026-12-30/",
+    "start_date": "2026-12-30",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://tiempo-mandarina.org/evento/hongos-seres-ocultos-y-omnipresentes-en-el-museo-de-paleontologia/2026-12-30/"
+  },
+  {
+    "origen": "eventos",
+    "id": "HongosseresocultosyomnipresentesenelMuse34",
+    "name": "Hongos: seres ocultos y omnipresentes en el Museo de Paleontología",
+    "url": "https://tiempo-mandarina.org/evento/hongos-seres-ocultos-y-omnipresentes-en-el-museo-de-paleontologia/2026-12-31/",
+    "start_date": "2026-12-31",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://tiempo-mandarina.org/evento/hongos-seres-ocultos-y-omnipresentes-en-el-museo-de-paleontologia/2026-12-31/"
+  },
+  {
+    "origen": "eventos",
+    "id": "BethlehemRebornPalestinaenJAPI8",
+    "name": "Bethlehem Reborn Palestina en JAPI",
+    "url": "https://tiempo-mandarina.org/eventos/foto/2026-12-31/pagina/3/",
+    "start_date": "2027-01-01",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://tiempo-mandarina.org/eventos/foto/2026-12-31/pagina/3/"
+  },
+  {
+    "origen": "eventos",
+    "id": "Exposicin8220AxolotesdeJalisco8221enelMu58",
+    "name": "Exposición &#8220;Axolotes de Jalisco&#8221; en el Museo de Paleontología",
+    "url": "https://tiempo-mandarina.org/evento/exposicion-axolotes-de-jalisco-en-el-museo-de-paleontologia/2027-01-02/",
+    "start_date": "2027-01-02",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://tiempo-mandarina.org/evento/exposicion-axolotes-de-jalisco-en-el-museo-de-paleontologia/2027-01-02/"
+  },
+  {
+    "origen": "eventos",
+    "id": "Exposicin8220AxolotesdeJalisco8221enelMu57",
+    "name": "Exposición &#8220;Axolotes de Jalisco&#8221; en el Museo de Paleontología",
+    "url": "https://tiempo-mandarina.org/evento/exposicion-axolotes-de-jalisco-en-el-museo-de-paleontologia/2027-01-01/",
+    "start_date": "2027-01-01",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://tiempo-mandarina.org/evento/exposicion-axolotes-de-jalisco-en-el-museo-de-paleontologia/2027-01-01/"
+  },
+  {
+    "origen": "eventos",
+    "id": "Exposicin8220AxolotesdeJalisco8221enelMu59",
+    "name": "Exposición &#8220;Axolotes de Jalisco&#8221; en el Museo de Paleontología",
+    "url": "https://tiempo-mandarina.org/evento/exposicion-axolotes-de-jalisco-en-el-museo-de-paleontologia/2027-01-03/",
+    "start_date": "2027-01-03",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://tiempo-mandarina.org/evento/exposicion-axolotes-de-jalisco-en-el-museo-de-paleontologia/2027-01-03/"
+  },
+  {
+    "origen": "eventos",
+    "id": "Exposicin8220AxolotesdeJalisco8221enelMu70",
+    "name": "Exposición \"Axolotes de Jalisco\" en el Museo de Paleontología",
+    "url": "https://tiempo-mandarina.org/eventos/foto/2026-12-31/pagina/4/",
+    "start_date": "2027-01-05",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://tiempo-mandarina.org/eventos/foto/2026-12-31/pagina/4/"
+  },
+  {
+    "origen": "eventos",
+    "id": "LaEsfinge6",
+    "name": "La Esfinge",
+    "url": "https://ctxplorer.com/events/la-esfinge-tm-_oOeNJkF",
+    "start_date": "2027-01-15",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/la-esfinge-tm-_oOeNJkF"
+  },
+  {
+    "origen": "eventos",
+    "id": "Canticunticos4",
+    "name": "Canticuénticos",
+    "url": "https://ctxplorer.com/events/canticuenticos-tm-_phdqrAR",
+    "start_date": "2027-01-09",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/canticuenticos-tm-_phdqrAR"
+  },
+  {
+    "origen": "eventos",
+    "id": "PinochoUnaaventurademaderaypapelenelMuse7",
+    "name": "Pinocho. Una aventura de madera y papel en el Museo de las Artes",
+    "url": "https://tiempo-mandarina.org/eventos/foto/2026-12-31/pagina/5/",
+    "start_date": "2027-01-06",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://tiempo-mandarina.org/eventos/foto/2026-12-31/pagina/5/"
+  },
+  {
+    "origen": "eventos",
+    "id": "LaEsfinge7",
+    "name": "La Esfinge",
+    "url": "https://ctxplorer.com/events/la-esfinge-tm-_oxtWwyL",
+    "start_date": "2027-01-16",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/la-esfinge-tm-_oxtWwyL"
+  },
+  {
+    "origen": "eventos",
+    "id": "DragonBallLiveSymphonic6",
+    "name": "Dragon Ball Live Symphonic",
+    "url": "https://ctxplorer.com/events/dragon-ball-live-symphonic-tm-GkBcKkaA",
+    "start_date": "2027-01-16",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/dragon-ball-live-symphonic-tm-GkBcKkaA"
+  },
+  {
+    "origen": "eventos",
+    "id": "Canticuenticos1",
+    "name": "Canticuenticos",
+    "url": "https://conjuntosantander.com/evento/1525/Canticuenticos-01-2027",
+    "start_date": "2027-01-09",
+    "motivo": "evento_pospuesto",
+    "detalle": "Texto indica pospuesto / nueva fecha",
+    "status": 200,
+    "url_final": "https://conjuntosantander.com/evento/1525/Canticuenticos-01-2027"
+  },
+  {
+    "origen": "eventos",
+    "id": "AZTECH20270116PHANTOM",
+    "name": "Phantom",
+    "url": "https://aztechmetal.space/evento-phantom-guadalajara-2027-01-16.html",
+    "start_date": "2027-01-16",
+    "motivo": "evento_pospuesto",
+    "detalle": "Texto indica pospuesto / nueva fecha",
+    "status": 200,
+    "url_final": "https://aztechmetal.space/evento-phantom-guadalajara-2027-01-16.html"
+  },
+  {
+    "origen": "eventos",
+    "id": "TheHayleyWilliamsShow11",
+    "name": "\"The Hayley Williams Show\"",
+    "url": "https://ctxplorer.com/events/the-hayley-williams-show-tm-65UlWtLf",
+    "start_date": "2027-01-17",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/the-hayley-williams-show-tm-65UlWtLf"
+  },
+  {
+    "origen": "eventos",
+    "id": "Avatar13",
+    "name": "Avatar",
+    "url": "https://ctxplorer.com/events/avatar-tm-_2XDTPW2",
+    "start_date": "2027-01-22",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/avatar-tm-_2XDTPW2"
+  },
+  {
+    "origen": "eventos",
+    "id": "LaTraviataMetLive1535",
+    "name": "La Traviata de Verdi",
+    "url": "https://conjuntosantander.com/evento/1535/La-Traviata-01-2027",
+    "start_date": "2027-01-16",
+    "motivo": "evento_pospuesto",
+    "detalle": "Texto indica pospuesto / nueva fecha",
+    "status": 200,
+    "url_final": "https://conjuntosantander.com/evento/1535/La-Traviata-01-2027"
+  },
+  {
+    "origen": "eventos",
+    "id": "D4026",
+    "name": "La piedra oscura",
+    "url": "https://www.instagram.com/p/DgqrLp2H901/",
+    "start_date": "2027-01-28",
+    "motivo": "omitido_red_social",
+    "detalle": "Red social: no se valida con bot"
+  },
+  {
+    "origen": "eventos",
+    "id": "Hoynomepuedolevantar4",
+    "name": "Hoy no me puedo levantar",
+    "url": "https://ctxplorer.com/events/hoy-no-me-puedo-levantar-tm-Gkd6gwk0",
+    "start_date": "2027-01-23",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/hoy-no-me-puedo-levantar-tm-Gkd6gwk0"
+  },
+  {
+    "origen": "eventos",
+    "id": "CinemaCantaPresentaDiplomadoDanzaKPop",
+    "name": "Cinema Canta Presenta: Diplomado Danza K-Pop",
+    "url": "https://www.eventbrite.com.mx/e/cinema-canta-presenta-diplomado-danza-k-pop-tickets-1990511350031?aff=ebdssbdestsearch",
+    "start_date": "2027-01-16",
+    "motivo": "ok",
+    "detalle": "HTTP 200",
+    "status": 200,
+    "url_final": "https://www.eventbrite.com.mx/e/cinema-canta-presenta-diplomado-danza-k-pop-tickets-1990511350031?aff=ebdssbdestsearch"
+  },
+  {
+    "origen": "eventos",
+    "id": "Lucero3",
+    "name": "Lucero",
+    "url": "https://ctxplorer.com/events/lucero-tm-GkdbuGnG",
+    "start_date": "2027-01-28",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/lucero-tm-GkdbuGnG"
+  },
+  {
+    "origen": "eventos",
+    "id": "BenitoKamelasenGuadalajara6",
+    "name": "Benito Kamelas en Guadalajara",
+    "url": "https://ctxplorer.com/events/benito-kamelas-guadalajara-2027-01-29",
+    "start_date": "2027-01-29",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/benito-kamelas-guadalajara-2027-01-29"
+  },
+  {
+    "origen": "eventos",
+    "id": "CarlosSadness5",
+    "name": "Carlos Sadness",
+    "url": "https://ctxplorer.com/events/carlos-sadness-tm-_33gSVMD",
+    "start_date": "2027-01-29",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/carlos-sadness-tm-_33gSVMD"
+  },
+  {
+    "origen": "eventos",
+    "id": "CinemaCantaPresentaDiplomadoactuacinpara",
+    "name": "Cinema Canta Presenta: Diplomado actuación para cine y series",
+    "url": "https://www.eventbrite.com.mx/e/cinema-canta-presenta-diplomado-actuacion-para-cine-y-series-tickets-2003678745064?aff=ebdssbdestsearch",
+    "start_date": "2027-01-16",
+    "motivo": "ok",
+    "detalle": "HTTP 200",
+    "status": 200,
+    "url_final": "https://www.eventbrite.com.mx/e/cinema-canta-presenta-diplomado-actuacion-para-cine-y-series-tickets-2003678745064?aff=ebdssbdestsearch"
+  },
+  {
+    "origen": "eventos",
+    "id": "BenitoKamelasenGuadalajara7",
+    "name": "Benito Kamelas en Guadalajara",
+    "url": "https://ctxplorer.com/events/benito-kamelas-guadalajara-2027-01-30",
+    "start_date": "2027-01-30",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/benito-kamelas-guadalajara-2027-01-30"
+  },
+  {
+    "origen": "eventos",
+    "id": "RAF2027REDDEAMISTADFRATERNA1",
+    "name": "RAF 2027 | RED DE AMISTAD FRATERNA",
+    "url": "https://www.eventbrite.com.mx/e/raf-2027-red-de-amistad-fraterna-tickets-2003438510516?aff=ebdssbcitybrowse",
+    "start_date": "2027-02-01",
+    "motivo": "ok",
+    "detalle": "HTTP 200",
+    "status": 200,
+    "url_final": "https://www.eventbrite.com.mx/e/raf-2027-red-de-amistad-fraterna-tickets-2003438510516?aff=ebdssbcitybrowse"
+  },
+  {
+    "origen": "eventos",
+    "id": "CarreraFamiliarconcausaJohnFKennedy2",
+    "name": "Carrera Familiar con causa John F. Kennedy",
+    "url": "https://www.eventbrite.com/e/carrera-familiar-con-causa-john-f-kennedy-tickets-2003995993964?aff=ebdssbdestsearch",
+    "start_date": "2027-01-24",
+    "motivo": "ok",
+    "detalle": "HTTP 200",
+    "status": 200,
+    "url_final": "https://www.eventbrite.com/e/carrera-familiar-con-causa-john-f-kennedy-tickets-2003995993964?aff=ebdssbdestsearch"
+  },
+  {
+    "origen": "eventos",
+    "id": "LosAmigosInvisibles4",
+    "name": "Los Amigos Invisibles",
+    "url": "https://ctxplorer.com/events/los-amigos-invisibles-sk-43517799",
+    "start_date": "2027-01-30",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/los-amigos-invisibles-sk-43517799"
+  },
+  {
+    "origen": "eventos",
+    "id": "AnaGabriel24",
+    "name": "Ana Gabriel",
+    "url": "https://ctxplorer.com/events/ana-gabriel-sk-43517811",
+    "start_date": "2027-02-03",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/ana-gabriel-sk-43517811"
+  },
+  {
+    "origen": "eventos",
+    "id": "AnaGabriel25",
+    "name": "Ana Gabriel",
+    "url": "https://ctxplorer.com/events/ana-gabriel-zg-1366",
+    "start_date": "2027-02-05",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/ana-gabriel-zg-1366"
+  },
+  {
+    "origen": "eventos",
+    "id": "AZTECH20270206ALCEST",
+    "name": "Alcest",
+    "url": "https://aztechmetal.space/evento-alcest-guadalajara-2027-02-06.html",
+    "start_date": "2027-02-06",
+    "motivo": "evento_pospuesto",
+    "detalle": "Texto indica pospuesto / nueva fecha",
+    "status": 200,
+    "url_final": "https://aztechmetal.space/evento-alcest-guadalajara-2027-02-06.html"
+  },
+  {
+    "origen": "eventos",
+    "id": "AsanaYogaExperience2027",
+    "name": "Asana Yoga Experience 2027",
+    "url": "https://conjuntosantander.com/evento/1510/Asana-Yoga-Experience-2027-01-2027",
+    "start_date": "2027-01-30",
+    "motivo": "evento_pospuesto",
+    "detalle": "Texto indica pospuesto / nueva fecha",
+    "status": 200,
+    "url_final": "https://conjuntosantander.com/evento/1510/Asana-Yoga-Experience-2027-01-2027"
+  },
+  {
+    "origen": "eventos",
+    "id": "SantiagoCruz10",
+    "name": "Santiago Cruz",
+    "url": "https://ctxplorer.com/events/santiago-cruz-sk-43233298",
+    "start_date": "2027-02-05",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/santiago-cruz-sk-43233298"
+  },
+  {
+    "origen": "eventos",
+    "id": "AZTECH20270207ASKYLITDRIVE",
+    "name": "A Skylit Drive",
+    "url": "https://aztechmetal.space/evento-a-skylit-drive-guadalajara-2027-02-07.html",
+    "start_date": "2027-02-07",
+    "motivo": "evento_pospuesto",
+    "detalle": "Texto indica pospuesto / nueva fecha",
+    "status": 200,
+    "url_final": "https://aztechmetal.space/evento-a-skylit-drive-guadalajara-2027-02-07.html"
+  },
+  {
+    "origen": "eventos",
+    "id": "AnaGabriel23",
+    "name": "Ana Gabriel",
+    "url": "https://ctxplorer.com/events/ana-gabriel-sk-43517809",
+    "start_date": "2027-02-06",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/ana-gabriel-sk-43517809"
+  },
+  {
+    "origen": "eventos",
+    "id": "Melendi2",
+    "name": "Melendi",
+    "url": "https://ctxplorer.com/events/melendi-tm-GknN_F9q",
+    "start_date": "2027-02-10",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/melendi-tm-GknN_F9q"
+  },
+  {
+    "origen": "eventos",
+    "id": "Deceits6",
+    "name": "Deceits",
+    "url": "https://ctxplorer.com/events/deceits-sk-43442685",
+    "start_date": "2027-02-12",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/deceits-sk-43442685"
+  },
+  {
+    "origen": "eventos",
+    "id": "Motel7",
+    "name": "Motel",
+    "url": "https://ctxplorer.com/events/motel-tm-_pVk9W8y",
+    "start_date": "2027-02-12",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/motel-tm-_pVk9W8y"
+  },
+  {
+    "origen": "eventos",
+    "id": "Motel6",
+    "name": "Motel",
+    "url": "https://ctxplorer.com/events/motel-sk-43540466",
+    "start_date": "2027-02-12",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/motel-sk-43540466"
+  },
+  {
+    "origen": "eventos",
+    "id": "BroncoInquebrantable2",
+    "name": "Bronco Inquebrantable",
+    "url": "https://ctxplorer.com/events/bronco-inquebrantable-zg-1370",
+    "start_date": "2027-02-13",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/bronco-inquebrantable-zg-1370"
+  },
+  {
+    "origen": "eventos",
+    "id": "AZTECH20270218ANTIMATTER",
+    "name": "Antimatter",
+    "url": "https://aztechmetal.space/evento-antimatter-guadalajara-2027-02-18.html",
+    "start_date": "2027-02-18",
+    "motivo": "evento_pospuesto",
+    "detalle": "Texto indica pospuesto / nueva fecha",
+    "status": 200,
+    "url_final": "https://aztechmetal.space/evento-antimatter-guadalajara-2027-02-18.html"
+  },
+  {
+    "origen": "eventos",
+    "id": "HilaryDufftheluckymetour10",
+    "name": "Hilary Duff: the lucky me tour",
+    "url": "https://ctxplorer.com/events/hilary-duff-the-lucky-me-tour-tm-GknzgQjQ",
+    "start_date": "2027-02-15",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/hilary-duff-the-lucky-me-tour-tm-GknzgQjQ"
+  },
+  {
+    "origen": "eventos",
+    "id": "AZTECH20270219DROPDEAD",
+    "name": "Dropdead",
+    "url": "https://aztechmetal.space/evento-dropdead-guadalajara-2027-02-19.html",
+    "start_date": "2027-02-19",
+    "motivo": "evento_pospuesto",
+    "detalle": "Texto indica pospuesto / nueva fecha",
+    "status": 200,
+    "url_final": "https://aztechmetal.space/evento-dropdead-guadalajara-2027-02-19.html"
+  },
+  {
+    "origen": "eventos",
+    "id": "AZTECH20270206BRUJERIA",
+    "name": "Brujeria",
+    "url": "https://aztechmetal.space/evento-brujeria-guadalajara-2027-02-06.html",
+    "start_date": "2027-02-06",
+    "motivo": "evento_pospuesto",
+    "detalle": "Texto indica pospuesto / nueva fecha",
+    "status": 200,
+    "url_final": "https://aztechmetal.space/evento-brujeria-guadalajara-2027-02-06.html"
+  },
+  {
+    "origen": "eventos",
+    "id": "Despechadas2",
+    "name": "Despechadas",
+    "url": "https://ctxplorer.com/events/despechadas-tm-_fLPSIZz",
+    "start_date": "2027-02-14",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/despechadas-tm-_fLPSIZz"
+  },
+  {
+    "origen": "eventos",
+    "id": "UndertaleSymphony2",
+    "name": "Undertale Symphony",
+    "url": "https://ctxplorer.com/events/undertale-symphony-tm-_3r2D-B6",
+    "start_date": "2027-02-19",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/undertale-symphony-tm-_3r2D-B6"
+  },
+  {
+    "origen": "eventos",
+    "id": "EspinozaPaz9",
+    "name": "Espinoza Paz",
+    "url": "https://ctxplorer.com/events/espinoza-paz-sk-43493498",
+    "start_date": "2027-02-19",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/espinoza-paz-sk-43493498"
+  },
+  {
+    "origen": "eventos",
+    "id": "BennyIbarra2",
+    "name": "Benny Ibarra",
+    "url": "https://ctxplorer.com/events/benny-ibarra-tm-_427YIXc",
+    "start_date": "2027-02-20",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/benny-ibarra-tm-_427YIXc"
+  },
+  {
+    "origen": "eventos",
+    "id": "ElFantasmadelaperaTourporMxico4",
+    "name": "El Fantasma de la Ópera Tour por México",
+    "url": "https://ctxplorer.com/events/el-fantasma-de-la-opera-tour-por-mexico-tm-_4C8owwT",
+    "start_date": "2027-02-20",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/el-fantasma-de-la-opera-tour-por-mexico-tm-_4C8owwT"
+  },
+  {
+    "origen": "eventos",
+    "id": "LaCaravanadelRockRoll4",
+    "name": "La Caravana del Rock & Roll",
+    "url": "https://ctxplorer.com/events/la-caravana-del-rock-roll-zg-1377",
+    "start_date": "2027-02-20",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/la-caravana-del-rock-roll-zg-1377"
+  },
+  {
+    "origen": "eventos",
+    "id": "ElinvencibleveranodeLiliana",
+    "name": "El invencible verano de Liliana",
+    "url": "https://conjuntosantander.com/evento/1521/El-invencible-verano-de-Liliana-02-2027",
+    "start_date": "2027-02-13",
+    "motivo": "evento_pospuesto",
+    "detalle": "Texto indica pospuesto / nueva fecha",
+    "status": 200,
+    "url_final": "https://conjuntosantander.com/evento/1521/El-invencible-verano-de-Liliana-02-2027"
+  },
+  {
+    "origen": "eventos",
+    "id": "MarcaRegistrada4",
+    "name": "Marca Registrada",
+    "url": "https://ctxplorer.com/events/marca-registrada-sk-43517226",
+    "start_date": "2027-02-20",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/marca-registrada-sk-43517226"
+  },
+  {
+    "origen": "eventos",
+    "id": "MidnightGenerationRootedTour4",
+    "name": "Midnight Generation  Rooted Tour",
+    "url": "https://ctxplorer.com/events/midnight-generation-rooted-tour-tm-_p3VHztK",
+    "start_date": "2027-02-20",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/midnight-generation-rooted-tour-tm-_p3VHztK"
+  },
+  {
+    "origen": "eventos",
+    "id": "MidnightGeneration16",
+    "name": "Midnight Generation",
+    "url": "https://ctxplorer.com/events/midnight-generation-sk-43507983",
+    "start_date": "2027-02-20",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/midnight-generation-sk-43507983"
+  },
+  {
+    "origen": "eventos",
+    "id": "EmmanuelSinfonico5",
+    "name": "Emmanuel Sinfonico",
+    "url": "https://ctxplorer.com/events/emmanuel-sinfonico-tm-GkTEUds0",
+    "start_date": "2027-02-25",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/emmanuel-sinfonico-tm-GkTEUds0"
+  },
+  {
+    "origen": "eventos",
+    "id": "TheIronMaidens6",
+    "name": "The Iron Maidens",
+    "url": "https://ctxplorer.com/events/the-iron-maidens-sk-43497386",
+    "start_date": "2027-02-21",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/the-iron-maidens-sk-43497386"
+  },
+  {
+    "origen": "eventos",
+    "id": "Westlife25TheAnniversaryWorldTour7",
+    "name": "Westlife 25: The Anniversary World Tour",
+    "url": "https://ctxplorer.com/events/westlife-25-the-anniversary-world-tour-zg-1245",
+    "start_date": "2027-02-25",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/westlife-25-the-anniversary-world-tour-zg-1245"
+  },
+  {
+    "origen": "eventos",
+    "id": "Elfantasmadelapera",
+    "name": "El fantasma de la ópera",
+    "url": "https://conjuntosantander.com/evento/1531/El-fantasma-de-la-opera-02-2027",
+    "start_date": "2027-02-20",
+    "motivo": "evento_pospuesto",
+    "detalle": "Texto indica pospuesto / nueva fecha",
+    "status": 200,
+    "url_final": "https://conjuntosantander.com/evento/1531/El-fantasma-de-la-opera-02-2027"
+  },
+  {
+    "origen": "eventos",
+    "id": "AntonioOrozco9",
+    "name": "Antonio Orozco",
+    "url": "https://ctxplorer.com/events/antonio-orozco-sk-43480554",
+    "start_date": "2027-02-26",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/antonio-orozco-sk-43480554"
+  },
+  {
+    "origen": "eventos",
+    "id": "JuanSolo8",
+    "name": "Juan Solo",
+    "url": "https://ctxplorer.com/events/juan-solo-sk-43507523",
+    "start_date": "2027-02-27",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/juan-solo-sk-43507523"
+  },
+  {
+    "origen": "eventos",
+    "id": "JulioPreciado4",
+    "name": "Julio Preciado",
+    "url": "https://ctxplorer.com/events/julio-preciado-tm-Gkml4PK4",
+    "start_date": "2027-02-26",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/julio-preciado-tm-Gkml4PK4"
+  },
+  {
+    "origen": "eventos",
+    "id": "SiddharthaTour20271528",
+    "name": "Siddhartha",
+    "url": "https://conjuntosantander.com/evento/1528/Siddhartha-02-2027",
+    "start_date": "2027-02-20",
+    "motivo": "evento_pospuesto",
+    "detalle": "Texto indica pospuesto / nueva fecha",
+    "status": 200,
+    "url_final": "https://conjuntosantander.com/evento/1528/Siddhartha-02-2027"
+  },
+  {
+    "origen": "eventos",
+    "id": "JorgeDrexler13",
+    "name": "Jorge Drexler",
+    "url": "https://ctxplorer.com/events/jorge-drexler-tm-bGAu_N3Y",
+    "start_date": "2027-02-27",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/jorge-drexler-tm-bGAu_N3Y"
+  },
+  {
+    "origen": "eventos",
+    "id": "Filth3",
+    "name": "Filth!",
+    "url": "https://ctxplorer.com/events/filth-sk-43566131",
+    "start_date": "2027-02-28",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/filth-sk-43566131"
+  },
+  {
+    "origen": "eventos",
+    "id": "Foreigner7",
+    "name": "Foreigner",
+    "url": "https://ctxplorer.com/events/foreigner-tm-Gkd3hTId",
+    "start_date": "2027-02-28",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/foreigner-tm-Gkd3hTId"
+  },
+  {
+    "origen": "eventos",
+    "id": "InterpolMexicanTour20276",
+    "name": "Interpol Mexican Tour 2027",
+    "url": "https://ctxplorer.com/events/interpol-mexican-tour-2027-zg-1347",
+    "start_date": "2027-03-02",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/interpol-mexican-tour-2027-zg-1347"
+  },
+  {
+    "origen": "eventos",
+    "id": "ArchEnemy10",
+    "name": "Arch Enemy",
+    "url": "https://ctxplorer.com/events/arch-enemy-sk-43540255",
+    "start_date": "2027-03-04",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/arch-enemy-sk-43540255"
+  },
+  {
+    "origen": "eventos",
+    "id": "Camilo202710",
+    "name": "Camilo 2027",
+    "url": "https://ctxplorer.com/events/camilo-2027-zg-1193",
+    "start_date": "2027-03-05",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/camilo-2027-zg-1193"
+  },
+  {
+    "origen": "eventos",
+    "id": "MoyBobadilla2",
+    "name": "Moy Bobadilla",
+    "url": "https://ctxplorer.com/events/moy-bobadilla-tm-GkSdKhnj",
+    "start_date": "2027-03-05",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/moy-bobadilla-tm-GkSdKhnj"
+  },
+  {
+    "origen": "eventos",
+    "id": "LosConcorde5",
+    "name": "Los Concorde",
+    "url": "https://ctxplorer.com/events/los-concorde-sk-43547469",
+    "start_date": "2027-03-04",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/los-concorde-sk-43547469"
+  },
+  {
+    "origen": "eventos",
+    "id": "M127",
+    "name": "Golden Ganga - Tour Esta Era",
+    "url": "https://www.instagram.com/p/Dfp9M7kDsF3/?exln=MWs5MG9wenBkOHhpNg==",
+    "start_date": "2027-03-06",
+    "motivo": "omitido_red_social",
+    "detalle": "Red social: no se valida con bot"
+  },
+  {
+    "origen": "eventos",
+    "id": "SYMLenZapopan2027",
+    "name": "SYML en Zapopan 2027",
+    "url": "https://ctxplorer.com/events/syml-sk-43402783",
+    "start_date": "2027-03-05",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/syml-sk-43402783"
+  },
+  {
+    "origen": "eventos",
+    "id": "Odisseo2",
+    "name": "Odisseo",
+    "url": "https://ctxplorer.com/events/odisseo-tm-_pUGQNKf",
+    "start_date": "2027-03-06",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/odisseo-tm-_pUGQNKf"
+  },
+  {
+    "origen": "eventos",
+    "id": "GoldenGanga3",
+    "name": "Golden Ganga",
+    "url": "https://ctxplorer.com/events/golden-ganga-tm-_pnd6-Vx",
+    "start_date": "2027-03-06",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/golden-ganga-tm-_pnd6-Vx"
+  },
+  {
+    "origen": "eventos",
+    "id": "EMJAY6",
+    "name": "EMJAY",
+    "url": "https://ctxplorer.com/events/emjay-tm-_ppiTzL8",
+    "start_date": "2027-03-06",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/emjay-tm-_ppiTzL8"
+  },
+  {
+    "origen": "eventos",
+    "id": "Pandora40Aos11",
+    "name": "Pandora: 40 Años",
+    "url": "https://ctxplorer.com/events/pandora-40-anos-zg-1371",
+    "start_date": "2027-03-06",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/pandora-40-anos-zg-1371"
+  },
+  {
+    "origen": "eventos",
+    "id": "AZTECH20270307TIERRASANTA",
+    "name": "Tierra Santa",
+    "url": "https://aztechmetal.space/evento-tierra-santa-guadalajara-2027-03-07.html",
+    "start_date": "2027-03-07",
+    "motivo": "evento_pospuesto",
+    "detalle": "Texto indica pospuesto / nueva fecha",
+    "status": 200,
+    "url_final": "https://aztechmetal.space/evento-tierra-santa-guadalajara-2027-03-07.html"
+  },
+  {
+    "origen": "eventos",
+    "id": "LoveThe90sMexico3",
+    "name": "Love The 90s Mexico",
+    "url": "https://ctxplorer.com/events/love-the-90s-mexico-zg-1045",
+    "start_date": "2027-03-12",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/love-the-90s-mexico-zg-1045"
+  },
+  {
+    "origen": "eventos",
+    "id": "CarlosAres9",
+    "name": "Carlos Ares",
+    "url": "https://ctxplorer.com/events/carlos-ares-sk-43556359",
+    "start_date": "2027-03-12",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/carlos-ares-sk-43556359"
+  },
+  {
+    "origen": "eventos",
+    "id": "Calle246",
+    "name": "Calle 24",
+    "url": "https://ctxplorer.com/events/calle-24-tm-GkMQ3qa-",
+    "start_date": "2027-03-13",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/calle-24-tm-GkMQ3qa-"
+  },
+  {
+    "origen": "eventos",
+    "id": "LorelleMeetsTheObsolete2",
+    "name": "Lorelle Meets The Obsolete",
+    "url": "https://ctxplorer.com/events/lorelle-meets-the-obsolete-sk-43560855",
+    "start_date": "2027-03-13",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/lorelle-meets-the-obsolete-sk-43560855"
+  },
+  {
+    "origen": "eventos",
+    "id": "ILoveReggaeton2",
+    "name": "I Love Reggaeton",
+    "url": "https://ctxplorer.com/events/i-love-reggaeton-zg-1044",
+    "start_date": "2027-03-13",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/i-love-reggaeton-zg-1044"
+  },
+  {
+    "origen": "eventos",
+    "id": "VilmaPalma2",
+    "name": "Vilma Palma",
+    "url": "https://ctxplorer.com/events/vilma-palma-tm-_9CTvQXO",
+    "start_date": "2027-03-14",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/vilma-palma-tm-_9CTvQXO"
+  },
+  {
+    "origen": "eventos",
+    "id": "LilaDowns2",
+    "name": "Lila Downs",
+    "url": "https://ctxplorer.com/events/lila-downs-tm-GkeMH_20",
+    "start_date": "2027-03-14",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/lila-downs-tm-GkeMH_20"
+  },
+  {
+    "origen": "eventos",
+    "id": "NataliaLafourcade1530",
+    "name": "Natalia Lafourcade",
+    "url": "https://conjuntosantander.com/evento/1530/Natalia-Lafourcade-03-2027",
+    "start_date": "2027-03-12",
+    "motivo": "evento_pospuesto",
+    "detalle": "Texto indica pospuesto / nueva fecha",
+    "status": 200,
+    "url_final": "https://conjuntosantander.com/evento/1530/Natalia-Lafourcade-03-2027"
+  },
+  {
+    "origen": "eventos",
+    "id": "Placebo30thAnniversaryTour11",
+    "name": "Placebo - 30th Anniversary Tour",
+    "url": "https://ctxplorer.com/events/placebo-30th-anniversary-tour-tm-pF4ZdCuF",
+    "start_date": "2027-03-16",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/placebo-30th-anniversary-tour-tm-pF4ZdCuF"
+  },
+  {
+    "origen": "eventos",
+    "id": "JUNGLEWorldTour202711",
+    "name": "JUNGLE - World Tour 2027",
+    "url": "https://ctxplorer.com/events/jungle-world-tour-2027-tm-65pinG27",
+    "start_date": "2027-03-17",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/jungle-world-tour-2027-tm-65pinG27"
+  },
+  {
+    "origen": "eventos",
+    "id": "PalomaMorphy4",
+    "name": "Paloma Morphy",
+    "url": "https://ctxplorer.com/events/paloma-morphy-sk-43148835",
+    "start_date": "2027-03-18",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/paloma-morphy-sk-43148835"
+  },
+  {
+    "origen": "eventos",
+    "id": "AZTECH20270319ACIDKING",
+    "name": "Acid King",
+    "url": "https://aztechmetal.space/evento-acid-king-guadalajara-2027-03-19.html",
+    "start_date": "2027-03-19",
+    "motivo": "evento_pospuesto",
+    "detalle": "Texto indica pospuesto / nueva fecha",
+    "status": 200,
+    "url_final": "https://aztechmetal.space/evento-acid-king-guadalajara-2027-03-19.html"
+  },
+  {
+    "origen": "eventos",
+    "id": "AndrsCepeda",
+    "name": "Andrés Cepeda",
+    "url": "https://conjuntosantander.com/evento/1533/Andres-Cepeda-03-2027",
+    "start_date": "2027-03-14",
+    "motivo": "evento_pospuesto",
+    "detalle": "Texto indica pospuesto / nueva fecha",
+    "status": 200,
+    "url_final": "https://conjuntosantander.com/evento/1533/Andres-Cepeda-03-2027"
+  },
+  {
+    "origen": "eventos",
+    "id": "ConociendoRusia5",
+    "name": "Conociendo Rusia",
+    "url": "https://ctxplorer.com/events/conociendo-rusia-tm-_Kp3J3sb",
+    "start_date": "2027-03-20",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/conociendo-rusia-tm-_Kp3J3sb"
+  },
+  {
+    "origen": "eventos",
+    "id": "AvengedSevenfold7",
+    "name": "Avenged Sevenfold",
+    "url": "https://ctxplorer.com/events/avenged-sevenfold-sk-43547647",
+    "start_date": "2027-03-24",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/avenged-sevenfold-sk-43547647"
+  },
+  {
+    "origen": "eventos",
+    "id": "KePersonajes8",
+    "name": "Ke Personajes",
+    "url": "https://ctxplorer.com/events/ke-personajes-sk-43500503",
+    "start_date": "2027-03-28",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/ke-personajes-sk-43500503"
+  },
+  {
+    "origen": "eventos",
+    "id": "SOFITUKKER4",
+    "name": "SOFI TUKKER",
+    "url": "https://ctxplorer.com/events/sofi-tukker-sk-43237252",
+    "start_date": "2027-03-24",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/sofi-tukker-sk-43237252"
+  },
+  {
+    "origen": "eventos",
+    "id": "AvengedSevenfold9",
+    "name": "Avenged Sevenfold",
+    "url": "https://ctxplorer.com/events/avenged-sevenfold-tm-_9mzs7mT",
+    "start_date": "2027-03-24",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/avenged-sevenfold-tm-_9mzs7mT"
+  },
+  {
+    "origen": "eventos",
+    "id": "Bardero6",
+    "name": "Bardero$",
+    "url": "https://ctxplorer.com/events/bardero-sk-43547521",
+    "start_date": "2027-04-02",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/bardero-sk-43547521"
+  },
+  {
+    "origen": "eventos",
+    "id": "MaderoQueridoJosTour6",
+    "name": "Madero - Querido José Tour",
+    "url": "https://ctxplorer.com/events/madero-querido-jose-tour-zg-1413",
+    "start_date": "2027-04-10",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/madero-querido-jose-tour-zg-1413"
+  },
+  {
+    "origen": "eventos",
+    "id": "KANONENFIEBER13",
+    "name": "KANONENFIEBER",
+    "url": "https://ctxplorer.com/events/kanonenfieber-sk-43460099",
+    "start_date": "2027-04-10",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/kanonenfieber-sk-43460099"
+  },
+  {
+    "origen": "eventos",
+    "id": "AnuelAA13",
+    "name": "Anuel AA",
+    "url": "https://ctxplorer.com/events/anuel-aa-tm-_6RAF6mD",
+    "start_date": "2027-04-15",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/anuel-aa-tm-_6RAF6mD"
+  },
+  {
+    "origen": "eventos",
+    "id": "DeepPurple14",
+    "name": "Deep Purple",
+    "url": "https://ctxplorer.com/events/deep-purple-zg-1121",
+    "start_date": "2027-04-12",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/deep-purple-zg-1121"
+  },
+  {
+    "origen": "eventos",
+    "id": "Metric9",
+    "name": "Metric",
+    "url": "https://ctxplorer.com/events/metric-sk-43509945",
+    "start_date": "2027-04-15",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/metric-sk-43509945"
+  },
+  {
+    "origen": "eventos",
+    "id": "Chameleons6",
+    "name": "Chameleons",
+    "url": "https://ctxplorer.com/events/chameleons-sk-43486710",
+    "start_date": "2027-04-16",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/chameleons-sk-43486710"
+  },
+  {
+    "origen": "eventos",
+    "id": "MetricxBrokenSocialScenexStars8",
+    "name": "Metric x Broken Social Scene x Stars",
+    "url": "https://ctxplorer.com/events/metric-x-broken-social-scene-x-stars-tm-_pKL6i7m",
+    "start_date": "2027-04-15",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/metric-x-broken-social-scene-x-stars-tm-_pKL6i7m"
+  },
+  {
+    "origen": "eventos",
+    "id": "WickedPartOneInConcert9",
+    "name": "Wicked: Part One In Concert",
+    "url": "https://ctxplorer.com/events/wicked-part-one-in-concert-zg-1328",
+    "start_date": "2027-04-17",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/wicked-part-one-in-concert-zg-1328"
+  },
+  {
+    "origen": "eventos",
+    "id": "SilvioRodrguez9",
+    "name": "Silvio Rodríguez",
+    "url": "https://ctxplorer.com/events/silvio-rodriguez-tm-GkncwIBe",
+    "start_date": "2027-04-18",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/silvio-rodriguez-tm-GkncwIBe"
+  },
+  {
+    "origen": "eventos",
+    "id": "NsqkenGuadalajara2027",
+    "name": "Nsqk en Guadalajara 2027",
+    "url": "https://ctxplorer.com/events/nsqk-zg-1408",
+    "start_date": "2027-04-24",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/nsqk-zg-1408"
+  },
+  {
+    "origen": "eventos",
+    "id": "AZTECH20270429FLOORJANSEN",
+    "name": "Floor Jansen",
+    "url": "https://aztechmetal.space/evento-floor-jansen-guadalajara-2027-04-29.html",
+    "start_date": "2027-04-29",
+    "motivo": "evento_pospuesto",
+    "detalle": "Texto indica pospuesto / nueva fecha",
+    "status": 200,
+    "url_final": "https://aztechmetal.space/evento-floor-jansen-guadalajara-2027-04-29.html"
+  },
+  {
+    "origen": "eventos",
+    "id": "KygoMexico20275",
+    "name": "Kygo Mexico 2027",
+    "url": "https://ctxplorer.com/events/kygo-mexico-2027-tm-_KNnq1A4",
+    "start_date": "2027-04-30",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/kygo-mexico-2027-tm-_KNnq1A4"
+  },
+  {
+    "origen": "eventos",
+    "id": "TallerdePredicacinExpositivaGuadalajaraJ3",
+    "name": "Taller de Predicación Expositiva (Guadalajara, Jal)",
+    "url": "https://www.eventbrite.com.mx/e/taller-de-predicacion-expositiva-guadalajarajal-tickets-2003173126746?aff=ebdssbdestsearch",
+    "start_date": "2027-03-03",
+    "motivo": "ok",
+    "detalle": "HTTP 200",
+    "status": 200,
+    "url_final": "https://www.eventbrite.com.mx/e/taller-de-predicacion-expositiva-guadalajarajal-tickets-2003173126746?aff=ebdssbdestsearch"
+  },
+  {
+    "origen": "eventos",
+    "id": "PicaPica2",
+    "name": "Pica Pica",
+    "url": "https://ctxplorer.com/events/pica-pica-tm-_fBr4AGl",
+    "start_date": "2027-04-25",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/pica-pica-tm-_fBr4AGl"
+  },
+  {
+    "origen": "eventos",
+    "id": "KygoenZapopan2027",
+    "name": "Kygo en Zapopan 2027",
+    "url": "https://ctxplorer.com/events/kygo-sk-43492835",
+    "start_date": "2027-04-30",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/kygo-sk-43492835"
+  },
+  {
+    "origen": "eventos",
+    "id": "EdithMarquezEternosEInolvidables7",
+    "name": "Edith Marquez - Eternos E Inolvidables",
+    "url": "https://ctxplorer.com/events/edith-marquez-eternos-e-inolvidables-zg-1318",
+    "start_date": "2027-05-07",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/edith-marquez-eternos-e-inolvidables-zg-1318"
+  },
+  {
+    "origen": "eventos",
+    "id": "AZTECH20270509SOEN",
+    "name": "Soen",
+    "url": "https://aztechmetal.space/evento-soen-guadalajara-2027-05-09.html",
+    "start_date": "2027-05-09",
+    "motivo": "evento_pospuesto",
+    "detalle": "Texto indica pospuesto / nueva fecha",
+    "status": 200,
+    "url_final": "https://aztechmetal.space/evento-soen-guadalajara-2027-05-09.html"
+  },
+  {
+    "origen": "eventos",
+    "id": "ElMundodeFedeVigevani9",
+    "name": "El Mundo de Fede Vigevani",
+    "url": "https://ctxplorer.com/events/el-mundo-de-fede-vigevani-zg-1304",
+    "start_date": "2027-05-01",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/el-mundo-de-fede-vigevani-zg-1304"
+  },
+  {
+    "origen": "eventos",
+    "id": "GipsyKingsbyAndrReyes8",
+    "name": "Gipsy Kings by André Reyes",
+    "url": "https://ctxplorer.com/events/gipsy-kings-by-andre-reyes-sk-43554566",
+    "start_date": "2027-05-09",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/gipsy-kings-by-andre-reyes-sk-43554566"
+  },
+  {
+    "origen": "eventos",
+    "id": "LngSht30",
+    "name": "Lng/Sht",
+    "url": "https://ctxplorer.com/events/lng-sht-sk-43502364",
+    "start_date": "2027-05-15",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/lng-sht-sk-43502364"
+  },
+  {
+    "origen": "eventos",
+    "id": "LngShtDesrretiradoxvida2",
+    "name": "Lng/Sht Desrretirado x vida",
+    "url": "https://ctxplorer.com/events/lng-sht-desrretirado-x-vida-tm-_p3zJbDz",
+    "start_date": "2027-05-15",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/lng-sht-desrretirado-x-vida-tm-_p3zJbDz"
+  },
+  {
+    "origen": "eventos",
+    "id": "HENGE12",
+    "name": "HENGE",
+    "url": "https://ctxplorer.com/events/henge-sk-43269650",
+    "start_date": "2027-05-23",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/henge-sk-43269650"
+  },
+  {
+    "origen": "eventos",
+    "id": "Slomosa6",
+    "name": "Slomosa",
+    "url": "https://ctxplorer.com/events/slomosa-sk-43556449",
+    "start_date": "2027-05-26",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/slomosa-sk-43556449"
+  },
+  {
+    "origen": "eventos",
+    "id": "AZTECH20270523HADADANZA",
+    "name": "Hadadanza",
+    "url": "https://aztechmetal.space/evento-hadadanza-guadalajara-2027-05-23.html",
+    "start_date": "2027-05-23",
+    "motivo": "evento_pospuesto",
+    "detalle": "Texto indica pospuesto / nueva fecha",
+    "status": 200,
+    "url_final": "https://aztechmetal.space/evento-hadadanza-guadalajara-2027-05-23.html"
+  },
+  {
+    "origen": "eventos",
+    "id": "HelloSeahorse8",
+    "name": "Hello Seahorse",
+    "url": "https://ctxplorer.com/events/hello-seahorse-tm-_bCo-K-h",
+    "start_date": "2027-05-27",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/hello-seahorse-tm-_bCo-K-h"
+  },
+  {
+    "origen": "eventos",
+    "id": "MalditaVecindad6",
+    "name": "Maldita Vecindad",
+    "url": "https://ctxplorer.com/events/maldita-vecindad-zg-1209",
+    "start_date": "2027-05-28",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/maldita-vecindad-zg-1209"
+  },
+  {
+    "origen": "eventos",
+    "id": "CarolinaRoss2",
+    "name": "Carolina Ross",
+    "url": "https://ctxplorer.com/events/carolina-ross-tm-_8xcH7ui",
+    "start_date": "2027-05-29",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/carolina-ross-tm-_8xcH7ui"
+  },
+  {
+    "origen": "eventos",
+    "id": "MonLaferte39",
+    "name": "Mon Laferte",
+    "url": "https://ctxplorer.com/events/mon-laferte-sk-43540460",
+    "start_date": "2027-05-29",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/mon-laferte-sk-43540460"
+  },
+  {
+    "origen": "eventos",
+    "id": "MonLaferte46",
+    "name": "Mon Laferte",
+    "url": "https://ctxplorer.com/events/mon-laferte-tm-_pUD06_8",
+    "start_date": "2027-05-29",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/mon-laferte-tm-_pUD06_8"
+  },
+  {
+    "origen": "eventos",
+    "id": "Lasso15",
+    "name": "Lasso",
+    "url": "https://ctxplorer.com/events/lasso-tm-_9kbmMuD",
+    "start_date": "2027-06-12",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/lasso-tm-_9kbmMuD"
+  },
+  {
+    "origen": "eventos",
+    "id": "Lasso11",
+    "name": "Lasso",
+    "url": "https://ctxplorer.com/events/lasso-sk-43536276",
+    "start_date": "2027-06-12",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/lasso-sk-43536276"
+  },
+  {
+    "origen": "eventos",
+    "id": "Zurdok5",
+    "name": "Zurdok",
+    "url": "https://ctxplorer.com/events/zurdok-tm-_9NIJpcm",
+    "start_date": "2027-06-05",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/zurdok-tm-_9NIJpcm"
+  },
+  {
+    "origen": "eventos",
+    "id": "VictorGarciaConTodosTour2",
+    "name": "Victor Garcia Con Todos Tour.",
+    "url": "https://ctxplorer.com/events/victor-garcia-con-todos-tour-tm-GkdfQikS",
+    "start_date": "2027-06-11",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/victor-garcia-con-todos-tour-tm-GkdfQikS"
+  },
+  {
+    "origen": "eventos",
+    "id": "PequeosMusical5",
+    "name": "Pequeños Musical",
+    "url": "https://ctxplorer.com/events/pequenos-musical-zg-1411",
+    "start_date": "2027-06-26",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/pequenos-musical-zg-1411"
+  },
+  {
+    "origen": "eventos",
+    "id": "Arcano20275",
+    "name": "Arcano 2027",
+    "url": "https://ctxplorer.com/events/arcano-2027-zg-1407",
+    "start_date": "2027-07-02",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/arcano-2027-zg-1407"
+  },
+  {
+    "origen": "eventos",
+    "id": "PedroFernandez5",
+    "name": "Pedro Fernandez",
+    "url": "https://ctxplorer.com/events/pedro-fernandez-sk-43246564",
+    "start_date": "2027-07-24",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/pedro-fernandez-sk-43246564"
+  },
+  {
+    "origen": "eventos",
+    "id": "AraMalikian",
+    "name": "Ara Malikian",
+    "url": "https://conjuntosantander.com/evento/1519/Ara-Malikian-05-2027",
+    "start_date": "2027-05-29",
+    "motivo": "evento_pospuesto",
+    "detalle": "Texto indica pospuesto / nueva fecha",
+    "status": 200,
+    "url_final": "https://conjuntosantander.com/evento/1519/Ara-Malikian-05-2027"
+  },
+  {
+    "origen": "eventos",
+    "id": "AZTECH20270815GOTHMINISTER",
+    "name": "Gothminister",
+    "url": "https://aztechmetal.space/evento-gothminister-guadalajara-2027-08-15.html",
+    "start_date": "2027-08-15",
+    "motivo": "evento_pospuesto",
+    "detalle": "Texto indica pospuesto / nueva fecha",
+    "status": 200,
+    "url_final": "https://aztechmetal.space/evento-gothminister-guadalajara-2027-08-15.html"
+  },
+  {
+    "origen": "eventos",
+    "id": "Scorpions16",
+    "name": "Scorpions",
+    "url": "https://ctxplorer.com/events/scorpions-tm-GkS0hmjW",
+    "start_date": "2027-08-27",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/scorpions-tm-GkS0hmjW"
+  },
+  {
+    "origen": "eventos",
+    "id": "Cazzu21",
+    "name": "Cazzu",
+    "url": "https://ctxplorer.com/events/cazzu-sk-43555015",
+    "start_date": "2027-09-01",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/cazzu-sk-43555015"
+  },
+  {
+    "origen": "eventos",
+    "id": "ElasMedina8",
+    "name": "Elías Medina",
+    "url": "https://ctxplorer.com/events/elias-medina-sk-43525580",
+    "start_date": "2027-08-21",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/elias-medina-sk-43525580"
+  },
+  {
+    "origen": "eventos",
+    "id": "ThisIsMichael8",
+    "name": "This Is Michael",
+    "url": "https://ctxplorer.com/events/this-is-michael-zg-1354",
+    "start_date": "2027-10-23",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/this-is-michael-zg-1354"
+  },
+  {
+    "origen": "eventos",
+    "id": "DonOmar14",
+    "name": "Don Omar",
+    "url": "https://ctxplorer.com/events/don-omar-sk-43527526",
+    "start_date": "2027-11-10",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/don-omar-sk-43527526"
+  },
+  {
+    "origen": "eventos",
+    "id": "AlexUbago12",
+    "name": "Alex Ubago",
+    "url": "https://ctxplorer.com/events/alex-ubago-sk-43550192",
+    "start_date": "2027-09-04",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/alex-ubago-sk-43550192"
+  }
+]
