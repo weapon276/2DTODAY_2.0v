@@ -2598,6 +2598,20 @@
   },
   {
     "origen": "eventos",
+    "id": "Exposicin8220AxolotesdeJalisco8221enelMu51",
+    "name": "Exposición &#8220;Axolotes de Jalisco&#8221; en el Museo de Paleontología",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-25"
+  },
+  {
+    "origen": "eventos",
+    "id": "HongosseresocultosyomnipresentesenelMuse29",
+    "name": "Hongos: seres ocultos y omnipresentes en el Museo de Paleontología",
+    "motivo": "fecha_pasada",
+    "start_date": "2026-12-25"
+  },
+  {
+    "origen": "eventos",
     "id": "AvatarenGuadalajara",
     "name": "Avatar en Guadalajara",
     "motivo": "duplicado",
@@ -2694,50 +2708,6 @@
   },
   {
     "origen": "eventos",
-    "id": "HongosseresocultosyomnipresentesenelMuse30",
-    "name": "Hongos: seres ocultos y omnipresentes en el Museo de Paleontología",
-    "url": "https://tiempo-mandarina.org/evento/hongos-seres-ocultos-y-omnipresentes-en-el-museo-de-paleontologia/2026-12-26/",
-    "start_date": "2026-12-26",
-    "motivo": "ok_no_verificable",
-    "detalle": "HTTP 403 (bloquea bots, se conserva)",
-    "status": 403,
-    "url_final": "https://tiempo-mandarina.org/evento/hongos-seres-ocultos-y-omnipresentes-en-el-museo-de-paleontologia/2026-12-26/"
-  },
-  {
-    "origen": "eventos",
-    "id": "Exposicin8220AxolotesdeJalisco8221enelMu52",
-    "name": "Exposición &#8220;Axolotes de Jalisco&#8221; en el Museo de Paleontología",
-    "url": "https://tiempo-mandarina.org/evento/exposicion-axolotes-de-jalisco-en-el-museo-de-paleontologia/2026-12-26/",
-    "start_date": "2026-12-26",
-    "motivo": "ok_no_verificable",
-    "detalle": "HTTP 403 (bloquea bots, se conserva)",
-    "status": 403,
-    "url_final": "https://tiempo-mandarina.org/evento/exposicion-axolotes-de-jalisco-en-el-museo-de-paleontologia/2026-12-26/"
-  },
-  {
-    "origen": "eventos",
-    "id": "Exposicin8220AxolotesdeJalisco8221enelMu51",
-    "name": "Exposición &#8220;Axolotes de Jalisco&#8221; en el Museo de Paleontología",
-    "url": "https://tiempo-mandarina.org/evento/exposicion-axolotes-de-jalisco-en-el-museo-de-paleontologia/2026-12-25/",
-    "start_date": "2026-12-25",
-    "motivo": "ok_no_verificable",
-    "detalle": "HTTP 403 (bloquea bots, se conserva)",
-    "status": 403,
-    "url_final": "https://tiempo-mandarina.org/evento/exposicion-axolotes-de-jalisco-en-el-museo-de-paleontologia/2026-12-25/"
-  },
-  {
-    "origen": "eventos",
-    "id": "HongosseresocultosyomnipresentesenelMuse29",
-    "name": "Hongos: seres ocultos y omnipresentes en el Museo de Paleontología",
-    "url": "https://tiempo-mandarina.org/evento/hongos-seres-ocultos-y-omnipresentes-en-el-museo-de-paleontologia/2026-12-25/",
-    "start_date": "2026-12-25",
-    "motivo": "ok_no_verificable",
-    "detalle": "HTTP 403 (bloquea bots, se conserva)",
-    "status": 403,
-    "url_final": "https://tiempo-mandarina.org/evento/hongos-seres-ocultos-y-omnipresentes-en-el-museo-de-paleontologia/2026-12-25/"
-  },
-  {
-    "origen": "eventos",
     "id": "Exposicin8220AxolotesdeJalisco8221enelMu53",
     "name": "Exposición &#8220;Axolotes de Jalisco&#8221; en el Museo de Paleontología",
     "url": "https://tiempo-mandarina.org/evento/exposicion-axolotes-de-jalisco-en-el-museo-de-paleontologia/2026-12-27/",
@@ -2757,6 +2727,28 @@
     "detalle": "HTTP 403 (bloquea bots, se conserva)",
     "status": 403,
     "url_final": "https://tiempo-mandarina.org/evento/hongos-seres-ocultos-y-omnipresentes-en-el-museo-de-paleontologia/2026-12-27/"
+  },
+  {
+    "origen": "eventos",
+    "id": "HongosseresocultosyomnipresentesenelMuse30",
+    "name": "Hongos: seres ocultos y omnipresentes en el Museo de Paleontología",
+    "url": "https://tiempo-mandarina.org/evento/hongos-seres-ocultos-y-omnipresentes-en-el-museo-de-paleontologia/2026-12-26/",
+    "start_date": "2026-12-26",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://tiempo-mandarina.org/evento/hongos-seres-ocultos-y-omnipresentes-en-el-museo-de-paleontologia/2026-12-26/"
+  },
+  {
+    "origen": "eventos",
+    "id": "Exposicin8220AxolotesdeJalisco8221enelMu52",
+    "name": "Exposición &#8220;Axolotes de Jalisco&#8221; en el Museo de Paleontología",
+    "url": "https://tiempo-mandarina.org/evento/exposicion-axolotes-de-jalisco-en-el-museo-de-paleontologia/2026-12-26/",
+    "start_date": "2026-12-26",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://tiempo-mandarina.org/evento/exposicion-axolotes-de-jalisco-en-el-museo-de-paleontologia/2026-12-26/"
   },
   {
     "origen": "eventos",
@@ -2782,14 +2774,14 @@
   },
   {
     "origen": "eventos",
-    "id": "HongosseresocultosyomnipresentesenelMuse32",
+    "id": "HongosseresocultosyomnipresentesenelMuse33",
     "name": "Hongos: seres ocultos y omnipresentes en el Museo de Paleontología",
-    "url": "https://tiempo-mandarina.org/evento/hongos-seres-ocultos-y-omnipresentes-en-el-museo-de-paleontologia/2026-12-29/",
-    "start_date": "2026-12-29",
+    "url": "https://tiempo-mandarina.org/evento/hongos-seres-ocultos-y-omnipresentes-en-el-museo-de-paleontologia/2026-12-30/",
+    "start_date": "2026-12-30",
     "motivo": "ok_no_verificable",
     "detalle": "HTTP 403 (bloquea bots, se conserva)",
     "status": 403,
-    "url_final": "https://tiempo-mandarina.org/evento/hongos-seres-ocultos-y-omnipresentes-en-el-museo-de-paleontologia/2026-12-29/"
+    "url_final": "https://tiempo-mandarina.org/evento/hongos-seres-ocultos-y-omnipresentes-en-el-museo-de-paleontologia/2026-12-30/"
   },
   {
     "origen": "eventos",
@@ -2804,14 +2796,14 @@
   },
   {
     "origen": "eventos",
-    "id": "HongosseresocultosyomnipresentesenelMuse33",
+    "id": "HongosseresocultosyomnipresentesenelMuse32",
     "name": "Hongos: seres ocultos y omnipresentes en el Museo de Paleontología",
-    "url": "https://tiempo-mandarina.org/evento/hongos-seres-ocultos-y-omnipresentes-en-el-museo-de-paleontologia/2026-12-30/",
-    "start_date": "2026-12-30",
+    "url": "https://tiempo-mandarina.org/evento/hongos-seres-ocultos-y-omnipresentes-en-el-museo-de-paleontologia/2026-12-29/",
+    "start_date": "2026-12-29",
     "motivo": "ok_no_verificable",
     "detalle": "HTTP 403 (bloquea bots, se conserva)",
     "status": 403,
-    "url_final": "https://tiempo-mandarina.org/evento/hongos-seres-ocultos-y-omnipresentes-en-el-museo-de-paleontologia/2026-12-30/"
+    "url_final": "https://tiempo-mandarina.org/evento/hongos-seres-ocultos-y-omnipresentes-en-el-museo-de-paleontologia/2026-12-29/"
   },
   {
     "origen": "eventos",
@@ -2837,17 +2829,6 @@
   },
   {
     "origen": "eventos",
-    "id": "Exposicin8220AxolotesdeJalisco8221enelMu57",
-    "name": "Exposición &#8220;Axolotes de Jalisco&#8221; en el Museo de Paleontología",
-    "url": "https://tiempo-mandarina.org/evento/exposicion-axolotes-de-jalisco-en-el-museo-de-paleontologia/2027-01-01/",
-    "start_date": "2027-01-01",
-    "motivo": "ok_no_verificable",
-    "detalle": "HTTP 403 (bloquea bots, se conserva)",
-    "status": 403,
-    "url_final": "https://tiempo-mandarina.org/evento/exposicion-axolotes-de-jalisco-en-el-museo-de-paleontologia/2027-01-01/"
-  },
-  {
-    "origen": "eventos",
     "id": "Exposicin8220AxolotesdeJalisco8221enelMu58",
     "name": "Exposición &#8220;Axolotes de Jalisco&#8221; en el Museo de Paleontología",
     "url": "https://tiempo-mandarina.org/evento/exposicion-axolotes-de-jalisco-en-el-museo-de-paleontologia/2027-01-02/",
@@ -2856,6 +2837,17 @@
     "detalle": "HTTP 403 (bloquea bots, se conserva)",
     "status": 403,
     "url_final": "https://tiempo-mandarina.org/evento/exposicion-axolotes-de-jalisco-en-el-museo-de-paleontologia/2027-01-02/"
+  },
+  {
+    "origen": "eventos",
+    "id": "Exposicin8220AxolotesdeJalisco8221enelMu57",
+    "name": "Exposición &#8220;Axolotes de Jalisco&#8221; en el Museo de Paleontología",
+    "url": "https://tiempo-mandarina.org/evento/exposicion-axolotes-de-jalisco-en-el-museo-de-paleontologia/2027-01-01/",
+    "start_date": "2027-01-01",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://tiempo-mandarina.org/evento/exposicion-axolotes-de-jalisco-en-el-museo-de-paleontologia/2027-01-01/"
   },
   {
     "origen": "eventos",
@@ -2870,14 +2862,14 @@
   },
   {
     "origen": "eventos",
-    "id": "LaEsfinge6",
-    "name": "La Esfinge",
-    "url": "https://ctxplorer.com/events/la-esfinge-tm-_oOeNJkF",
-    "start_date": "2027-01-15",
+    "id": "Exposicin8220AxolotesdeJalisco8221enelMu70",
+    "name": "Exposición \"Axolotes de Jalisco\" en el Museo de Paleontología",
+    "url": "https://tiempo-mandarina.org/eventos/foto/2026-12-31/pagina/4/",
+    "start_date": "2027-01-05",
     "motivo": "ok_no_verificable",
     "detalle": "HTTP 403 (bloquea bots, se conserva)",
     "status": 403,
-    "url_final": "https://ctxplorer.com/events/la-esfinge-tm-_oOeNJkF"
+    "url_final": "https://tiempo-mandarina.org/eventos/foto/2026-12-31/pagina/4/"
   },
   {
     "origen": "eventos",
@@ -2892,14 +2884,14 @@
   },
   {
     "origen": "eventos",
-    "id": "Exposicin8220AxolotesdeJalisco8221enelMu70",
-    "name": "Exposición \"Axolotes de Jalisco\" en el Museo de Paleontología",
-    "url": "https://tiempo-mandarina.org/eventos/foto/2026-12-31/pagina/4/",
-    "start_date": "2027-01-05",
+    "id": "LaEsfinge6",
+    "name": "La Esfinge",
+    "url": "https://ctxplorer.com/events/la-esfinge-tm-_oOeNJkF",
+    "start_date": "2027-01-15",
     "motivo": "ok_no_verificable",
     "detalle": "HTTP 403 (bloquea bots, se conserva)",
     "status": 403,
-    "url_final": "https://tiempo-mandarina.org/eventos/foto/2026-12-31/pagina/4/"
+    "url_final": "https://ctxplorer.com/events/la-esfinge-tm-_oOeNJkF"
   },
   {
     "origen": "eventos",
@@ -2914,17 +2906,6 @@
   },
   {
     "origen": "eventos",
-    "id": "LaEsfinge7",
-    "name": "La Esfinge",
-    "url": "https://ctxplorer.com/events/la-esfinge-tm-_oxtWwyL",
-    "start_date": "2027-01-16",
-    "motivo": "ok_no_verificable",
-    "detalle": "HTTP 403 (bloquea bots, se conserva)",
-    "status": 403,
-    "url_final": "https://ctxplorer.com/events/la-esfinge-tm-_oxtWwyL"
-  },
-  {
-    "origen": "eventos",
     "id": "DragonBallLiveSymphonic6",
     "name": "Dragon Ball Live Symphonic",
     "url": "https://ctxplorer.com/events/dragon-ball-live-symphonic-tm-GkBcKkaA",
@@ -2933,6 +2914,17 @@
     "detalle": "HTTP 403 (bloquea bots, se conserva)",
     "status": 403,
     "url_final": "https://ctxplorer.com/events/dragon-ball-live-symphonic-tm-GkBcKkaA"
+  },
+  {
+    "origen": "eventos",
+    "id": "LaEsfinge7",
+    "name": "La Esfinge",
+    "url": "https://ctxplorer.com/events/la-esfinge-tm-_oxtWwyL",
+    "start_date": "2027-01-16",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/la-esfinge-tm-_oxtWwyL"
   },
   {
     "origen": "eventos",
@@ -2958,17 +2950,6 @@
   },
   {
     "origen": "eventos",
-    "id": "Canticuenticos1",
-    "name": "Canticuenticos",
-    "url": "https://conjuntosantander.com/evento/1525/Canticuenticos-01-2027",
-    "start_date": "2027-01-09",
-    "motivo": "evento_pospuesto",
-    "detalle": "Texto indica pospuesto / nueva fecha",
-    "status": 200,
-    "url_final": "https://conjuntosantander.com/evento/1525/Canticuenticos-01-2027"
-  },
-  {
-    "origen": "eventos",
     "id": "Avatar13",
     "name": "Avatar",
     "url": "https://ctxplorer.com/events/avatar-tm-_2XDTPW2",
@@ -2991,34 +2972,23 @@
   },
   {
     "origen": "eventos",
+    "id": "Canticuenticos1",
+    "name": "Canticuenticos",
+    "url": "https://conjuntosantander.com/evento/1525/Canticuenticos-01-2027",
+    "start_date": "2027-01-09",
+    "motivo": "evento_pospuesto",
+    "detalle": "Texto indica pospuesto / nueva fecha",
+    "status": 200,
+    "url_final": "https://conjuntosantander.com/evento/1525/Canticuenticos-01-2027"
+  },
+  {
+    "origen": "eventos",
     "id": "D4026",
     "name": "La piedra oscura",
     "url": "https://www.instagram.com/p/DgqrLp2H901/",
     "start_date": "2027-01-28",
     "motivo": "omitido_red_social",
     "detalle": "Red social: no se valida con bot"
-  },
-  {
-    "origen": "eventos",
-    "id": "Lucero3",
-    "name": "Lucero",
-    "url": "https://ctxplorer.com/events/lucero-tm-GkdbuGnG",
-    "start_date": "2027-01-28",
-    "motivo": "ok_no_verificable",
-    "detalle": "HTTP 403 (bloquea bots, se conserva)",
-    "status": 403,
-    "url_final": "https://ctxplorer.com/events/lucero-tm-GkdbuGnG"
-  },
-  {
-    "origen": "eventos",
-    "id": "BenitoKamelasenGuadalajara6",
-    "name": "Benito Kamelas en Guadalajara",
-    "url": "https://ctxplorer.com/events/benito-kamelas-guadalajara-2027-01-29",
-    "start_date": "2027-01-29",
-    "motivo": "ok_no_verificable",
-    "detalle": "HTTP 403 (bloquea bots, se conserva)",
-    "status": 403,
-    "url_final": "https://ctxplorer.com/events/benito-kamelas-guadalajara-2027-01-29"
   },
   {
     "origen": "eventos",
@@ -3033,6 +3003,39 @@
   },
   {
     "origen": "eventos",
+    "id": "BenitoKamelasenGuadalajara6",
+    "name": "Benito Kamelas en Guadalajara",
+    "url": "https://ctxplorer.com/events/benito-kamelas-guadalajara-2027-01-29",
+    "start_date": "2027-01-29",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/benito-kamelas-guadalajara-2027-01-29"
+  },
+  {
+    "origen": "eventos",
+    "id": "Lucero3",
+    "name": "Lucero",
+    "url": "https://ctxplorer.com/events/lucero-tm-GkdbuGnG",
+    "start_date": "2027-01-28",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/lucero-tm-GkdbuGnG"
+  },
+  {
+    "origen": "eventos",
+    "id": "CarreraFamiliarconcausaJohnFKennedy2",
+    "name": "Carrera Familiar con causa John F. Kennedy",
+    "url": "https://www.eventbrite.com/e/carrera-familiar-con-causa-john-f-kennedy-tickets-2003995993964?aff=ebdssbdestsearch",
+    "start_date": "2027-01-24",
+    "motivo": "ok",
+    "detalle": "HTTP 200",
+    "status": 200,
+    "url_final": "https://www.eventbrite.com/e/carrera-familiar-con-causa-john-f-kennedy-tickets-2003995993964?aff=ebdssbdestsearch"
+  },
+  {
+    "origen": "eventos",
     "id": "CarlosSadness5",
     "name": "Carlos Sadness",
     "url": "https://ctxplorer.com/events/carlos-sadness-tm-_33gSVMD",
@@ -3041,6 +3044,28 @@
     "detalle": "HTTP 403 (bloquea bots, se conserva)",
     "status": 403,
     "url_final": "https://ctxplorer.com/events/carlos-sadness-tm-_33gSVMD"
+  },
+  {
+    "origen": "eventos",
+    "id": "CinemaCantaPresentaDiplomadoactuacinpara",
+    "name": "Cinema Canta Presenta: Diplomado actuación para cine y series",
+    "url": "https://www.eventbrite.com.mx/e/cinema-canta-presenta-diplomado-actuacion-para-cine-y-series-tickets-2003678745064?aff=ebdssbdestsearch",
+    "start_date": "2027-01-16",
+    "motivo": "ok",
+    "detalle": "HTTP 200",
+    "status": 200,
+    "url_final": "https://www.eventbrite.com.mx/e/cinema-canta-presenta-diplomado-actuacion-para-cine-y-series-tickets-2003678745064?aff=ebdssbdestsearch"
+  },
+  {
+    "origen": "eventos",
+    "id": "RAF2027REDDEAMISTADFRATERNA1",
+    "name": "RAF 2027 | RED DE AMISTAD FRATERNA",
+    "url": "https://www.eventbrite.com.mx/e/raf-2027-red-de-amistad-fraterna-tickets-2003438510516?aff=ebdssbcitybrowse",
+    "start_date": "2027-02-01",
+    "motivo": "ok",
+    "detalle": "HTTP 200",
+    "status": 200,
+    "url_final": "https://www.eventbrite.com.mx/e/raf-2027-red-de-amistad-fraterna-tickets-2003438510516?aff=ebdssbcitybrowse"
   },
   {
     "origen": "eventos",
@@ -3066,25 +3091,14 @@
   },
   {
     "origen": "eventos",
-    "id": "AsanaYogaExperience2027",
-    "name": "Asana Yoga Experience 2027",
-    "url": "https://conjuntosantander.com/evento/1510/Asana-Yoga-Experience-2027-01-2027",
-    "start_date": "2027-01-30",
-    "motivo": "evento_pospuesto",
-    "detalle": "Texto indica pospuesto / nueva fecha",
+    "id": "CinemaCantaPresentaDiplomadoDanzaKPop",
+    "name": "Cinema Canta Presenta: Diplomado Danza K-Pop",
+    "url": "https://www.eventbrite.com.mx/e/cinema-canta-presenta-diplomado-danza-k-pop-tickets-1990511350031?aff=ebdssbdestsearch",
+    "start_date": "2027-01-16",
+    "motivo": "ok",
+    "detalle": "HTTP 200",
     "status": 200,
-    "url_final": "https://conjuntosantander.com/evento/1510/Asana-Yoga-Experience-2027-01-2027"
-  },
-  {
-    "origen": "eventos",
-    "id": "AnaGabriel24",
-    "name": "Ana Gabriel",
-    "url": "https://ctxplorer.com/events/ana-gabriel-sk-43517811",
-    "start_date": "2027-02-03",
-    "motivo": "ok_no_verificable",
-    "detalle": "HTTP 403 (bloquea bots, se conserva)",
-    "status": 403,
-    "url_final": "https://ctxplorer.com/events/ana-gabriel-sk-43517811"
+    "url_final": "https://www.eventbrite.com.mx/e/cinema-canta-presenta-diplomado-danza-k-pop-tickets-1990511350031?aff=ebdssbdestsearch"
   },
   {
     "origen": "eventos",
@@ -3099,14 +3113,25 @@
   },
   {
     "origen": "eventos",
-    "id": "SantiagoCruz10",
-    "name": "Santiago Cruz",
-    "url": "https://ctxplorer.com/events/santiago-cruz-sk-43233298",
-    "start_date": "2027-02-05",
+    "id": "AnaGabriel24",
+    "name": "Ana Gabriel",
+    "url": "https://ctxplorer.com/events/ana-gabriel-sk-43517811",
+    "start_date": "2027-02-03",
     "motivo": "ok_no_verificable",
     "detalle": "HTTP 403 (bloquea bots, se conserva)",
     "status": 403,
-    "url_final": "https://ctxplorer.com/events/santiago-cruz-sk-43233298"
+    "url_final": "https://ctxplorer.com/events/ana-gabriel-sk-43517811"
+  },
+  {
+    "origen": "eventos",
+    "id": "AsanaYogaExperience2027",
+    "name": "Asana Yoga Experience 2027",
+    "url": "https://conjuntosantander.com/evento/1510/Asana-Yoga-Experience-2027-01-2027",
+    "start_date": "2027-01-30",
+    "motivo": "evento_pospuesto",
+    "detalle": "Texto indica pospuesto / nueva fecha",
+    "status": 200,
+    "url_final": "https://conjuntosantander.com/evento/1510/Asana-Yoga-Experience-2027-01-2027"
   },
   {
     "origen": "eventos",
@@ -3132,25 +3157,14 @@
   },
   {
     "origen": "eventos",
-    "id": "AZTECH20270206BRUJERIA",
-    "name": "Brujeria",
-    "url": "https://aztechmetal.space/evento-brujeria-guadalajara-2027-02-06.html",
-    "start_date": "2027-02-06",
-    "motivo": "evento_pospuesto",
-    "detalle": "Texto indica pospuesto / nueva fecha",
-    "status": 200,
-    "url_final": "https://aztechmetal.space/evento-brujeria-guadalajara-2027-02-06.html"
-  },
-  {
-    "origen": "eventos",
-    "id": "AZTECH20270207ASKYLITDRIVE",
-    "name": "A Skylit Drive",
-    "url": "https://aztechmetal.space/evento-a-skylit-drive-guadalajara-2027-02-07.html",
-    "start_date": "2027-02-07",
-    "motivo": "evento_pospuesto",
-    "detalle": "Texto indica pospuesto / nueva fecha",
-    "status": 200,
-    "url_final": "https://aztechmetal.space/evento-a-skylit-drive-guadalajara-2027-02-07.html"
+    "id": "SantiagoCruz10",
+    "name": "Santiago Cruz",
+    "url": "https://ctxplorer.com/events/santiago-cruz-sk-43233298",
+    "start_date": "2027-02-05",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/santiago-cruz-sk-43233298"
   },
   {
     "origen": "eventos",
@@ -3162,17 +3176,6 @@
     "detalle": "HTTP 403 (bloquea bots, se conserva)",
     "status": 403,
     "url_final": "https://ctxplorer.com/events/melendi-tm-GknN_F9q"
-  },
-  {
-    "origen": "eventos",
-    "id": "CarreraFamiliarconcausaJohnFKennedy2",
-    "name": "Carrera Familiar con causa John F. Kennedy",
-    "url": "https://www.eventbrite.com/e/carrera-familiar-con-causa-john-f-kennedy-tickets-2003995993964?aff=ebdssbdestsearch",
-    "start_date": "2027-01-24",
-    "motivo": "ok",
-    "detalle": "HTTP 200",
-    "status": 200,
-    "url_final": "https://www.eventbrite.com/e/carrera-familiar-con-causa-john-f-kennedy-tickets-2003995993964?aff=ebdssbdestsearch"
   },
   {
     "origen": "eventos",
@@ -3198,6 +3201,17 @@
   },
   {
     "origen": "eventos",
+    "id": "AZTECH20270206BRUJERIA",
+    "name": "Brujeria",
+    "url": "https://aztechmetal.space/evento-brujeria-guadalajara-2027-02-06.html",
+    "start_date": "2027-02-06",
+    "motivo": "evento_pospuesto",
+    "detalle": "Texto indica pospuesto / nueva fecha",
+    "status": 200,
+    "url_final": "https://aztechmetal.space/evento-brujeria-guadalajara-2027-02-06.html"
+  },
+  {
+    "origen": "eventos",
     "id": "Motel7",
     "name": "Motel",
     "url": "https://ctxplorer.com/events/motel-tm-_pVk9W8y",
@@ -3220,36 +3234,14 @@
   },
   {
     "origen": "eventos",
-    "id": "Despechadas2",
-    "name": "Despechadas",
-    "url": "https://ctxplorer.com/events/despechadas-tm-_fLPSIZz",
-    "start_date": "2027-02-14",
-    "motivo": "ok_no_verificable",
-    "detalle": "HTTP 403 (bloquea bots, se conserva)",
-    "status": 403,
-    "url_final": "https://ctxplorer.com/events/despechadas-tm-_fLPSIZz"
-  },
-  {
-    "origen": "eventos",
-    "id": "HilaryDufftheluckymetour10",
-    "name": "Hilary Duff: the lucky me tour",
-    "url": "https://ctxplorer.com/events/hilary-duff-the-lucky-me-tour-tm-GknzgQjQ",
-    "start_date": "2027-02-15",
-    "motivo": "ok_no_verificable",
-    "detalle": "HTTP 403 (bloquea bots, se conserva)",
-    "status": 403,
-    "url_final": "https://ctxplorer.com/events/hilary-duff-the-lucky-me-tour-tm-GknzgQjQ"
-  },
-  {
-    "origen": "eventos",
-    "id": "ElinvencibleveranodeLiliana",
-    "name": "El invencible verano de Liliana",
-    "url": "https://conjuntosantander.com/evento/1521/El-invencible-verano-de-Liliana-02-2027",
-    "start_date": "2027-02-13",
+    "id": "AZTECH20270207ASKYLITDRIVE",
+    "name": "A Skylit Drive",
+    "url": "https://aztechmetal.space/evento-a-skylit-drive-guadalajara-2027-02-07.html",
+    "start_date": "2027-02-07",
     "motivo": "evento_pospuesto",
     "detalle": "Texto indica pospuesto / nueva fecha",
     "status": 200,
-    "url_final": "https://conjuntosantander.com/evento/1521/El-invencible-verano-de-Liliana-02-2027"
+    "url_final": "https://aztechmetal.space/evento-a-skylit-drive-guadalajara-2027-02-07.html"
   },
   {
     "origen": "eventos",
@@ -3264,25 +3256,14 @@
   },
   {
     "origen": "eventos",
-    "id": "EspinozaPaz9",
-    "name": "Espinoza Paz",
-    "url": "https://ctxplorer.com/events/espinoza-paz-sk-43493498",
-    "start_date": "2027-02-19",
+    "id": "HilaryDufftheluckymetour10",
+    "name": "Hilary Duff: the lucky me tour",
+    "url": "https://ctxplorer.com/events/hilary-duff-the-lucky-me-tour-tm-GknzgQjQ",
+    "start_date": "2027-02-15",
     "motivo": "ok_no_verificable",
     "detalle": "HTTP 403 (bloquea bots, se conserva)",
     "status": 403,
-    "url_final": "https://ctxplorer.com/events/espinoza-paz-sk-43493498"
-  },
-  {
-    "origen": "eventos",
-    "id": "UndertaleSymphony2",
-    "name": "Undertale Symphony",
-    "url": "https://ctxplorer.com/events/undertale-symphony-tm-_3r2D-B6",
-    "start_date": "2027-02-19",
-    "motivo": "ok_no_verificable",
-    "detalle": "HTTP 403 (bloquea bots, se conserva)",
-    "status": 403,
-    "url_final": "https://ctxplorer.com/events/undertale-symphony-tm-_3r2D-B6"
+    "url_final": "https://ctxplorer.com/events/hilary-duff-the-lucky-me-tour-tm-GknzgQjQ"
   },
   {
     "origen": "eventos",
@@ -3297,14 +3278,25 @@
   },
   {
     "origen": "eventos",
-    "id": "CinemaCantaPresentaDiplomadoDanzaKPop",
-    "name": "Cinema Canta Presenta: Diplomado Danza K-Pop",
-    "url": "https://www.eventbrite.com.mx/e/cinema-canta-presenta-diplomado-danza-k-pop-tickets-1990511350031?aff=ebdssbdestsearch",
-    "start_date": "2027-01-16",
-    "motivo": "ok",
-    "detalle": "HTTP 200",
-    "status": 200,
-    "url_final": "https://www.eventbrite.com.mx/e/cinema-canta-presenta-diplomado-danza-k-pop-tickets-1990511350031?aff=ebdssbdestsearch"
+    "id": "Despechadas2",
+    "name": "Despechadas",
+    "url": "https://ctxplorer.com/events/despechadas-tm-_fLPSIZz",
+    "start_date": "2027-02-14",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/despechadas-tm-_fLPSIZz"
+  },
+  {
+    "origen": "eventos",
+    "id": "EspinozaPaz9",
+    "name": "Espinoza Paz",
+    "url": "https://ctxplorer.com/events/espinoza-paz-sk-43493498",
+    "start_date": "2027-02-19",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/espinoza-paz-sk-43493498"
   },
   {
     "origen": "eventos",
@@ -3330,14 +3322,14 @@
   },
   {
     "origen": "eventos",
-    "id": "MarcaRegistrada4",
-    "name": "Marca Registrada",
-    "url": "https://ctxplorer.com/events/marca-registrada-sk-43517226",
-    "start_date": "2027-02-20",
-    "motivo": "ok_no_verificable",
-    "detalle": "HTTP 403 (bloquea bots, se conserva)",
-    "status": 403,
-    "url_final": "https://ctxplorer.com/events/marca-registrada-sk-43517226"
+    "id": "ElinvencibleveranodeLiliana",
+    "name": "El invencible verano de Liliana",
+    "url": "https://conjuntosantander.com/evento/1521/El-invencible-verano-de-Liliana-02-2027",
+    "start_date": "2027-02-13",
+    "motivo": "evento_pospuesto",
+    "detalle": "Texto indica pospuesto / nueva fecha",
+    "status": 200,
+    "url_final": "https://conjuntosantander.com/evento/1521/El-invencible-verano-de-Liliana-02-2027"
   },
   {
     "origen": "eventos",
@@ -3352,14 +3344,14 @@
   },
   {
     "origen": "eventos",
-    "id": "CinemaCantaPresentaDiplomadoactuacinpara",
-    "name": "Cinema Canta Presenta: Diplomado actuación para cine y series",
-    "url": "https://www.eventbrite.com.mx/e/cinema-canta-presenta-diplomado-actuacion-para-cine-y-series-tickets-2003678745064?aff=ebdssbdestsearch",
-    "start_date": "2027-01-16",
-    "motivo": "ok",
-    "detalle": "HTTP 200",
-    "status": 200,
-    "url_final": "https://www.eventbrite.com.mx/e/cinema-canta-presenta-diplomado-actuacion-para-cine-y-series-tickets-2003678745064?aff=ebdssbdestsearch"
+    "id": "UndertaleSymphony2",
+    "name": "Undertale Symphony",
+    "url": "https://ctxplorer.com/events/undertale-symphony-tm-_3r2D-B6",
+    "start_date": "2027-02-19",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/undertale-symphony-tm-_3r2D-B6"
   },
   {
     "origen": "eventos",
@@ -3385,14 +3377,14 @@
   },
   {
     "origen": "eventos",
-    "id": "Elfantasmadelapera",
-    "name": "El fantasma de la ópera",
-    "url": "https://conjuntosantander.com/evento/1531/El-fantasma-de-la-opera-02-2027",
+    "id": "MarcaRegistrada4",
+    "name": "Marca Registrada",
+    "url": "https://ctxplorer.com/events/marca-registrada-sk-43517226",
     "start_date": "2027-02-20",
-    "motivo": "evento_pospuesto",
-    "detalle": "Texto indica pospuesto / nueva fecha",
-    "status": 200,
-    "url_final": "https://conjuntosantander.com/evento/1531/El-fantasma-de-la-opera-02-2027"
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/marca-registrada-sk-43517226"
   },
   {
     "origen": "eventos",
@@ -3407,25 +3399,14 @@
   },
   {
     "origen": "eventos",
-    "id": "TheIronMaidens6",
-    "name": "The Iron Maidens",
-    "url": "https://ctxplorer.com/events/the-iron-maidens-sk-43497386",
-    "start_date": "2027-02-21",
-    "motivo": "ok_no_verificable",
-    "detalle": "HTTP 403 (bloquea bots, se conserva)",
-    "status": 403,
-    "url_final": "https://ctxplorer.com/events/the-iron-maidens-sk-43497386"
-  },
-  {
-    "origen": "eventos",
-    "id": "AntonioOrozco9",
-    "name": "Antonio Orozco",
-    "url": "https://ctxplorer.com/events/antonio-orozco-sk-43480554",
-    "start_date": "2027-02-26",
-    "motivo": "ok_no_verificable",
-    "detalle": "HTTP 403 (bloquea bots, se conserva)",
-    "status": 403,
-    "url_final": "https://ctxplorer.com/events/antonio-orozco-sk-43480554"
+    "id": "Elfantasmadelapera",
+    "name": "El fantasma de la ópera",
+    "url": "https://conjuntosantander.com/evento/1531/El-fantasma-de-la-opera-02-2027",
+    "start_date": "2027-02-20",
+    "motivo": "evento_pospuesto",
+    "detalle": "Texto indica pospuesto / nueva fecha",
+    "status": 200,
+    "url_final": "https://conjuntosantander.com/evento/1531/El-fantasma-de-la-opera-02-2027"
   },
   {
     "origen": "eventos",
@@ -3440,6 +3421,28 @@
   },
   {
     "origen": "eventos",
+    "id": "AntonioOrozco9",
+    "name": "Antonio Orozco",
+    "url": "https://ctxplorer.com/events/antonio-orozco-sk-43480554",
+    "start_date": "2027-02-26",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/antonio-orozco-sk-43480554"
+  },
+  {
+    "origen": "eventos",
+    "id": "TheIronMaidens6",
+    "name": "The Iron Maidens",
+    "url": "https://ctxplorer.com/events/the-iron-maidens-sk-43497386",
+    "start_date": "2027-02-21",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/the-iron-maidens-sk-43497386"
+  },
+  {
+    "origen": "eventos",
     "id": "JulioPreciado4",
     "name": "Julio Preciado",
     "url": "https://ctxplorer.com/events/julio-preciado-tm-Gkml4PK4",
@@ -3451,14 +3454,14 @@
   },
   {
     "origen": "eventos",
-    "id": "SiddharthaTour20271528",
-    "name": "Siddhartha",
-    "url": "https://conjuntosantander.com/evento/1528/Siddhartha-02-2027",
-    "start_date": "2027-02-20",
-    "motivo": "evento_pospuesto",
-    "detalle": "Texto indica pospuesto / nueva fecha",
-    "status": 200,
-    "url_final": "https://conjuntosantander.com/evento/1528/Siddhartha-02-2027"
+    "id": "JorgeDrexler13",
+    "name": "Jorge Drexler",
+    "url": "https://ctxplorer.com/events/jorge-drexler-tm-bGAu_N3Y",
+    "start_date": "2027-02-27",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/jorge-drexler-tm-bGAu_N3Y"
   },
   {
     "origen": "eventos",
@@ -3484,14 +3487,14 @@
   },
   {
     "origen": "eventos",
-    "id": "JorgeDrexler13",
-    "name": "Jorge Drexler",
-    "url": "https://ctxplorer.com/events/jorge-drexler-tm-bGAu_N3Y",
-    "start_date": "2027-02-27",
-    "motivo": "ok_no_verificable",
-    "detalle": "HTTP 403 (bloquea bots, se conserva)",
-    "status": 403,
-    "url_final": "https://ctxplorer.com/events/jorge-drexler-tm-bGAu_N3Y"
+    "id": "SiddharthaTour20271528",
+    "name": "Siddhartha",
+    "url": "https://conjuntosantander.com/evento/1528/Siddhartha-02-2027",
+    "start_date": "2027-02-20",
+    "motivo": "evento_pospuesto",
+    "detalle": "Texto indica pospuesto / nueva fecha",
+    "status": 200,
+    "url_final": "https://conjuntosantander.com/evento/1528/Siddhartha-02-2027"
   },
   {
     "origen": "eventos",
@@ -3517,17 +3520,6 @@
   },
   {
     "origen": "eventos",
-    "id": "ArchEnemy10",
-    "name": "Arch Enemy",
-    "url": "https://ctxplorer.com/events/arch-enemy-sk-43540255",
-    "start_date": "2027-03-04",
-    "motivo": "ok_no_verificable",
-    "detalle": "HTTP 403 (bloquea bots, se conserva)",
-    "status": 403,
-    "url_final": "https://ctxplorer.com/events/arch-enemy-sk-43540255"
-  },
-  {
-    "origen": "eventos",
     "id": "LosConcorde5",
     "name": "Los Concorde",
     "url": "https://ctxplorer.com/events/los-concorde-sk-43547469",
@@ -3536,17 +3528,6 @@
     "detalle": "HTTP 403 (bloquea bots, se conserva)",
     "status": 403,
     "url_final": "https://ctxplorer.com/events/los-concorde-sk-43547469"
-  },
-  {
-    "origen": "eventos",
-    "id": "RAF2027REDDEAMISTADFRATERNA1",
-    "name": "RAF 2027 | RED DE AMISTAD FRATERNA",
-    "url": "https://www.eventbrite.com.mx/e/raf-2027-red-de-amistad-fraterna-tickets-2003438510516?aff=ebdssbcitybrowse",
-    "start_date": "2027-02-01",
-    "motivo": "ok",
-    "detalle": "HTTP 200",
-    "status": 200,
-    "url_final": "https://www.eventbrite.com.mx/e/raf-2027-red-de-amistad-fraterna-tickets-2003438510516?aff=ebdssbcitybrowse"
   },
   {
     "origen": "eventos",
@@ -3561,45 +3542,14 @@
   },
   {
     "origen": "eventos",
-    "id": "MoyBobadilla2",
-    "name": "Moy Bobadilla",
-    "url": "https://ctxplorer.com/events/moy-bobadilla-tm-GkSdKhnj",
-    "start_date": "2027-03-05",
+    "id": "ArchEnemy10",
+    "name": "Arch Enemy",
+    "url": "https://ctxplorer.com/events/arch-enemy-sk-43540255",
+    "start_date": "2027-03-04",
     "motivo": "ok_no_verificable",
     "detalle": "HTTP 403 (bloquea bots, se conserva)",
     "status": 403,
-    "url_final": "https://ctxplorer.com/events/moy-bobadilla-tm-GkSdKhnj"
-  },
-  {
-    "origen": "eventos",
-    "id": "M127",
-    "name": "Golden Ganga - Tour Esta Era",
-    "url": "https://www.instagram.com/p/Dfp9M7kDsF3/?exln=MWs5MG9wenBkOHhpNg==",
-    "start_date": "2027-03-06",
-    "motivo": "omitido_red_social",
-    "detalle": "Red social: no se valida con bot"
-  },
-  {
-    "origen": "eventos",
-    "id": "Odisseo2",
-    "name": "Odisseo",
-    "url": "https://ctxplorer.com/events/odisseo-tm-_pUGQNKf",
-    "start_date": "2027-03-06",
-    "motivo": "ok_no_verificable",
-    "detalle": "HTTP 403 (bloquea bots, se conserva)",
-    "status": 403,
-    "url_final": "https://ctxplorer.com/events/odisseo-tm-_pUGQNKf"
-  },
-  {
-    "origen": "eventos",
-    "id": "SYMLenZapopan2027",
-    "name": "SYML en Zapopan 2027",
-    "url": "https://ctxplorer.com/events/syml-sk-43402783",
-    "start_date": "2027-03-05",
-    "motivo": "ok_no_verificable",
-    "detalle": "HTTP 403 (bloquea bots, se conserva)",
-    "status": 403,
-    "url_final": "https://ctxplorer.com/events/syml-sk-43402783"
+    "url_final": "https://ctxplorer.com/events/arch-enemy-sk-43540255"
   },
   {
     "origen": "eventos",
@@ -3614,14 +3564,34 @@
   },
   {
     "origen": "eventos",
-    "id": "EMJAY6",
-    "name": "EMJAY",
-    "url": "https://ctxplorer.com/events/emjay-tm-_ppiTzL8",
+    "id": "M127",
+    "name": "Golden Ganga - Tour Esta Era",
+    "url": "https://www.instagram.com/p/Dfp9M7kDsF3/?exln=MWs5MG9wenBkOHhpNg==",
     "start_date": "2027-03-06",
+    "motivo": "omitido_red_social",
+    "detalle": "Red social: no se valida con bot"
+  },
+  {
+    "origen": "eventos",
+    "id": "SYMLenZapopan2027",
+    "name": "SYML en Zapopan 2027",
+    "url": "https://ctxplorer.com/events/syml-sk-43402783",
+    "start_date": "2027-03-05",
     "motivo": "ok_no_verificable",
     "detalle": "HTTP 403 (bloquea bots, se conserva)",
     "status": 403,
-    "url_final": "https://ctxplorer.com/events/emjay-tm-_ppiTzL8"
+    "url_final": "https://ctxplorer.com/events/syml-sk-43402783"
+  },
+  {
+    "origen": "eventos",
+    "id": "MoyBobadilla2",
+    "name": "Moy Bobadilla",
+    "url": "https://ctxplorer.com/events/moy-bobadilla-tm-GkSdKhnj",
+    "start_date": "2027-03-05",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/moy-bobadilla-tm-GkSdKhnj"
   },
   {
     "origen": "eventos",
@@ -3633,6 +3603,28 @@
     "detalle": "Texto indica pospuesto / nueva fecha",
     "status": 200,
     "url_final": "https://aztechmetal.space/evento-tierra-santa-guadalajara-2027-03-07.html"
+  },
+  {
+    "origen": "eventos",
+    "id": "Odisseo2",
+    "name": "Odisseo",
+    "url": "https://ctxplorer.com/events/odisseo-tm-_pUGQNKf",
+    "start_date": "2027-03-06",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/odisseo-tm-_pUGQNKf"
+  },
+  {
+    "origen": "eventos",
+    "id": "EMJAY6",
+    "name": "EMJAY",
+    "url": "https://ctxplorer.com/events/emjay-tm-_ppiTzL8",
+    "start_date": "2027-03-06",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/emjay-tm-_ppiTzL8"
   },
   {
     "origen": "eventos",
@@ -3669,17 +3661,6 @@
   },
   {
     "origen": "eventos",
-    "id": "Calle246",
-    "name": "Calle 24",
-    "url": "https://ctxplorer.com/events/calle-24-tm-GkMQ3qa-",
-    "start_date": "2027-03-13",
-    "motivo": "ok_no_verificable",
-    "detalle": "HTTP 403 (bloquea bots, se conserva)",
-    "status": 403,
-    "url_final": "https://ctxplorer.com/events/calle-24-tm-GkMQ3qa-"
-  },
-  {
-    "origen": "eventos",
     "id": "ILoveReggaeton2",
     "name": "I Love Reggaeton",
     "url": "https://ctxplorer.com/events/i-love-reggaeton-zg-1044",
@@ -3699,6 +3680,17 @@
     "detalle": "HTTP 403 (bloquea bots, se conserva)",
     "status": 403,
     "url_final": "https://ctxplorer.com/events/lorelle-meets-the-obsolete-sk-43560855"
+  },
+  {
+    "origen": "eventos",
+    "id": "Calle246",
+    "name": "Calle 24",
+    "url": "https://ctxplorer.com/events/calle-24-tm-GkMQ3qa-",
+    "start_date": "2027-03-13",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/calle-24-tm-GkMQ3qa-"
   },
   {
     "origen": "eventos",
@@ -3746,17 +3738,6 @@
   },
   {
     "origen": "eventos",
-    "id": "JUNGLEWorldTour202711",
-    "name": "JUNGLE - World Tour 2027",
-    "url": "https://ctxplorer.com/events/jungle-world-tour-2027-tm-65pinG27",
-    "start_date": "2027-03-17",
-    "motivo": "ok_no_verificable",
-    "detalle": "HTTP 403 (bloquea bots, se conserva)",
-    "status": 403,
-    "url_final": "https://ctxplorer.com/events/jungle-world-tour-2027-tm-65pinG27"
-  },
-  {
-    "origen": "eventos",
     "id": "AZTECH20270319ACIDKING",
     "name": "Acid King",
     "url": "https://aztechmetal.space/evento-acid-king-guadalajara-2027-03-19.html",
@@ -3765,6 +3746,17 @@
     "detalle": "Texto indica pospuesto / nueva fecha",
     "status": 200,
     "url_final": "https://aztechmetal.space/evento-acid-king-guadalajara-2027-03-19.html"
+  },
+  {
+    "origen": "eventos",
+    "id": "JUNGLEWorldTour202711",
+    "name": "JUNGLE - World Tour 2027",
+    "url": "https://ctxplorer.com/events/jungle-world-tour-2027-tm-65pinG27",
+    "start_date": "2027-03-17",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/jungle-world-tour-2027-tm-65pinG27"
   },
   {
     "origen": "eventos",
@@ -3779,39 +3771,6 @@
   },
   {
     "origen": "eventos",
-    "id": "AndrsCepeda",
-    "name": "Andrés Cepeda",
-    "url": "https://conjuntosantander.com/evento/1533/Andres-Cepeda-03-2027",
-    "start_date": "2027-03-14",
-    "motivo": "evento_pospuesto",
-    "detalle": "Texto indica pospuesto / nueva fecha",
-    "status": 200,
-    "url_final": "https://conjuntosantander.com/evento/1533/Andres-Cepeda-03-2027"
-  },
-  {
-    "origen": "eventos",
-    "id": "ConociendoRusia5",
-    "name": "Conociendo Rusia",
-    "url": "https://ctxplorer.com/events/conociendo-rusia-tm-_Kp3J3sb",
-    "start_date": "2027-03-20",
-    "motivo": "ok_no_verificable",
-    "detalle": "HTTP 403 (bloquea bots, se conserva)",
-    "status": 403,
-    "url_final": "https://ctxplorer.com/events/conociendo-rusia-tm-_Kp3J3sb"
-  },
-  {
-    "origen": "eventos",
-    "id": "TallerdePredicacinExpositivaGuadalajaraJ3",
-    "name": "Taller de Predicación Expositiva (Guadalajara, Jal)",
-    "url": "https://www.eventbrite.com.mx/e/taller-de-predicacion-expositiva-guadalajarajal-tickets-2003173126746?aff=ebdssbdestsearch",
-    "start_date": "2027-03-03",
-    "motivo": "ok",
-    "detalle": "HTTP 200",
-    "status": 200,
-    "url_final": "https://www.eventbrite.com.mx/e/taller-de-predicacion-expositiva-guadalajarajal-tickets-2003173126746?aff=ebdssbdestsearch"
-  },
-  {
-    "origen": "eventos",
     "id": "AvengedSevenfold7",
     "name": "Avenged Sevenfold",
     "url": "https://ctxplorer.com/events/avenged-sevenfold-sk-43547647",
@@ -3820,6 +3779,17 @@
     "detalle": "HTTP 403 (bloquea bots, se conserva)",
     "status": 403,
     "url_final": "https://ctxplorer.com/events/avenged-sevenfold-sk-43547647"
+  },
+  {
+    "origen": "eventos",
+    "id": "AndrsCepeda",
+    "name": "Andrés Cepeda",
+    "url": "https://conjuntosantander.com/evento/1533/Andres-Cepeda-03-2027",
+    "start_date": "2027-03-14",
+    "motivo": "evento_pospuesto",
+    "detalle": "Texto indica pospuesto / nueva fecha",
+    "status": 200,
+    "url_final": "https://conjuntosantander.com/evento/1533/Andres-Cepeda-03-2027"
   },
   {
     "origen": "eventos",
@@ -3834,17 +3804,6 @@
   },
   {
     "origen": "eventos",
-    "id": "KePersonajes8",
-    "name": "Ke Personajes",
-    "url": "https://ctxplorer.com/events/ke-personajes-sk-43500503",
-    "start_date": "2027-03-28",
-    "motivo": "ok_no_verificable",
-    "detalle": "HTTP 403 (bloquea bots, se conserva)",
-    "status": 403,
-    "url_final": "https://ctxplorer.com/events/ke-personajes-sk-43500503"
-  },
-  {
-    "origen": "eventos",
     "id": "SOFITUKKER4",
     "name": "SOFI TUKKER",
     "url": "https://ctxplorer.com/events/sofi-tukker-sk-43237252",
@@ -3856,14 +3815,36 @@
   },
   {
     "origen": "eventos",
-    "id": "MaderoQueridoJosTour6",
-    "name": "Madero - Querido José Tour",
-    "url": "https://ctxplorer.com/events/madero-querido-jose-tour-zg-1413",
-    "start_date": "2027-04-10",
+    "id": "TallerdePredicacinExpositivaGuadalajaraJ3",
+    "name": "Taller de Predicación Expositiva (Guadalajara, Jal)",
+    "url": "https://www.eventbrite.com.mx/e/taller-de-predicacion-expositiva-guadalajarajal-tickets-2003173126746?aff=ebdssbdestsearch",
+    "start_date": "2027-03-03",
+    "motivo": "ok",
+    "detalle": "HTTP 200",
+    "status": 200,
+    "url_final": "https://www.eventbrite.com.mx/e/taller-de-predicacion-expositiva-guadalajarajal-tickets-2003173126746?aff=ebdssbdestsearch"
+  },
+  {
+    "origen": "eventos",
+    "id": "KePersonajes8",
+    "name": "Ke Personajes",
+    "url": "https://ctxplorer.com/events/ke-personajes-sk-43500503",
+    "start_date": "2027-03-28",
     "motivo": "ok_no_verificable",
     "detalle": "HTTP 403 (bloquea bots, se conserva)",
     "status": 403,
-    "url_final": "https://ctxplorer.com/events/madero-querido-jose-tour-zg-1413"
+    "url_final": "https://ctxplorer.com/events/ke-personajes-sk-43500503"
+  },
+  {
+    "origen": "eventos",
+    "id": "ConociendoRusia5",
+    "name": "Conociendo Rusia",
+    "url": "https://ctxplorer.com/events/conociendo-rusia-tm-_Kp3J3sb",
+    "start_date": "2027-03-20",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/conociendo-rusia-tm-_Kp3J3sb"
   },
   {
     "origen": "eventos",
@@ -3878,17 +3859,6 @@
   },
   {
     "origen": "eventos",
-    "id": "DeepPurple14",
-    "name": "Deep Purple",
-    "url": "https://ctxplorer.com/events/deep-purple-zg-1121",
-    "start_date": "2027-04-12",
-    "motivo": "ok_no_verificable",
-    "detalle": "HTTP 403 (bloquea bots, se conserva)",
-    "status": 403,
-    "url_final": "https://ctxplorer.com/events/deep-purple-zg-1121"
-  },
-  {
-    "origen": "eventos",
     "id": "KANONENFIEBER13",
     "name": "KANONENFIEBER",
     "url": "https://ctxplorer.com/events/kanonenfieber-sk-43460099",
@@ -3900,14 +3870,14 @@
   },
   {
     "origen": "eventos",
-    "id": "AnuelAA13",
-    "name": "Anuel AA",
-    "url": "https://ctxplorer.com/events/anuel-aa-tm-_6RAF6mD",
-    "start_date": "2027-04-15",
+    "id": "DeepPurple14",
+    "name": "Deep Purple",
+    "url": "https://ctxplorer.com/events/deep-purple-zg-1121",
+    "start_date": "2027-04-12",
     "motivo": "ok_no_verificable",
     "detalle": "HTTP 403 (bloquea bots, se conserva)",
     "status": 403,
-    "url_final": "https://ctxplorer.com/events/anuel-aa-tm-_6RAF6mD"
+    "url_final": "https://ctxplorer.com/events/deep-purple-zg-1121"
   },
   {
     "origen": "eventos",
@@ -3919,6 +3889,17 @@
     "detalle": "HTTP 403 (bloquea bots, se conserva)",
     "status": 403,
     "url_final": "https://ctxplorer.com/events/metric-sk-43509945"
+  },
+  {
+    "origen": "eventos",
+    "id": "MaderoQueridoJosTour6",
+    "name": "Madero - Querido José Tour",
+    "url": "https://ctxplorer.com/events/madero-querido-jose-tour-zg-1413",
+    "start_date": "2027-04-10",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/madero-querido-jose-tour-zg-1413"
   },
   {
     "origen": "eventos",
@@ -3944,6 +3925,17 @@
   },
   {
     "origen": "eventos",
+    "id": "WickedPartOneInConcert9",
+    "name": "Wicked: Part One In Concert",
+    "url": "https://ctxplorer.com/events/wicked-part-one-in-concert-zg-1328",
+    "start_date": "2027-04-17",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/wicked-part-one-in-concert-zg-1328"
+  },
+  {
+    "origen": "eventos",
     "id": "SilvioRodrguez9",
     "name": "Silvio Rodríguez",
     "url": "https://ctxplorer.com/events/silvio-rodriguez-tm-GkncwIBe",
@@ -3955,14 +3947,14 @@
   },
   {
     "origen": "eventos",
-    "id": "AZTECH20270429FLOORJANSEN",
-    "name": "Floor Jansen",
-    "url": "https://aztechmetal.space/evento-floor-jansen-guadalajara-2027-04-29.html",
-    "start_date": "2027-04-29",
-    "motivo": "evento_pospuesto",
-    "detalle": "Texto indica pospuesto / nueva fecha",
-    "status": 200,
-    "url_final": "https://aztechmetal.space/evento-floor-jansen-guadalajara-2027-04-29.html"
+    "id": "AnuelAA13",
+    "name": "Anuel AA",
+    "url": "https://ctxplorer.com/events/anuel-aa-tm-_6RAF6mD",
+    "start_date": "2027-04-15",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/anuel-aa-tm-_6RAF6mD"
   },
   {
     "origen": "eventos",
@@ -3977,36 +3969,14 @@
   },
   {
     "origen": "eventos",
-    "id": "WickedPartOneInConcert9",
-    "name": "Wicked: Part One In Concert",
-    "url": "https://ctxplorer.com/events/wicked-part-one-in-concert-zg-1328",
-    "start_date": "2027-04-17",
-    "motivo": "ok_no_verificable",
-    "detalle": "HTTP 403 (bloquea bots, se conserva)",
-    "status": 403,
-    "url_final": "https://ctxplorer.com/events/wicked-part-one-in-concert-zg-1328"
-  },
-  {
-    "origen": "eventos",
-    "id": "PicaPica2",
-    "name": "Pica Pica",
-    "url": "https://ctxplorer.com/events/pica-pica-tm-_fBr4AGl",
-    "start_date": "2027-04-25",
-    "motivo": "ok_no_verificable",
-    "detalle": "HTTP 403 (bloquea bots, se conserva)",
-    "status": 403,
-    "url_final": "https://ctxplorer.com/events/pica-pica-tm-_fBr4AGl"
-  },
-  {
-    "origen": "eventos",
-    "id": "KygoMexico20275",
-    "name": "Kygo Mexico 2027",
-    "url": "https://ctxplorer.com/events/kygo-mexico-2027-tm-_KNnq1A4",
-    "start_date": "2027-04-30",
-    "motivo": "ok_no_verificable",
-    "detalle": "HTTP 403 (bloquea bots, se conserva)",
-    "status": 403,
-    "url_final": "https://ctxplorer.com/events/kygo-mexico-2027-tm-_KNnq1A4"
+    "id": "AZTECH20270429FLOORJANSEN",
+    "name": "Floor Jansen",
+    "url": "https://aztechmetal.space/evento-floor-jansen-guadalajara-2027-04-29.html",
+    "start_date": "2027-04-29",
+    "motivo": "evento_pospuesto",
+    "detalle": "Texto indica pospuesto / nueva fecha",
+    "status": 200,
+    "url_final": "https://aztechmetal.space/evento-floor-jansen-guadalajara-2027-04-29.html"
   },
   {
     "origen": "eventos",
@@ -4021,36 +3991,25 @@
   },
   {
     "origen": "eventos",
-    "id": "GipsyKingsbyAndrReyes8",
-    "name": "Gipsy Kings by André Reyes",
-    "url": "https://ctxplorer.com/events/gipsy-kings-by-andre-reyes-sk-43554566",
-    "start_date": "2027-05-09",
+    "id": "KygoMexico20275",
+    "name": "Kygo Mexico 2027",
+    "url": "https://ctxplorer.com/events/kygo-mexico-2027-tm-_KNnq1A4",
+    "start_date": "2027-04-30",
     "motivo": "ok_no_verificable",
     "detalle": "HTTP 403 (bloquea bots, se conserva)",
     "status": 403,
-    "url_final": "https://ctxplorer.com/events/gipsy-kings-by-andre-reyes-sk-43554566"
+    "url_final": "https://ctxplorer.com/events/kygo-mexico-2027-tm-_KNnq1A4"
   },
   {
     "origen": "eventos",
-    "id": "ElMundodeFedeVigevani9",
-    "name": "El Mundo de Fede Vigevani",
-    "url": "https://ctxplorer.com/events/el-mundo-de-fede-vigevani-zg-1304",
-    "start_date": "2027-05-01",
+    "id": "PicaPica2",
+    "name": "Pica Pica",
+    "url": "https://ctxplorer.com/events/pica-pica-tm-_fBr4AGl",
+    "start_date": "2027-04-25",
     "motivo": "ok_no_verificable",
     "detalle": "HTTP 403 (bloquea bots, se conserva)",
     "status": 403,
-    "url_final": "https://ctxplorer.com/events/el-mundo-de-fede-vigevani-zg-1304"
-  },
-  {
-    "origen": "eventos",
-    "id": "EdithMarquezEternosEInolvidables7",
-    "name": "Edith Marquez - Eternos E Inolvidables",
-    "url": "https://ctxplorer.com/events/edith-marquez-eternos-e-inolvidables-zg-1318",
-    "start_date": "2027-05-07",
-    "motivo": "ok_no_verificable",
-    "detalle": "HTTP 403 (bloquea bots, se conserva)",
-    "status": 403,
-    "url_final": "https://ctxplorer.com/events/edith-marquez-eternos-e-inolvidables-zg-1318"
+    "url_final": "https://ctxplorer.com/events/pica-pica-tm-_fBr4AGl"
   },
   {
     "origen": "eventos",
@@ -4065,14 +4024,25 @@
   },
   {
     "origen": "eventos",
-    "id": "AZTECH20270523HADADANZA",
-    "name": "Hadadanza",
-    "url": "https://aztechmetal.space/evento-hadadanza-guadalajara-2027-05-23.html",
-    "start_date": "2027-05-23",
-    "motivo": "evento_pospuesto",
-    "detalle": "Texto indica pospuesto / nueva fecha",
-    "status": 200,
-    "url_final": "https://aztechmetal.space/evento-hadadanza-guadalajara-2027-05-23.html"
+    "id": "GipsyKingsbyAndrReyes8",
+    "name": "Gipsy Kings by André Reyes",
+    "url": "https://ctxplorer.com/events/gipsy-kings-by-andre-reyes-sk-43554566",
+    "start_date": "2027-05-09",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/gipsy-kings-by-andre-reyes-sk-43554566"
+  },
+  {
+    "origen": "eventos",
+    "id": "EdithMarquezEternosEInolvidables7",
+    "name": "Edith Marquez - Eternos E Inolvidables",
+    "url": "https://ctxplorer.com/events/edith-marquez-eternos-e-inolvidables-zg-1318",
+    "start_date": "2027-05-07",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/edith-marquez-eternos-e-inolvidables-zg-1318"
   },
   {
     "origen": "eventos",
@@ -4087,6 +4057,17 @@
   },
   {
     "origen": "eventos",
+    "id": "ElMundodeFedeVigevani9",
+    "name": "El Mundo de Fede Vigevani",
+    "url": "https://ctxplorer.com/events/el-mundo-de-fede-vigevani-zg-1304",
+    "start_date": "2027-05-01",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/el-mundo-de-fede-vigevani-zg-1304"
+  },
+  {
+    "origen": "eventos",
     "id": "HENGE12",
     "name": "HENGE",
     "url": "https://ctxplorer.com/events/henge-sk-43269650",
@@ -4098,14 +4079,14 @@
   },
   {
     "origen": "eventos",
-    "id": "Slomosa6",
-    "name": "Slomosa",
-    "url": "https://ctxplorer.com/events/slomosa-sk-43556449",
-    "start_date": "2027-05-26",
-    "motivo": "ok_no_verificable",
-    "detalle": "HTTP 403 (bloquea bots, se conserva)",
-    "status": 403,
-    "url_final": "https://ctxplorer.com/events/slomosa-sk-43556449"
+    "id": "AZTECH20270523HADADANZA",
+    "name": "Hadadanza",
+    "url": "https://aztechmetal.space/evento-hadadanza-guadalajara-2027-05-23.html",
+    "start_date": "2027-05-23",
+    "motivo": "evento_pospuesto",
+    "detalle": "Texto indica pospuesto / nueva fecha",
+    "status": 200,
+    "url_final": "https://aztechmetal.space/evento-hadadanza-guadalajara-2027-05-23.html"
   },
   {
     "origen": "eventos",
@@ -4120,6 +4101,17 @@
   },
   {
     "origen": "eventos",
+    "id": "Slomosa6",
+    "name": "Slomosa",
+    "url": "https://ctxplorer.com/events/slomosa-sk-43556449",
+    "start_date": "2027-05-26",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/slomosa-sk-43556449"
+  },
+  {
+    "origen": "eventos",
     "id": "HelloSeahorse8",
     "name": "Hello Seahorse",
     "url": "https://ctxplorer.com/events/hello-seahorse-tm-_bCo-K-h",
@@ -4128,28 +4120,6 @@
     "detalle": "HTTP 403 (bloquea bots, se conserva)",
     "status": 403,
     "url_final": "https://ctxplorer.com/events/hello-seahorse-tm-_bCo-K-h"
-  },
-  {
-    "origen": "eventos",
-    "id": "MalditaVecindad6",
-    "name": "Maldita Vecindad",
-    "url": "https://ctxplorer.com/events/maldita-vecindad-zg-1209",
-    "start_date": "2027-05-28",
-    "motivo": "ok_no_verificable",
-    "detalle": "HTTP 403 (bloquea bots, se conserva)",
-    "status": 403,
-    "url_final": "https://ctxplorer.com/events/maldita-vecindad-zg-1209"
-  },
-  {
-    "origen": "eventos",
-    "id": "MonLaferte39",
-    "name": "Mon Laferte",
-    "url": "https://ctxplorer.com/events/mon-laferte-sk-43540460",
-    "start_date": "2027-05-29",
-    "motivo": "ok_no_verificable",
-    "detalle": "HTTP 403 (bloquea bots, se conserva)",
-    "status": 403,
-    "url_final": "https://ctxplorer.com/events/mon-laferte-sk-43540460"
   },
   {
     "origen": "eventos",
@@ -4164,25 +4134,25 @@
   },
   {
     "origen": "eventos",
-    "id": "MonLaferte46",
+    "id": "MonLaferte39",
     "name": "Mon Laferte",
-    "url": "https://ctxplorer.com/events/mon-laferte-tm-_pUD06_8",
+    "url": "https://ctxplorer.com/events/mon-laferte-sk-43540460",
     "start_date": "2027-05-29",
     "motivo": "ok_no_verificable",
     "detalle": "HTTP 403 (bloquea bots, se conserva)",
     "status": 403,
-    "url_final": "https://ctxplorer.com/events/mon-laferte-tm-_pUD06_8"
+    "url_final": "https://ctxplorer.com/events/mon-laferte-sk-43540460"
   },
   {
     "origen": "eventos",
-    "id": "Zurdok5",
-    "name": "Zurdok",
-    "url": "https://ctxplorer.com/events/zurdok-tm-_9NIJpcm",
-    "start_date": "2027-06-05",
+    "id": "MalditaVecindad6",
+    "name": "Maldita Vecindad",
+    "url": "https://ctxplorer.com/events/maldita-vecindad-zg-1209",
+    "start_date": "2027-05-28",
     "motivo": "ok_no_verificable",
     "detalle": "HTTP 403 (bloquea bots, se conserva)",
     "status": 403,
-    "url_final": "https://ctxplorer.com/events/zurdok-tm-_9NIJpcm"
+    "url_final": "https://ctxplorer.com/events/maldita-vecindad-zg-1209"
   },
   {
     "origen": "eventos",
@@ -4208,6 +4178,28 @@
   },
   {
     "origen": "eventos",
+    "id": "Zurdok5",
+    "name": "Zurdok",
+    "url": "https://ctxplorer.com/events/zurdok-tm-_9NIJpcm",
+    "start_date": "2027-06-05",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/zurdok-tm-_9NIJpcm"
+  },
+  {
+    "origen": "eventos",
+    "id": "MonLaferte46",
+    "name": "Mon Laferte",
+    "url": "https://ctxplorer.com/events/mon-laferte-tm-_pUD06_8",
+    "start_date": "2027-05-29",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/mon-laferte-tm-_pUD06_8"
+  },
+  {
+    "origen": "eventos",
     "id": "Lasso15",
     "name": "Lasso",
     "url": "https://ctxplorer.com/events/lasso-tm-_9kbmMuD",
@@ -4216,17 +4208,6 @@
     "detalle": "HTTP 403 (bloquea bots, se conserva)",
     "status": 403,
     "url_final": "https://ctxplorer.com/events/lasso-tm-_9kbmMuD"
-  },
-  {
-    "origen": "eventos",
-    "id": "PequeosMusical5",
-    "name": "Pequeños Musical",
-    "url": "https://ctxplorer.com/events/pequenos-musical-zg-1411",
-    "start_date": "2027-06-26",
-    "motivo": "ok_no_verificable",
-    "detalle": "HTTP 403 (bloquea bots, se conserva)",
-    "status": 403,
-    "url_final": "https://ctxplorer.com/events/pequenos-musical-zg-1411"
   },
   {
     "origen": "eventos",
@@ -4252,14 +4233,14 @@
   },
   {
     "origen": "eventos",
-    "id": "AZTECH20270815GOTHMINISTER",
-    "name": "Gothminister",
-    "url": "https://aztechmetal.space/evento-gothminister-guadalajara-2027-08-15.html",
-    "start_date": "2027-08-15",
-    "motivo": "evento_pospuesto",
-    "detalle": "Texto indica pospuesto / nueva fecha",
-    "status": 200,
-    "url_final": "https://aztechmetal.space/evento-gothminister-guadalajara-2027-08-15.html"
+    "id": "PequeosMusical5",
+    "name": "Pequeños Musical",
+    "url": "https://ctxplorer.com/events/pequenos-musical-zg-1411",
+    "start_date": "2027-06-26",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/pequenos-musical-zg-1411"
   },
   {
     "origen": "eventos",
@@ -4274,6 +4255,17 @@
   },
   {
     "origen": "eventos",
+    "id": "AZTECH20270815GOTHMINISTER",
+    "name": "Gothminister",
+    "url": "https://aztechmetal.space/evento-gothminister-guadalajara-2027-08-15.html",
+    "start_date": "2027-08-15",
+    "motivo": "evento_pospuesto",
+    "detalle": "Texto indica pospuesto / nueva fecha",
+    "status": 200,
+    "url_final": "https://aztechmetal.space/evento-gothminister-guadalajara-2027-08-15.html"
+  },
+  {
+    "origen": "eventos",
     "id": "Scorpions16",
     "name": "Scorpions",
     "url": "https://ctxplorer.com/events/scorpions-tm-GkS0hmjW",
@@ -4282,6 +4274,17 @@
     "detalle": "HTTP 403 (bloquea bots, se conserva)",
     "status": 403,
     "url_final": "https://ctxplorer.com/events/scorpions-tm-GkS0hmjW"
+  },
+  {
+    "origen": "eventos",
+    "id": "ElasMedina8",
+    "name": "Elías Medina",
+    "url": "https://ctxplorer.com/events/elias-medina-sk-43525580",
+    "start_date": "2027-08-21",
+    "motivo": "ok_no_verificable",
+    "detalle": "HTTP 403 (bloquea bots, se conserva)",
+    "status": 403,
+    "url_final": "https://ctxplorer.com/events/elias-medina-sk-43525580"
   },
   {
     "origen": "eventos",
@@ -4304,17 +4307,6 @@
     "detalle": "HTTP 403 (bloquea bots, se conserva)",
     "status": 403,
     "url_final": "https://ctxplorer.com/events/alex-ubago-sk-43550192"
-  },
-  {
-    "origen": "eventos",
-    "id": "ElasMedina8",
-    "name": "Elías Medina",
-    "url": "https://ctxplorer.com/events/elias-medina-sk-43525580",
-    "start_date": "2027-08-21",
-    "motivo": "ok_no_verificable",
-    "detalle": "HTTP 403 (bloquea bots, se conserva)",
-    "status": 403,
-    "url_final": "https://ctxplorer.com/events/elias-medina-sk-43525580"
   },
   {
     "origen": "eventos",

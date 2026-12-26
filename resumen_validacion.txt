@@ -1,18 +1,18 @@
 ==========================================================================
         RESUMEN DE VALIDACIÓN DE EVENTOS v2 – PARA CINTIA
 ==========================================================================
-Fecha del reporte: 25/12/2026 a las 19:14:34
-Fecha de corte (hoy): 25/12/2026
+Fecha del reporte: 26/12/2026 a las 17:57:47
+Fecha de corte (hoy): 26/12/2026
 Supervisora: Cintia
 ==========================================================================
   TOTALES
 ==========================================================================
-  eventos: antes 533 -> después 150 (eliminados 371, duplicados 12, sin fecha en cuarentena 0, sin coords 0)
+  eventos: antes 533 -> después 148 (eliminados 373, duplicados 12, sin fecha en cuarentena 0, sin coords 0)
 ==========================================================================
   COMPARATIVA CON LA ÚLTIMA VALIDACIÓN
 ==========================================================================
-  Corrida anterior: 2026-12-24T19:27:35
-  main: nuevos 0 | desaparecidos 3 | mantenidos 150
+  Corrida anterior: 2026-12-25T19:14:34
+  main: nuevos 0 | desaparecidos 2 | mantenidos 148
 ==========================================================================
   EVENTOS NUEVOS DESDE LA ÚLTIMA VALIDACIÓN
 ==========================================================================
@@ -20,7 +20,7 @@ Supervisora: Cintia
 ==========================================================================
   ELIMINADOS POR MOTIVO (main)
 ==========================================================================
-  • fecha_pasada: 371
+  • fecha_pasada: 373
   Duplicados eliminados (se conserva el más completo):
   • Avatar en Guadalajara — 22/01/2027 (nombre_similar_1.00_misma_fecha; se conserva Avatar13)
   • Canticuénticos — 09/01/2027 (misma_url_y_fecha; se conserva Canticuenticos1)
@@ -34,7 +34,7 @@ Supervisora: Cintia
   • El fantasma de la ópera — 20/02/2027 (misma_url_y_fecha; se conserva Elfantasmadelapera)
   • El invencible verano de Liliana — 13/02/2027 (misma_url_y_fecha; se conserva ElinvencibleveranodeLiliana)
   • Zurdok — Gira 2027 — 05/06/2027 (mismo_nombre_fecha_venue; se conserva Zurdok5)
-  👀 Para revisar (403/5xx/timeout, se conservaron): 122 (ver eventos_revision.json)
+  👀 Para revisar (403/5xx/timeout, se conservaron): 120 (ver eventos_revision.json)
 ==========================================================================
   Fin del reporte. Generado por validar_eventos_v2.py
 ==========================================================================
