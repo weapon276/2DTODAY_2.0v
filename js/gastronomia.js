@@ -1,10 +1,14 @@
-/* Gastronomía 2DTODAY: restaurantes y rutas de comida.
+/* Gastronomía 2DTODAY: restaurantes y Gastronomía.
    Fuentes: ../rutas-de-comida.json y los lugares de comida de
    ../publicidad.json. Si todavía no hay lugares se muestra un estado vacío
    neutro; nunca se inventan restaurantes, precios, horarios ni reseñas.
    Las reseñas y calificaciones van al Worker compartido de 2DTODAY y,
    si no responde, quedan guardadas para mostrarse aquí (localStorage). */
 import { fetchLibertyStyle, to2dtodayStyle } from "./map-style.js";
+import { detectFestiveTheme, applyFestiveTheme, getCurrentFestiveTheme } from "./festivos.js"; // v28
+import { iniciarActualizacionApp } from "./actualizacion.js"; // v28
+applyFestiveTheme(detectFestiveTheme());
+iniciarActualizacionApp(new URL("../sw.js", import.meta.url).href);
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const imgSegura=u=>(u&&/^https?:\/\//.test(u)&&!/instagram|cdninstagram|fbcdn\.net/.test(u))?u:"";
@@ -14,7 +18,7 @@ const RESENAS_KEY_ANTERIOR='2dtoday_resenas_borrador_v1';
 let lugares=[],map=null,calificacion=0;
 
 /* Inicio de loadJson */
-async function loadJson(name){try{const r=await fetch('../'+name,{cache:'no-store'});return r.ok?await r.json():[]}catch{return[]}}
+async function loadJson(name){try{const r=await fetch('../'+name,{cache:'no-cache'});return r.ok?await r.json():[]}catch{return[]}}
 /* Fin de loadJson */
 const esGastro=x=>/comida|restaurante|taquer|birrier|cantina|gastronom|pizza|hamburgues|mariscos|caf[eé]|cocina|tortas|bar\b/i
   .test(`${x.category||''} ${x.categoryLabel||''} ${x.name||''} ${x.summary||''} ${x.cuisine||x.cocina||''}`);
@@ -118,7 +122,7 @@ async function pintarMapa(l){
   try{
     if(map){map.remove();map=null;}
     const base=await fetchLibertyStyle();
-    map=new maplibregl.Map({container:'gastroMap',style:to2dtodayStyle(base),center:[l.lng,l.lat],zoom:15,attributionControl:true});
+    map=new maplibregl.Map({container:'gastroMap',style:to2dtodayStyle(base, getCurrentFestiveTheme()),center:[l.lng,l.lat],zoom:15,attributionControl:true});
     map.addControl(new maplibregl.NavigationControl(),'top-left');
     const d=document.createElement('div');d.className='gastro-pin';d.innerHTML='<span class="ms">restaurant</span>';d.title=l.name;
     new maplibregl.Marker({element:d}).setLngLat([l.lng,l.lat]).addTo(map);

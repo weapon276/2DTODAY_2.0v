@@ -1,10 +1,10 @@
-// sw.js — Service Worker de 2DTODAY (v26).
+// sw.js — Service Worker de 2DTODAY (v28).
 //
 // Estrategias de caché:
 //  - JSON de datos (eventos, lugares, carreras, bazares, publicidad,
 //    escapadas, rutas-de-comida, ciudades, espacios-publicitarios y
 //    cualquier otro .json de datos del mismo origen): NETWORK-FIRST con
-//    cache:'no-store'. Actualizar un JSON en el servidor se refleja en
+//    revalidación ETag. Actualizar un JSON en el servidor se refleja en
 //    la siguiente carga/recarga de datos SIN cerrar ni reabrir la PWA.
 //    La copia en caché solo es respaldo si no hay red (o hay error 5xx).
 //  - Shell de la app (HTML/CSS/JS/fuentes/manifest): precache en install
@@ -25,7 +25,7 @@
 //    postMessage { type: 'OPEN_EVENT', eventId } en vez de recargar.
 
 /* Inicio de constantes del Service Worker */
-const CACHE_VERSION = "v26";
+const CACHE_VERSION = "v28";
 const CACHE_NAME = `2dtoday-${CACHE_VERSION}`;
 
 // Shell de la app: lo mínimo para abrir 2DTODAY sin conexión.
@@ -53,6 +53,9 @@ const SHELL = [
   "js/gastronomia.js",
   "js/asistente.js", // v24: asistente de ayuda sin IA
   "js/amenidades.js", // v25: qué tiene cada lugar
+  "js/tours.js", // v27: tours gratis/pagados de tour.json
+  "js/escalabilidad.js", // v28: índices/clusters/paginación
+  "js/actualizacion.js", // v28: modal de nueva versión
   "js/detalle.js", // v20: plantilla única de ficha, sin carpetas por evento
   "logo.png",
   "icon-192.png",
@@ -71,6 +74,7 @@ const JSON_DATOS = new Set([
   "bazares.json",
   "publicidad.json",
   "escapadas.json",
+  "tour.json", // v28: tours de Escapaditas, network-first igual que los demás
   "rutas-de-comida.json",
   "ciudades.json",
   "espacios-publicitarios.json",
@@ -140,10 +144,17 @@ async function guardarEnCache(cache, req, resp) {
 async function responderJsonDeDatos(req) {
   const cache = await caches.open(CACHE_NAME);
   try {
-    const resp = await fetch(req.url, {
-      cache: "no-store",
+    const resp = await fetch(req, {
+      cache: "no-cache", // revalida con ETag; 304 no baja el JSON otra vez
       credentials: "same-origin",
     });
+    if (resp.status === 304) {
+      const respaldo = await cache.match(req, { ignoreSearch: true });
+      if (respaldo) return respaldo;
+      const fresco = await fetch(req.url, { cache: "no-store", credentials: "same-origin" });
+      await guardarEnCache(cache, req, fresco);
+      return fresco;
+    }
     if (resp.status === 200) {
       await guardarEnCache(cache, req, resp);
       return resp;
@@ -234,7 +245,8 @@ self.addEventListener("install", (event) => {
           }
         })
       );
-      await self.skipWaiting();
+      // v28: NO skipWaiting automático. La versión nueva queda en
+      // espera y la app muestra el modal Actualizar ahora / Ahora no.
     })()
   );
 });

@@ -89,3 +89,16 @@ body.sidebar-open .asistente-panel{left:416px}
 .asistente-acciones button.asistente-plan-btn{border:none;font:inherit;cursor:pointer}
 .asistente-panel .ms,.asistente-zona .ms{font-family:'Material Symbols Rounded';font-variation-settings:'FILL' 1;line-height:1}
 /* Fin de badges e icono pin en tarjetas del asistente (v26) */
+
+/* Inicio de GoyGo simple y festivo (v28) */
+.asistente-burbuja{background:linear-gradient(135deg,var(--festive-primary,#1D6A5E),var(--festive-accent,#2979FF));width:64px;height:64px}
+.asistente-header{background:linear-gradient(120deg,var(--festive-primary,#1D6A5E),var(--festive-accent,#145247))}
+.asistente-chip{min-height:46px;padding:11px 16px;font-size:14px;border-color:var(--festive-primary,#1D6A5E);color:var(--festive-primary,#145247)}
+.asistente-chip.destacado,.asistente-plan-btn{background:linear-gradient(120deg,var(--festive-accent,#E91E63),var(--festive-secondary,#F5B027))}
+.asistente-msg{font-size:15px}
+.asistente-msg-usuario,.asistente-enviar{background:var(--festive-primary,#1D6A5E)}
+.asistente-resultado{padding:12px}
+.asistente-resultado-texto b{font-size:15px}
+.asistente-resultado-texto small{font-size:12.5px;white-space:normal}
+@media(max-width:767px){.asistente-burbuja{width:60px;height:60px}.asistente-chip{min-height:48px}}
+/* Fin de GoyGo simple y festivo (v28) */

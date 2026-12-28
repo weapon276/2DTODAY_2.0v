@@ -152,7 +152,7 @@ function limpiarNulosEstilo(estilo) {
 
 /* Transforma el estilo liberty en el estilo claro "2DTODAY". */
 /* Inicio de to2dtodayStyle */
-export function to2dtodayStyle(base) {
+export function to2dtodayStyle(base, temaFestivo = null) {
   const s = JSON.parse(JSON.stringify(base));
   s.name = "2DTODAY";
   for (const l of s.layers) {
@@ -213,14 +213,29 @@ export function to2dtodayStyle(base) {
       default: break;
     }
   }
+  /* Inicio de acentos festivos del mapa (v28) */
+  if (temaFestivo && temaFestivo.id !== 'default' && temaFestivo.colors) {
+    const c = temaFestivo.colors;
+    for (const l of s.layers) {
+      if (l.id === 'water') paint(l, { 'fill-color': c.map?.water || '#E3F2FD' });
+      if (l.id === 'park') paint(l, { 'fill-color': c.map?.park || '#B2F2BB' });
+      if (/road_(motorway|trunk_primary)_casing|bridge_(motorway|trunk_primary)_casing/.test(l.id))
+        paint(l, { 'line-color': c.accent });
+      if (l.id === 'boundary_2') paint(l, { 'line-color': c.primary });
+      if (l.id === 'boundary_3') paint(l, { 'line-color': c.accent });
+      if (['label_city','label_city_capital','label_state'].includes(l.id))
+        paint(l, { 'text-color': c.primary });
+    }
+  }
+  /* Fin de acentos festivos del mapa (v28) */
   return limpiarNulosEstilo(s);
 }
 /* Fin de to2dtodayStyle */
 
 /* Versión oscura propia, con las variables dark originales. */
 /* Inicio de to2dtodayDarkStyle */
-export function to2dtodayDarkStyle(base) {
-  const s = to2dtodayStyle(base);
+export function to2dtodayDarkStyle(base, temaFestivo = null) {
+  const s = to2dtodayStyle(base, temaFestivo);
   s.name = "2DTODAY oscuro";
   for (const l of s.layers) {
     switch (l.id) {

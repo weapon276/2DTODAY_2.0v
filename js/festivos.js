@@ -265,8 +265,8 @@ export function getNthWeekdayOfMonth(year, month, weekday, nth) {
  * 6=Julio, 7=Agosto, 8=Septiembre, 9=Octubre, 10=Noviembre, 11=Diciembre
  */
 /* Inicio de detectFestiveTheme */
-export function detectFestiveTheme() {
-  const now = new Date();
+export function detectFestiveTheme(fecha = new Date()) {
+  const now = fecha instanceof Date ? fecha : new Date(fecha);
   const year = now.getFullYear();
   const month = now.getMonth(); // 0-indexado
   const date = now.getDate();
@@ -343,6 +343,13 @@ export function applyFestiveTheme(theme) {
   html.style.setProperty('--festive-splash-to', colors.splashTo);
   html.style.setProperty('--festive-primary', colors.primary);
   html.style.setProperty('--festive-accent', colors.accent);
+  html.style.setProperty('--festive-secondary', colors.splashTo || colors.accent);
+  html.style.setProperty('--festive-soft', colors.map?.park || colors.splashTo || '#FDFBF7');
+  html.style.setProperty('--festive-map-water', colors.map?.water || '#E3F2FD');
+  html.style.setProperty('--festive-map-park', colors.map?.park || '#B2F2BB');
+  html.style.setProperty('--festive-map-road', colors.map?.highway || colors.accent);
+  const metaTema = document.querySelector('meta[name="theme-color"]');
+  if (metaTema) metaTema.setAttribute('content', theme.id === 'default' ? '#1D6A5E' : colors.primary);
 
   if (theme.id !== 'default') html.classList.add('festive-active');
   else html.classList.remove('festive-active');

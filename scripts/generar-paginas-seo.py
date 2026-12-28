@@ -47,7 +47,7 @@ RESERVADOS = {
     "eventos", "lugares", "api", "legal", "acerca-de", "contacto",
     "aviso-de-privacidad", "terminos-y-condiciones", "aviso-legal",
     "politica-de-cookies", "index", "manifest", "sw", "robots", "sitemap",
-    "ads", "carreras", "publicidad", "escapadas", "rutas-de-comida",
+    "ads", "carreras", "publicidad", "escapadas", "rutas-de-comida", "tour", "tours",
     "gastronomia", "cuenta", "hoteles", "js", "styles", "scripts", "cloudflare",
     "data", "public", "logo", "icon-192", "icon-512", "vercel", "package",
     "server", "iniciar", "readme", "resumen-v2",
@@ -64,7 +64,7 @@ ICONOS = {
     "dance": "music_note",
     "theatre": "theater_comedy", "bazar": "storefront",
     "carrera": "directions_run", "ruta-de-comida": "restaurant",
-    "escapada": "explore", "events": "event", "festival": "celebration",
+    "escapada": "explore", "tour": "tour", "events": "event", "festival": "celebration",
     "church": "church", "zoo": "pets",
 }
 # v22: Boliches con SVG propio (la ligadura de fuente se veía como texto).
@@ -83,7 +83,7 @@ COLORES_CATEGORIA = {
     "amusement_park": "#801459", "bowling_alley": "#228b22",
     "dance": "#f7b2dc", "parade": "#9d6306", "circus": "#cca300",
     "events_venue": "#0891B2", "carreras": "#DC2626",
-    "rutas_comida": "#EA580C", "bazar": "#B45309",
+    "rutas_comida": "#EA580C", "bazar": "#B45309", "tour": "#10B981",
 }
 
 
@@ -221,7 +221,8 @@ def construir_indice(datos):
             registrar(lugar, "lugar", slugify(lugar.get("name")))
     for clave, tipo in [("carreras", "carrera"), ("bazares", "bazar"),
                         ("publicidad", "publicidad"),
-                        ("escapadas", "escapada"), ("rutasComida", "ruta")]:
+                        ("escapadas", "escapada"), ("rutasComida", "ruta"),
+                        ("tours", "tour")]:
         for item in datos[clave]:
             if isinstance(item, dict):
                 registrar(item, tipo, sanitizar_id(item.get("id")))
@@ -339,6 +340,24 @@ def pagina_hub(titulo, descripcion, canonica, cuerpo, items_ld):
 """
 
 
+def etiqueta_precio(item):
+    """v27: price 0 o "gratis" = Gratis; monto = $X MXN; "" = sin publicar."""
+    precio = item.get("price")
+    if precio == 0:
+        return "Gratis"
+    t = texto(precio).lower()
+    if t in ("gratis", "gratuito", "gratuita", "entrada libre", "sin costo", "0"):
+        return "Gratis"
+    if not t:
+        return "Precio sin publicar"
+    numero = re.sub(r"[^0-9.,-]", "", t).replace(",", "")
+    try:
+        valor = float(numero)
+    except ValueError:
+        return texto(precio)
+    return f"${valor:,.0f} MXN" if valor == int(valor) else f"${valor:,.2f} MXN"
+
+
 def tarjeta(info):
     """Tarjeta imagen 3; enlace a la plantilla única evento/?id=<id>."""
     item = info["item"]
@@ -349,8 +368,11 @@ def tarjeta(info):
     chip = " · ".join(x for x in (fecha_corta(fecha) if fecha else "",
                                   hora_valida(item.get("start_time"))) if x)
     if not chip:
+        dias = item.get("days") or item.get("dias") or []
         chip = texto(item.get("horario")) or ", ".join(
-            texto(d) for d in (item.get("dias") or []) if texto(d))
+            texto(d) for d in dias if texto(d))
+        if chip and hora_valida(item.get("start_time")):
+            chip += " · " + hora_valida(item.get("start_time"))
     media = (f'<img src="{html.escape(imagen, quote=True)}" '
              f'alt="{html.escape(nombre, quote=True)}" loading="lazy" decoding="async">'
              if imagen else
@@ -370,7 +392,7 @@ def tarjeta(info):
 <p>{icono_html(item.get("category"), item.get("color"))} <span class="chip">{html.escape(texto(item.get("categoryLabel") or item.get("categoriaLabel")) or "Evento")}</span> {marcas}</p>
 <h3><a href="{html.escape(enlace, quote=True)}">{html.escape(nombre)}</a></h3>
 <ul class="datos-lista">{''.join(f'<li>{html.escape(d)}</li>' for d in datos)}</ul>
-<p class="precio">{html.escape(texto(item.get("price")) or "Precio sin publicar")}</p>
+<p class="precio">{html.escape(etiqueta_precio(item))}</p>
 <p><a class="ver-mas" href="{html.escape(enlace, quote=True)}">Ver más →</a></p>
 </div>
 </article>"""
@@ -464,6 +486,7 @@ def main():
         "bazares": leer_json("bazares.json"),
         "publicidad": leer_json("publicidad.json"),
         "escapadas": leer_json("escapadas.json"),
+        "tours": leer_json("tour.json"),
         "rutasComida": leer_json("rutas-de-comida.json"),
     }
     try:

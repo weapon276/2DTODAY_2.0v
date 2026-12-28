@@ -98,3 +98,10 @@ select{width:100%;margin-top:7px;padding:13px;border:1px solid #D4D4D8;border-ra
 .btn-terminado:hover{background:#D1FAE5}
 @media(max-width:560px){.top-nav{justify-content:flex-start}.anunciate-negocio{justify-content:center;text-align:center}}
 /* Fin de estilos v19 compartidos */
+
+/* Inicio de tema festivo temporal (v28) */
+html.festive-active .pd-header,html.festive-active .gastro-header{background:linear-gradient(120deg,color-mix(in srgb,var(--festive-primary) 14%,#fff),#fff)}
+html.festive-active .nav .primary,html.festive-active .btn-primary,html.festive-active button.primary{background:var(--festive-accent);border-color:var(--festive-accent);color:#fff}
+html.festive-active .eyebrow,html.festive-active .nav-rosa{color:var(--festive-accent)!important}
+html.festive-active .selected{border-color:var(--festive-primary)!important;background:color-mix(in srgb,var(--festive-primary) 12%,#fff)!important}
+/* Fin de tema festivo temporal (v28) */

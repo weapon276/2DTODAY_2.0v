@@ -10,6 +10,7 @@
 
 import { htmlAmenidades } from "./amenidades.js"; // v25: qué tiene el lugar
 import { catOf, iconoPinCategoriaHTML } from "./categorias.js"; // v26: mismo icono del pin en la ficha
+import { etiquetaPrecioTour, precioTourValor, diasTour } from "./tours.js"; // v27: tour.json gratis/pagado
 
 export const BASE_CANONICA = "https://www.2dtoday.com.mx";
 
@@ -22,7 +23,7 @@ export const RESERVADOS = new Set([
   "eventos", "lugares", "api", "legal", "acerca-de", "contacto",
   "aviso-de-privacidad", "terminos-y-condiciones", "aviso-legal",
   "politica-de-cookies", "index", "manifest", "sw", "robots", "sitemap",
-  "ads", "carreras", "publicidad", "escapadas", "rutas-de-comida",
+  "ads", "carreras", "publicidad", "escapadas", "rutas-de-comida", "tour", "tours",
   "gastronomia", "cuenta", "hoteles", "js", "styles", "scripts", "cloudflare", "data",
   "public", "logo", "icon-192", "icon-512", "vercel", "package", "server",
   "iniciar", "readme", "resumen-v2",
@@ -139,6 +140,8 @@ export function construirIndice(datos = {}) {
   for (const p of datos.publicidad || []) registrar(p, "publicidad", "Página del anuncio", sanitizarId(p?.id));
   for (const e of datos.escapadas || []) registrar(e, "escapada", "Página de la escapada", sanitizarId(e?.id));
   for (const r of datos.rutasComida || datos["rutas-de-comida"] || []) registrar(r, "ruta", "Página de la ruta", sanitizarId(r?.id));
+  // v27: tours al final, para no mover ningún urlId ya compartido.
+  for (const t of datos.tours || datos.tour || []) registrar(t, "tour", "Página del tour", sanitizarId(t?.id));
   return { indice, porObjeto };
 }
 /* Fin de construirIndice */
@@ -215,6 +218,7 @@ function bloqueNegocio(item) {
       if (v) filas.push([nombresDia[clave] || clave, v]);
     }
   }
+  if (texto(item.contact)) filas.push(["Contacto", texto(item.contact)]);
   const telefono = texto(item.telefono || item.phone);
   if (telefono) filas.push(["Teléfono", `<a href="tel:${esc(telefono.replace(/[^+0-9]/g, ""))}">${esc(telefono)}</a>`, true]);
   const whatsapp = texto(item.whatsapp);
@@ -408,6 +412,7 @@ export function tarjetaHtml(info, enlaceDetalle) {
   const fecha = fechaEs(item.start_date);
   const hora = horaValida(item.start_time);
   const chip = [fecha, hora].filter(Boolean).join(" · ") || texto(item.horario)
+    || (Array.isArray(item.days) && item.days.length ? `${item.days.map(texto).filter(Boolean).join(", ")}${hora ? ` · ${hora}` : ""}` : "")
     || (Array.isArray(item.dias) ? item.dias.map(texto).filter(Boolean).join(", ") : "");
   const media = imagen
     ? `<img src="${esc(imagen)}" alt="${esc(nombre)}" loading="lazy" decoding="async">`
@@ -416,7 +421,7 @@ export function tarjetaHtml(info, enlaceDetalle) {
     texto(item.categoryLabel || item.categoriaLabel)].filter(Boolean);
   if (texto(item.start_street) && texto(item.end_street))
     datos.push(`De ${texto(item.start_street)} a ${texto(item.end_street)}`);
-  const precio = texto(item.price) || "Precio sin publicar";
+  const precio = etiquetaPrecioTour(item); // v27: price 0 = Gratis
   const marcas = `${item.demo ? '<span class="chip demo">DEMO</span> ' : ""}${item.is_sponsored ? '<span class="chip">Patrocinado</span> ' : ""}`;
   return `<article class="card">
 <div class="card-media">${media}${chip ? `<span class="chip horario">${esc(chip)}</span>` : ""}</div>
@@ -437,7 +442,7 @@ function jsonLdDe(info, canonica, descripcion) {
   const nombre = texto(item.name);
   const ciudad = texto(item.venue_city || item.ciudad) || "Guadalajara";
   const sede = texto(item.venue_name) || nombre;
-  const tipo = { evento: "Event", carrera: "SportsEvent", bazar: "Event", lugar: "TouristAttraction", escapada: "TouristTrip", ruta: "ItemList", publicidad: "WebPage" }[info.tipo] || "WebPage";
+  const tipo = { evento: "Event", carrera: "SportsEvent", bazar: "Event", lugar: "TouristAttraction", escapada: "TouristTrip", tour: "TouristTrip", ruta: "ItemList", publicidad: "WebPage" }[info.tipo] || "WebPage";
   const datos = { "@context": "https://schema.org", "@type": tipo, name: nombre, description: truncar(descripcion, 150), url: canonica };
   const fecha = /^\d{4}-\d{2}-\d{2}/.test(String(item.start_date || "")) ? String(item.start_date).slice(0, 10) : "";
   const hora = horaValida(item.start_time);
@@ -453,6 +458,8 @@ function jsonLdDe(info, canonica, descripcion) {
     const geo = { "@type": "GeoCoordinates", latitude: lat, longitude: lng };
     if (datos.location) datos.location.geo = geo; else datos.geo = geo;
   }
+  const precioValor = precioTourValor(item);
+  if (precioValor !== null) datos.offers = { "@type": "Offer", price: precioValor, priceCurrency: "MXN" };
   const imagen = imagenSegura(item.image_url);
   if (imagen) datos.image = imagen;
   const fuente = urlSegura(item.url);
@@ -489,7 +496,17 @@ export function renderDetalle(info, opciones = {}) {
   if (texto(item.zona)) filas.push(["Zona", texto(item.zona)]);
   if (texto(item.start_street)) filas.push(["Desde", texto(item.start_street)]);
   if (texto(item.end_street)) filas.push(["Hasta", texto(item.end_street)]);
-  if (texto(item.price)) filas.push(["Precio", texto(item.price)]);
+  if (info.tipo === "tour" || texto(item.category).toLowerCase() === "tour") {
+    const destino = [texto(item.destination_city), texto(item.destination_state)].filter(Boolean).join(", ");
+    if (destino) filas.push(["Destino", destino]);
+    if (diasTour(item).length) filas.push(["Días de salida", (item.days || []).map(texto).filter(Boolean).join(", ")]);
+    const horarioTour = [horaValida(item.start_time), horaValida(item.end_time)].filter(Boolean).join("–");
+    if (horarioTour) filas.push(["Horario", horarioTour]);
+    if (texto(item.duration)) filas.push(["Duración", texto(item.duration)]);
+    filas.push(["Precio", etiquetaPrecioTour(item)]);
+  } else if (item.price !== undefined && item.price !== null && texto(item.price)) {
+    filas.push(["Precio", etiquetaPrecioTour(item)]);
+  } else if (precioTourValor(item) === 0) filas.push(["Precio", "Gratis"]);
   const dl = filas.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("");
 
   let extra = "";

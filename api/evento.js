@@ -18,6 +18,7 @@ const ARCHIVOS = {
   bazares: "bazares.json",
   publicidad: "publicidad.json",
   escapadas: "escapadas.json",
+  tours: "tour.json", // v27
   rutasComida: "rutas-de-comida.json",
   espacios: "espacios-publicitarios.json",
 };
@@ -79,6 +80,7 @@ export default async function handler(req, res) {
   /* Caché de borde: la ficha se sirve rápido y se refresca sola cuando
      el JSON cambia (revalidación en segundo plano). */
   res.setHeader("Cache-Control", "public, max-age=0, s-maxage=300, stale-while-revalidate=86400");
+  res.setHeader("CDN-Cache-Control", "public, s-maxage=300, stale-while-revalidate=86400");
   const html = renderDetalle(info, {
     raiz: "/",
     enlaceDetalle: (urlId) => `/${urlId}/`,

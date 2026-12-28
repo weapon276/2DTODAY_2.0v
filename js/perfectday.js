@@ -2,7 +2,12 @@
 import { textoAmenidades, tieneAmenidad } from "./amenidades.js"; // v25: qué tiene el lugar
 import { iniciarAsistente, abrirAsistente } from "./asistente.js"; // v26: asistente conectado
 import { CLOUDFLARE_PUSH_URL } from "./push-client.js"; // v26: base del Worker para actividad
+import { esTourActivo, esTourGratis, precioTourValor, tourCaeEnFechas } from "./tours.js"; // v27: tour.json
 import { fetchLibertyStyle, to2dtodayStyle } from "./map-style.js";
+import { detectFestiveTheme, applyFestiveTheme, getCurrentFestiveTheme } from "./festivos.js"; // v28
+import { iniciarActualizacionApp } from "./actualizacion.js"; // v28
+applyFestiveTheme(detectFestiveTheme());
+iniciarActualizacionApp(new URL("../sw.js", import.meta.url).href);
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const imgSegura=u=>(u&&/^https?:\/\//.test(u)&&!/instagram|cdninstagram|fbcdn\.net/.test(u))?u:"";
@@ -141,7 +146,7 @@ function aplicarPrefillAsistente(paramsOverride=null){
   if(hash.includes('=')&&!hash.startsWith('g='))new URLSearchParams(hash).forEach((v,k)=>{if(!params.has(k))params.set(k,v);});
  }
  const sinAcentos=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
- const aliasInteres={musica:'musica',conciertos:'musica',comida:'gastronomia',gastronomia:'gastronomia',comer:'gastronomia',arte:'arte',cultura:'arte',teatro:'teatro',theatre:'teatro',noche:'noche',deportes:'deportes',carreras:'deportes',unidad_deportiva:'deportes',bowling_alley:'deportes',festivales:'festivales',festival:'festivales',bazar:'festivales',aire:'aire','aire-libre':'aire',park:'aire',historia:'historia',museum:'arte',monument:'historia',art_gallery:'arte',library:'arte',cine:'cine',movie_theater:'cine',familiar:'familiar',familia:'familiar',gratis:'gratis'};
+ const aliasInteres={musica:'musica',conciertos:'musica',comida:'gastronomia',gastronomia:'gastronomia',comer:'gastronomia',arte:'arte',cultura:'arte',teatro:'teatro',theatre:'teatro',noche:'noche',deportes:'deportes',carreras:'deportes',unidad_deportiva:'deportes',bowling_alley:'deportes',festivales:'festivales',festival:'festivales',bazar:'festivales',escapadas:'aire',tour:'aire',aire:'aire','aire-libre':'aire',park:'aire',historia:'historia',museum:'arte',monument:'historia',art_gallery:'arte',library:'arte',cine:'cine',movie_theater:'cine',familiar:'familiar',familia:'familiar',gratis:'gratis'};
  const interes=params.get('interes')||params.get('intereses')||params.get('gusto');
  if(interes)interes.split(/[,|]/).forEach(crudo=>{
   const clave=aliasInteres[sinAcentos(crudo).replace(/\s+/g,'-')];
@@ -240,10 +245,11 @@ $('#useLocation').onclick=()=>{if(!navigator.geolocation)return $('#locationMsg'
  },()=>$('#locationMsg').textContent='No se pudo obtener tu ubicación. Elige tu destino.');};
 
 /* Inicio de loadJson */
-async function loadJson(name){try{const r=await fetch('../'+name,{cache:'no-store'});return r.ok?await r.json():[]}catch{return[]}}
+async function loadJson(name){try{const r=await fetch('../'+name,{cache:'no-cache'});return r.ok?await r.json():[]}catch{return[]}}
 /* Fin de loadJson */
 /* Inicio de priceOf */
 function priceOf(item){
+ if(item._esTour||item.category==='tour')return precioTourValor(item); // v27: 0 = gratis
  if(Number.isFinite(+item.price)&&String(item.price).trim()!=='')return +item.price;
  const m=String(item.summary||'').match(/\$\s?([\d,]+(?:\.\d+)?)\s*(?:MXN|pesos)?/i);return m?+m[1].replace(/,/g,''):null;
 }
@@ -263,7 +269,7 @@ function norm(item,source){return {...item,source,...coordenadasValidasPerfectDa
 /* Inicio de hav */
 function hav(a,b){const R=6371,r=x=>x*Math.PI/180;const dLa=r(b.lat-a.lat),dLo=r(b.lng-a.lng);const h=Math.sin(dLa/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(h));}
 /* Fin de hav */
-const tasteRules={musica:['concierto','música','musica','festival'],gastronomia:['comida','restaurante','taquer','birrier','cantina','gastronom','cata','tortas'],arte:['museum','art_gallery','arts_centre','museo','arte','galer'],teatro:['theatre','teatro','ballet','ópera','opera'],noche:['noche','cantina','bar','concierto','stand'],deportes:['stadium','unidad_deportiva','carrera','deporte','estadio','unidad deportiva','canchas','pista para correr'],festivales:['festival','bazar'],aire:['park','parque','zoo','aquarium','aire'],historia:['museum','monument','historia','patrimonio'],cine:['movie_theater','cine'],familiar:['kids','familia','niño','acuario','zoo','parque'],gratis:['gratis','entrada libre']};
+const tasteRules={musica:['concierto','música','musica','festival'],gastronomia:['comida','restaurante','taquer','birrier','cantina','gastronom','cata','tortas'],arte:['museum','art_gallery','arts_centre','museo','arte','galer'],teatro:['theatre','teatro','ballet','ópera','opera'],noche:['noche','cantina','bar','concierto','stand'],deportes:['stadium','unidad_deportiva','carrera','deporte','estadio','unidad deportiva','canchas','pista para correr'],festivales:['festival','bazar'],aire:['park','parque','zoo','aquarium','aire','tour'],historia:['museum','monument','historia','patrimonio'],cine:['movie_theater','cine'],familiar:['kids','familia','niño','acuario','zoo','parque'],gratis:['gratis','entrada libre','tour']};
 /* Inicio de score */
 function score(item){
  const text=`${item.category} ${item.categoryLabel||''} ${item.name} ${item.summary||''} ${textoAmenidades(item)}`.toLowerCase();let s=0;
@@ -272,6 +278,7 @@ function score(item){
  if(state.companion==='pareja'&&/theatre|teatro|museum|museo|arte|cata/.test(text))s+=2;
  if(state.companion==='solo'&&/museum|museo|library|biblioteca|arte/.test(text))s+=2;
  if(item.is_sponsored)s+=0.35; // sugerencia ligera, siempre etiquetada Patrocinado
+ if((item._esTour||item.category==='tour')&&esTourGratis(item)&&state.tastes.has('gratis'))s+=3; // v27 tour gratis
  if(item.source==='evento')s+=1;
  if(state.idsAsistente.has(String(item.id)))s+=5; // v26: lo que el asistente te mostró va primero
  for(const clave of state.amenidades)if(tieneAmenidad(item,clave))s+=3; // v26: amenidad pedida verificada
@@ -279,7 +286,7 @@ function score(item){
 }
 /* Fin de score */
 /* Inicio de durationOf */
-function durationOf(item){const c=item.category;if(c==='museum'||c==='art_gallery'||c==='arts_centre')return 90;if(c==='theatre'||c==='movie_theater')return 120;if(c==='rutas_comida')return 75;if(c==='park'||c==='unidad_deportiva')return 60;if(item.source==='carrera')return 90;return 75;}
+function durationOf(item){const c=item.category;if(c==='tour'){const m=String(item.duration||'').match(/(\d+(?:\.\d+)?)\s*h/);return m?Math.round(+m[1]*60):120;}if(c==='museum'||c==='art_gallery'||c==='arts_centre')return 90;if(c==='theatre'||c==='movie_theater')return 120;if(c==='rutas_comida')return 75;if(c==='park'||c==='unidad_deportiva')return 60;if(item.source==='carrera')return 90;return 75;}
 /* Fin de durationOf */
 /* Inicio de fmtTime */
 function fmtTime(min){return `${String(Math.floor(min/60)%24).padStart(2,'0')}:${String(min%60).padStart(2,'0')}`}
@@ -317,7 +324,7 @@ let map=null,markers=[];
 async function drawMap(plan){
  const el=$('#pdMap');if(!el||!window.maplibregl)return;
  const coords=plan.stops.map(s=>[Number(s.lng),Number(s.lat)]).filter(c=>Number.isFinite(c[0])&&Number.isFinite(c[1])&&c[0]>=-119&&c[0]<=-86&&c[1]>=14&&c[1]<=33);if(coords.length<1)return;
- if(!map){const base=await fetchLibertyStyle();map=new maplibregl.Map({container:'pdMap',style:to2dtodayStyle(base),center:coords[0],zoom:13,attributionControl:true});map.addControl(new maplibregl.NavigationControl(),'top-left');await new Promise(r=>map.once('load',r));}
+ if(!map){const base=await fetchLibertyStyle();map=new maplibregl.Map({container:'pdMap',style:to2dtodayStyle(base, getCurrentFestiveTheme()),center:coords[0],zoom:13,attributionControl:true});map.addControl(new maplibregl.NavigationControl(),'top-left');await new Promise(r=>map.once('load',r));}
  markers.forEach(m=>m.remove());markers=[];
 if(coords.length>=2){const data={type:'Feature',geometry:{type:'LineString',coordinates:coords},properties:{}};if(map.getSource('pd-route'))map.getSource('pd-route').setData(data);else map.addSource('pd-route',{type:'geojson',data});if(!map.getLayer('pd-route-line'))map.addLayer({id:'pd-route-line',type:'line',source:'pd-route',paint:{'line-color':'#E91E63','line-width':4,'line-dasharray':[2,1.6]}});}
  plan.stops.forEach((s,i)=>{if(!Number.isFinite(Number(s.lng))||!Number.isFinite(Number(s.lat)))return;const d=document.createElement('div');d.className='pd-pin'+(s.is_sponsored?' sponsored-pin':'');d.textContent=i+1;d.title=s.name;markers.push(new maplibregl.Marker({element:d}).setLngLat([Number(s.lng),Number(s.lat)]).addTo(map));});
@@ -396,7 +403,7 @@ $('#pdForm').addEventListener('submit',async e=>{
  for(let n=1;n<=TOTAL_PASOS_PD;n++)if(faltaEnPaso(n)){showStep(n);return;}
  const rango=validarRango();if(!rango){showStep(1);return;}
  const date=rango.inicio;const enRango=x=>x.start_date>=rango.inicio&&x.start_date<=rango.fin;
- const [eventos,lugares,carreras,publicidad,escapadas,rutas]=await Promise.all(['eventos.json','lugares.json','carreras.json','publicidad.json','escapadas.json','rutas-de-comida.json'].map(loadJson));
+ const [eventos,lugares,carreras,publicidad,escapadas,tours,rutas]=await Promise.all(['eventos.json','lugares.json','carreras.json','publicidad.json','escapadas.json','tour.json','rutas-de-comida.json'].map(loadJson));
  let pool=[];
  if(state.destination==='Guadalajara'){
   pool=[
@@ -405,7 +412,9 @@ $('#pdForm').addEventListener('submit',async e=>{
    ...carreras.filter(enRango).map(x=>norm(x,'carrera')),
    ...publicidad.filter(x=>x.active!==false&&x.is_sponsored).map(x=>norm(x,'patrocinado')),
    ...escapadas.filter(x=>x.active!==false&&x.is_sponsored&&/jalisco|guadalajara/i.test(`${x.destination_state||''} ${x.destination_city||''} ${x.venue_city||''}`)).map(x=>norm(x,'escapada')),
-   ...rutas.filter(x=>x.active!==false).flatMap(r=>(r.stops||[]).map(s=>norm({...s,category:'rutas_comida',categoryLabel:'Ruta de comida'},'ruta-comida')))
+   // v27: tours gratis/pagados que salen en algún día del rango elegido.
+   ...tours.filter(esTourActivo).filter(x=>{const fechas=[];const cur=new Date(rango.inicio+'T12:00:00');const fin=new Date(rango.fin+'T12:00:00');while(cur<=fin&&fechas.length<62){fechas.push(new Date(cur));cur.setDate(cur.getDate()+1);}return tourCaeEnFechas(x,fechas);}).map(x=>norm({...x,_esTour:true,category:'tour',categoryLabel:x.categoryLabel||'Tour'},'tour')),
+   ...rutas.filter(x=>x.active!==false).flatMap(r=>(r.stops||[]).map(s=>norm({...s,category:'rutas_comida',categoryLabel:'Gastronomía'},'ruta-comida')))
   ].filter(x=>Number.isFinite(x.lat)&&Number.isFinite(x.lng)&&x.name);
   const limit=state.budgetMode==='gratis'?0:state.budgetMode==='exacto'?(+$('#exactBudget').value||Infinity):state.budget;
   pool=pool.filter(x=>x.priceValue===null||x.priceValue<=limit);
@@ -585,15 +594,15 @@ function aplicarConsultaAsistente(consulta,resultados){
  let paso=1;
  while(paso<TOTAL_PASOS_PD&&!faltaEnPaso(paso))paso++;
  showStep(paso);
- toast('💛 Ajusté tu Perfect Day con lo que pediste en el asistente. Revisa y toca Continuar.');
+ toast('💛 Ajusté tu Perfect Day con lo que pediste a GoyGo. Revisa y toca Continuar.');
 }
 /* Fin de aplicarConsultaAsistente */
 /* Inicio de initAsistentePerfectDay */
 let datosAsistentePD=null;
 async function cargarDatosAsistentePD(){
- const [eventos,lugares,bazares,carreras,rutasComida,escapadas,publicidad]=await Promise.all(
-  ['eventos.json','lugares.json','bazares.json','carreras.json','rutas-de-comida.json','escapadas.json','publicidad.json'].map(loadJson));
- datosAsistentePD={eventos,lugares,bazares,carreras,rutasComida,escapadas,publicidad};
+ const [eventos,lugares,bazares,carreras,rutasComida,escapadas,tours,publicidad]=await Promise.all(
+  ['eventos.json','lugares.json','bazares.json','carreras.json','rutas-de-comida.json','escapadas.json','tour.json','publicidad.json'].map(loadJson));
+ datosAsistentePD={eventos,lugares,bazares,carreras,rutasComida,escapadas,tours,publicidad};
 }
 function initAsistentePerfectDay(){
  iniciarAsistente({
@@ -618,7 +627,7 @@ function initAsistentePerfectDay(){
  /* Enlaces viejos de una función retirada: mensaje amable, sin romper. */
  if(location.hash.startsWith('#g=')){
   try{history.replaceState(null,'',location.pathname+location.search)}catch{}
-  toast('Ese enlace era de una función que ya no está. Arma tu Perfect Day aquí o pregúntale al asistente. 💛');
+  toast('Ese enlace era de una función que ya no está. Arma tu Perfect Day aquí o pregúntale a GoyGo. 💛');
  }
  if(location.hash==='#mi-dia')abrirMiDia();
 })();
@@ -685,7 +694,7 @@ async function pintarSlotPublicitarioPD(){
 /* Inicio de autoActualizarPerfectDay */
 /* Re-fetch no-store cada 60 s y al volver a la pestaña de los JSON que usa
    esta página; si cambiaron y hay planes en pantalla, se repintan sin recargar. */
-const JSON_PERFECTDAY=['eventos.json','lugares.json','carreras.json','publicidad.json','escapadas.json','rutas-de-comida.json'];
+const JSON_PERFECTDAY=['eventos.json','lugares.json','carreras.json','publicidad.json','escapadas.json','tour.json','rutas-de-comida.json'];
 let huellaPerfectDay='';
 async function revisarCambiosPD(){
   pintarSlotPublicitarioPD();

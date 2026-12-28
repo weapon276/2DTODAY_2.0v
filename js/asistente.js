@@ -1,7 +1,7 @@
 /* asistente.js — 2DTODAY v26 (v24 + conectado con Perfect Day)
    Asistente SIN IA: flujo guiado por botones + palabras clave sobre los
    datos YA cargados por la app (eventos, lugares, bazares, carreras,
-   rutas de comida, escapadas y publicidad). No llama a ningún servicio,
+   Gastronomía, escapadas y publicidad). No llama a ningún servicio,
    no inventa eventos, horas ni precios: si no hay datos para lo que se
    pide, lo dice y sugiere opciones que sí existen en la app.
    Avatar y textos propios de 2DTODAY (logo.png de la app). De la
@@ -11,6 +11,7 @@
    toca el DOM: se puede verificar con node sin navegador. */
 import { detectarAmenidadesTexto, tieneAmenidad, textoAmenidades, amenidadesVerificadas } from "./amenidades.js"; // v25
 import { catOf, iconoPinCategoriaHTML } from "./categorias.js"; // v26: mismo icono del pin en tarjetas
+import { esTourActivo, esTourGratis, etiquetaPrecioTour, tourCaeEnFechas } from "./tours.js"; // v27: tour.json
 
 /* Inicio de normalizarTextoAsistente */
 export function normalizarTextoAsistente(valor) {
@@ -158,6 +159,8 @@ function coordsAsistente(item) {
 function textoBuscableAsistente(item) {
   return normalizarTextoAsistente([
     item.name, item.title, item.venue_name, item.venue, item.venue_city,
+    item.destination_city, item.destination_state, (item.days || []).join(' '),
+    item._esTour && esTourGratis(item) ? 'gratis gratuito tour' : '',
     item.categoryLabel, item.categoriaLabel, item.summary, item.description, textoAmenidades(item),
   ].filter(Boolean).join(' '));
 }
@@ -168,6 +171,7 @@ function textoBuscableAsistente(item) {
    "gratis" / "entrada libre" en el texto). Sin dato de precio no se
    afirma que algo sea gratis. */
 function esGratisAsistente(item) {
+  if (item._esTour || item.category === 'tour') return esTourGratis(item);
   const precio = item.price ?? item.precio ?? item.costo;
   if (precio === 0 || precio === '0') return true;
   const texto = normalizarTextoAsistente(`${precio ?? ''} ${item.summary ?? ''} ${item.description ?? ''}`);
@@ -199,7 +203,7 @@ function coincideCategoriaAsistente(item, categoria) {
     return !!item._esRutaComida ||
       (!!item._esPublicidad && /comida|restaurante|gastronomia|antojo|cocina/.test(texto));
   }
-  if (categoria === 'escapadas') return !!item._esEscapada;
+  if (categoria === 'escapadas') return !!item._esEscapada || !!item._esTour; // v27: tours en Escapaditas
   return item.category === categoria;
 }
 /* Fin de coincideCategoriaAsistente */
@@ -237,6 +241,9 @@ export function buscarResultadosAsistente(datos, consulta, opciones = {}) {
     // no sean plantilla de formato).
     ...(datos.escapadas || []).filter((t) => t.active !== false && t.is_sponsored === true && t.is_template !== true)
       .map((t) => ({ ...t, _esEscapada: true })),
+    // v27: tours de tour.json, gratis o pagados, sin exigir patrocinio.
+    ...(datos.tours || datos.tour || []).filter(esTourActivo)
+      .map((t) => ({ ...t, _esTour: true, category: 'tour' })),
     ...(datos.publicidad || []).filter((a) => a && a.active !== false)
       .map((a) => ({ ...a, _esPublicidad: true, is_sponsored: true })),
   ];
@@ -257,7 +264,14 @@ export function buscarResultadosAsistente(datos, consulta, opciones = {}) {
     if (item._esLugar && consulta.fecha &&
         !['museum', 'park', 'art_gallery', 'monument', 'library', 'bowling_alley', 'unidad_deportiva'].includes(consulta.categoria) && !(consulta.amenidades||[]).length) continue;
     if (!item._esLugar && !esDemo) {
-      if (item._esBazar && Array.isArray(item.dias) && item.dias.length && !item.start_date) {
+      if (item._esTour) {
+        // Tour recurrente por días: cae si algún día del rango es salida.
+        const cursor = new Date(`${desde}T12:00:00`);
+        const fin = new Date(`${hasta === '9999-12-31' ? claveFechaAsistente(new Date(hoy.getTime() + 7 * 86400000)) : hasta}T12:00:00`);
+        const fechas = [];
+        while (cursor <= fin && fechas.length < 62) { fechas.push(new Date(cursor)); cursor.setDate(cursor.getDate() + 1); }
+        if (!tourCaeEnFechas(item, consulta.fecha ? fechas : [])) continue;
+      } else if (item._esBazar && Array.isArray(item.dias) && item.dias.length && !item.start_date) {
         const dias = item.dias.map(normalizarTextoAsistente);
         let cae = false;
         const cursor = new Date(`${desde}T12:00:00`);
@@ -296,15 +310,33 @@ export function buscarResultadosAsistente(datos, consulta, opciones = {}) {
     resultados.push({ item, distanciaKm });
   }
   const prefiereLugares = ['museum', 'park', 'art_gallery', 'monument', 'library', 'bowling_alley', 'unidad_deportiva'].includes(consulta.categoria) || (consulta.amenidades || []).length > 0;
-  resultados.sort((a, b) => {
-    if (consulta.cerca) return (a.distanciaKm ?? Infinity) - (b.distanciaKm ?? Infinity);
-    const rango = (r) => (r.item._esLugar ? (prefiereLugares ? 0 : 1) : (prefiereLugares ? 1 : 0));
-    if (rango(a) !== rango(b)) return rango(a) - rango(b);
-    const fechaA = `${a.item.start_date || '9999-12-31'}${a.item.start_time || ''}`;
-    const fechaB = `${b.item.start_date || '9999-12-31'}${b.item.start_time || ''}`;
-    return fechaA.localeCompare(fechaB) ||
-      String(a.item.name || '').localeCompare(String(b.item.name || ''));
-  });
+  /* Inicio de ranking de GoyGo (v28) */
+  const hoyClave = claveFechaAsistente(hoy);
+  const finde = rangoFechaAsistente('finde', hoy);
+  const puntuar = (r) => {
+    const item = r.item;
+    let puntos = 0;
+    if (item.is_sponsored) puntos += 8;
+    if (item.start_date === hoyClave) puntos += 70;
+    else if (item.start_date && item.start_date >= finde[0] && item.start_date <= finde[1]) puntos += 45;
+    else if (item.start_date) {
+      const dias = Math.max(0, (new Date(`${item.start_date}T12:00:00`) - hoy) / 86400000);
+      puntos += Math.max(0, 35 - dias);
+    }
+    if (prefiereLugares && item._esLugar) puntos += 35;
+    if (consulta.categoria && coincideCategoriaAsistente(item, consulta.categoria)) puntos += 30;
+    if (esGratisAsistente(item)) puntos += consulta.gratis || consulta.presupuesto === 'gratis' ? 35 : 8;
+    puntos += (consulta.amenidades || []).filter((clave) => tieneAmenidad(item, clave)).length * 25;
+    puntos += Math.min(12, amenidadesVerificadas(item).length * 2);
+    if (Number.isFinite(r.distanciaKm)) puntos += Math.max(0, 45 - r.distanciaKm * 4);
+    if (item.image_url) puntos += 3;
+    return puntos;
+  };
+  for (const resultado of resultados) resultado.puntuacion = puntuar(resultado);
+  resultados.sort((a, b) => b.puntuacion - a.puntuacion ||
+    String(a.item.start_date || '9999-12-31').localeCompare(String(b.item.start_date || '9999-12-31')) ||
+    String(a.item.name || '').localeCompare(String(b.item.name || '')));
+  /* Fin de ranking de GoyGo (v28) */
   return { resultados: resultados.slice(0, limite), total: resultados.length };
 }
 /* Fin de buscarResultadosAsistente */
@@ -448,7 +480,7 @@ function chipsExplorarAsistente() {
 function flujoPlanearAsistente() {
   mensajeUsuarioAsistente('Planear un viaje');
   planEnCurso = { fecha: null, con: null, presupuesto: null };
-  mensajeBotAsistente('¡Va! Armemos tu <b>Perfect Day</b> con lo que hay en 2DTODAY. ¿Cuándo quieres salir?');
+  mensajeBotAsistente('¡Va! ¿Cuándo quieres salir?');
   const interes = (nombre, texto) => ({
     etiqueta: nombre,
     accion: () => {
@@ -465,7 +497,7 @@ function flujoPlanearAsistente() {
     },
   });
   const preguntarInteres = () => {
-    mensajeBotAsistente('¿Y qué te late más? Elige una opción o escríbeme qué buscas.');
+    mensajeBotAsistente('¿Qué te late más?');
     botonesAsistente([
       interes('Conciertos', 'conciertos'),
       interes('Museos', 'museos'),
@@ -532,6 +564,7 @@ function tarjetaResultadoAsistente(resultado) {
   const imagen = item.image_url && /^https?:\/\//.test(item.image_url) &&
     !/instagram|cdninstagram|fbcdn\.net/.test(item.image_url) ? item.image_url : '';
   const meta = [
+    item._esTour && (item.days || []).length ? `${(item.days || []).join(', ')}${item.start_time ? ` · ${item.start_time}` : ''}` :
     item.start_date && !item._esLugar ? `${item.start_date}${item.start_time ? ` · ${item.start_time}` : ''}` : '',
     item.venue_name || item.venue_city || '',
     resultado.distanciaKm !== null && resultado.distanciaKm !== undefined
@@ -547,6 +580,7 @@ function tarjetaResultadoAsistente(resultado) {
       <small>${escaparHtmlAsistente(meta)}</small>
       <span class="asistente-resultado-badges">
         ${item.is_sponsored ? '<span class="badge sponsored">Patrocinado</span>' : ''}
+        ${item._esTour ? `<span class="badge" style="background:${esTourGratis(item) ? '#D1FAE5;color:#065F46' : '#FEF8E7;color:#854D0E'}">${escaparHtmlAsistente(etiquetaPrecioTour(item))}</span>` : ''}
         ${esDemoAsistente(item) ? '<span class="badge" style="background:#FEF3C7;color:#92400E">Demo</span>' : ''}
         ${amenidadesVerificadas(item).map((a) => `<span class="badge" style="background:#E6F2F0;color:#145247">${escaparHtmlAsistente(a.etiqueta)}</span>`).join('')}
       </span>
@@ -565,7 +599,7 @@ function mostrarResultadosAsistente(consulta) {
   const datos = contextoAsistente?.obtenerDatos?.() || {};
   const ubicacion = contextoAsistente?.obtenerUbicacion?.() || null;
   if (consulta.cerca && !ubicacion) {
-    mensajeBotAsistente('Para buscar cerca de ti necesito tu ubicación. Te abro el radio de 5 km en el mapa; si el navegador pide permiso, acéptalo y ahí ves lo que tienes alrededor.');
+    mensajeBotAsistente('Necesito tu ubicación. Te abro el mapa a 5 km de ti.');
     cerrarAsistente();
     contextoAsistente?.buscarCercaDeMi?.();
     return;
@@ -574,20 +608,32 @@ function mostrarResultadosAsistente(consulta) {
   if (!resultados.length) {
     // Sin inventar: se dice que no hay datos para eso y se sugiere.
     const que = consulta.categoria === 'escapadas'
-      ? 'Por el momento no tenemos escapadas disponibles en los datos cargados.'
+      ? 'Por ahora no hay escapadas disponibles. Te muestro otras opciones:'
       : consulta.categoria === 'comer'
-        ? 'Por el momento no hay rutas de comida ni lugares para comer en los datos cargados.'
+        ? 'Por ahora no hay opciones de Gastronomía. Te muestro otras opciones:'
         : (consulta.amenidades || []).length
-          ? 'Todavía no tengo lugares con eso verificado en los datos cargados (lo sin publicar no lo prometo). Prueba con otra amenidad o explora parques y unidades deportivas.'
-          : 'No encontré nada de eso en los datos cargados de 2DTODAY para esas fechas. No te invento opciones: prueba con otra fecha o categoría.';
+          ? 'No encontré lugares con eso confirmado. Prueba estas opciones:'
+          : 'No encontré eso para esa fecha. Mira estas alternativas:';
     mensajeBotAsistente(que);
+    /* Inicio de alternativas de GoyGo (v28): relaja fecha/categoría
+       una sola vez para no dejar al usuario sin salida. */
+    const alternativa = buscarResultadosAsistente(datos,
+      { ...consulta, fecha: consulta.fecha === 'hoy' ? '7dias' : null, categoria: null, termino: '', gratis: false },
+      { ubicacion, limite: 4 });
+    if (alternativa.resultados.length) {
+      const { mensajes } = elementosAsistente();
+      const listaAlt = document.createElement('div');
+      listaAlt.className = 'asistente-resultados';
+      for (const resultado of alternativa.resultados) listaAlt.appendChild(tarjetaResultadoAsistente(resultado));
+      mensajes?.appendChild(listaAlt);
+    }
+    /* Fin de alternativas de GoyGo (v28) */
     chipsExplorarAsistente();
     return;
   }
   const etiquetaFecha = { hoy: 'hoy', manana: 'mañana', finde: 'este fin de semana', '7dias': 'en los próximos 7 días', mes: 'este mes' }[consulta.fecha] || 'próximamente';
   mensajeBotAsistente(
-    `Encontré <b>${total}</b> ${total === 1 ? 'opción' : 'opciones'} ${consulta.cerca ? 'a menos de 5 km de ti' : etiquetaFecha}` +
-    `${consulta.gratis ? ' que la fuente marca gratis' : ''}. Toca una para verla en el mapa:`);
+    `<b>${total}</b> ${total === 1 ? 'opción' : 'opciones'} ${consulta.cerca ? 'cerca de ti' : etiquetaFecha}${consulta.gratis ? ' gratis' : ''}. Toca una:`);
   const { mensajes } = elementosAsistente();
   const lista = document.createElement('div');
   lista.className = 'asistente-resultados';
@@ -597,7 +643,7 @@ function mostrarResultadosAsistente(consulta) {
   // prellenado con fecha, con quién, presupuesto e intereses. Si ya
   // estamos dentro de Perfect Day, se aplica al cuestionario en sitio
   // en vez de navegar: una sola experiencia, no dos islas.
-  mensajeBotAsistente('¿Te late? El siguiente paso es armar tu <b>Perfect Day</b> con esto: ya llevo tu fecha, con quién vas, presupuesto e intereses al cuestionario.');
+  mensajeBotAsistente('¿Te late? Lo llevo a tu <b>Perfect Day</b>.');
   const acciones = document.createElement('div');
   acciones.className = 'asistente-acciones';
   if (typeof contextoAsistente?.aplicarAPerfectDay === 'function') {
@@ -643,7 +689,7 @@ function responderConsultaAsistente(texto) {
   }
   if (!consulta.categoria && !consulta.fecha && !consulta.familia &&
       !consulta.gratis && !consulta.cerca && !consulta.termino) {
-    mensajeBotAsistente('Eso no lo tengo en los datos cargados de 2DTODAY. Puedo buscarte por fecha, categoría o cerca de ti, con lo que sí está en la app:');
+    mensajeBotAsistente('No te entendí bien. Elige una opción:');
     chipsExplorarAsistente();
     return;
   }
@@ -660,11 +706,11 @@ export function abrirAsistente() {
   panel.classList.add('open');
   burbuja?.setAttribute('aria-expanded', 'true');
   if (mensajes && !mensajes.childElementCount) {
-    mensajeBotAsistente('¡Hola! Soy el asistente de <b>2DTODAY</b>. Te ayudo con lo que hay en Guadalajara y Jalisco, usando solo los datos de la app, y lo que elijas lo llevamos a tu <b>Perfect Day</b>. ¿Quieres <b>explorar</b> o <b>planear un viaje</b>?');
+    mensajeBotAsistente('¡Hola! Soy <b>GoyGo</b> 👋 ¿Quieres <b>explorar</b> o <b>planear tu Perfect Day</b>?');
     botonesAsistente([
       { etiqueta: 'Explorar', icono: 'explore', destacado: true, accion: () => {
           mensajeUsuarioAsistente('Explorar');
-          mensajeBotAsistente('¿Qué te late? Elige una opción o escríbeme, por ejemplo «conciertos gratis el fin de semana».');
+          mensajeBotAsistente('Elige una opción o escríbeme qué buscas.');
           chipsExplorarAsistente();
         } },
       { etiqueta: 'Planear un viaje', icono: 'favorite', accion: () => flujoPlanearAsistente() },

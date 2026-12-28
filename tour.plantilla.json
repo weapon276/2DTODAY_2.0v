@@ -1,0 +1,41 @@
+[
+  {
+    "_plantilla": "PLANTILLA — NO es un tour real. Copia esta ficha a tour.json, quita este campo _plantilla y llena solo datos reales verificados.",
+    "id": "PLANTILLA-tour-gratuito",
+    "name": "PLANTILLA: nombre del tour gratuito",
+    "summary": "PLANTILLA: qué se visita y qué incluye. No inventar horarios ni precios.",
+    "latitude": "",
+    "longitude": "",
+    "venue_name": "PLANTILLA: punto de salida",
+    "venue_city": "Guadalajara",
+    "destination_city": "",
+    "destination_state": "Jalisco",
+    "days": [
+      "sábado",
+      "domingo"
+    ],
+    "start_time": "",
+    "end_time": "",
+    "duration": "",
+    "price": 0,
+    "image_url": "",
+    "url": "",
+    "contact": "",
+    "whatsapp": "",
+    "category": "tour",
+    "categoryLabel": "Tour",
+    "color": "#10B981",
+    "audience": {
+      "adults": false,
+      "teens": false,
+      "kids": false,
+      "bebes": false
+    },
+    "accessibility": {
+      "wheelchair": false,
+      "pet": false,
+      "smokeFree": false
+    },
+    "is_sponsored": false
+  }
+]

@@ -1,5 +1,108 @@
 # 2DTODAY v2.0
 
+## Novedades v28 (28 dic 2026)
+
+- **Escalabilidad:** índices en memoria por id, categoría, fecha,
+  ciudad y tokens de búsqueda (`js/escalabilidad.js`); la búsqueda y
+  los filtros ya no recorren todos los registros por tecla. Pines por
+  viewport con tope y clusters ligeros a zoom bajo, listas paginadas
+  de 40 en 40 con «Ver más», imágenes lazy, colecciones esenciales
+  primero y el resto diferido, JSON con revalidación ETag y respaldo
+  en caché, degradación por archivo si un JSON falla y métricas solo
+  con `?dev=1`. Prueba sintética reproducible:
+  `node scripts/probar-escalabilidad.mjs` (20,000 eventos).
+- **Plan de crecimiento:** con el JSON actual basta hasta miles de
+  registros. Si `eventos.json` pasa de ~2 MB comprimido o de ~20,000
+  eventos vigentes, partir por ciudad y mes
+  (`data/eventos/guadalajara/2027-01.json`) manteniendo un índice
+  ligero; si el tráfico crece, servir JSON/imágenes desde CDN con
+  caché larga y dejar Vercel/Cloudflare Worker para fichas, push y
+  reseñas. No hace falta base de datos para consultar el catálogo.
+  Vercel comprime con Brotli/gzip automáticamente; `vercel.json`
+  deja JSON revalidable, CSS/JS con stale-while-revalidate e
+  imágenes propias con caché larga/inmutable.
+- **Temas festivos temporales:** Navidad, Año Nuevo, Día de
+  Muertos, Independencia, San Valentín y demás reglas de
+  `js/festivos.js` tiñen splash, header/sidebar, botones, chips,
+  GoyGo y acentos del mapa solo durante su temporada; fuera de fecha
+  vuelve sola a los colores 2DTODAY y el modo oscuro se respeta.
+  El 28 de diciembre manda el tema de Año Nuevo.
+- **GoyGo:** el asistente se llama GoyGo, con botones grandes, una
+  pregunta a la vez, respuestas cortas, ranking por fecha cercana,
+  distancia, categoría, amenidades y gratis, alternativas si no hay
+  resultado exacto y conexión con Perfect Day.
+- **Actualización de la app:** si hay una versión nueva esperando,
+  sale el modal «Hay una nueva versión de 2DTODAY» con **Actualizar
+  ahora** y **Ahora no**. Se revisa al abrir, al volver a la pestaña
+  y cada 30 minutos, sin bucle de recarga.
+- **Gastronomía:** la categoría antes llamada Rutas de comida ahora
+  se llama **Gastronomía** en menú, pines, tarjetas, GoyGo, Perfect
+  Day y detalle. El archivo interno sigue siendo
+  `rutas-de-comida.json` por compatibilidad.
+- **Legales:** se retiraron los textos de hueco de las
+  páginas legales; quedan redactadas completas sin inventar
+  responsable ni domicilio.
+- Service worker **v28**.
+
+## Novedades v27 (23 dic 2026)
+
+- **Tours gratis y pagados en Escapaditas (`tour.json`):** nuevo
+  archivo `tour.json` en la raíz, fácil y sencillo, hoy en `[]` sin
+  datos falsos. La app lo lee con ruta relativa y se auto-actualiza
+  como los demás JSON (cada 60 s / al volver a la pestaña, SW
+  network-first). Escapaditas muestra los tours de `tour.json` junto
+  a las escapadas de `escapadas.json`: el gratuito lleva letrero
+  **Gratis** en tarjeta, pin y detalle; el pagado muestra su precio
+  si está publicado. Pin en el mapa (categoría **Tour**, verde
+  `#10B981`, icono `tour`), detalle con Cómo llegar / Compartir /
+  Ruta y Más Detalles sin carpeta por tour (`/<id>/` en Vercel,
+  `evento/?id=<id>` en Laragon/GitHub). Perfect Day y el asistente
+  sin IA también los consideran (pregunta «tour gratis»). Si
+  `tour.json` está vacío, Escapaditas dice lo mismo de siempre:
+  «Por el momento no tenemos escapadas disponibles».
+  Service worker **v27**: haz Ctrl+Shift+R la primera vez.
+
+### tour.json (tours gratis o pagados, fácil y sencillo)
+
+Un registro por tour. Plantilla lista para copiar en
+`tour.plantilla.json` (ejemplo de tour gratuito marcado PLANTILLA,
+no es un tour real). Copia la ficha a `tour.json`, quita el campo
+`_plantilla` y llena solo datos reales verificados. Los campos
+opcionales pueden ir en `""`.
+
+```json
+[{
+  "id": "tour-centro-gratis",
+  "name": "Nombre real del tour",
+  "summary": "Qué se visita y qué incluye",
+  "latitude": "20.6767", "longitude": "-103.3475",
+  "venue_name": "Punto de salida", "venue_city": "Guadalajara",
+  "destination_city": "Guadalajara", "destination_state": "Jalisco",
+  "days": ["sábado", "domingo"],
+  "start_time": "10:00", "end_time": "12:00", "duration": "2 horas",
+  "price": 0,
+  "image_url": "", "url": "", "contact": "", "whatsapp": "",
+  "category": "tour", "categoryLabel": "Tour", "color": "#10B981",
+  "audience": {"adults": true, "teens": true, "kids": true, "bebes": false},
+  "accessibility": {"wheelchair": false, "pet": false, "smokeFree": true},
+  "is_sponsored": false
+}]
+```
+
+- **`price`: `0` (o `"gratis"`) = tour gratuito**, se muestra el
+  letrero **Gratis**. Un monto (`350` o `"$350 MXN"`) = tour pagado
+  con ese precio. `""` = precio sin publicar.
+- `latitude`/`longitude` son el **punto de salida** (ahí va el pin);
+  sin coordenadas verificadas déjalas en `""` y no se pinta pin.
+- `days`: días en que sale, ej. `["sábado", "domingo"]`. Con eso el
+  tour aparece en el mapa/Escapaditas/Perfect Day en esos días.
+- `is_sponsored`: `false` normal; `true` solo si paga publicidad
+  (se marca Patrocinado). Un tour gratuito no necesita patrocinio
+  para mostrarse.
+- Al agregar tours reales corre
+  `python3 scripts/generar-paginas-seo.py` para meter su ficha
+  `/<id>/` en el sitemap. Cero carpetas por tour.
+
 ## Novedades v26 (23 dic 2026)
 
 - **Fuera planear con amigos:** eliminados de Perfect Day la sección,
@@ -174,7 +277,7 @@ api/ticketmaster.js   Proxy a Ticketmaster (key solo en Vercel)
 api/_helpers.js       KV / almacenamiento local (solo desarrollo)
 dist-seo/             318 páginas SEO generadas
 public/robots.txt public/sitemap.xml
-legal/                6 páginas legales (con huecos [COMPLETAR])
+legal/                6 páginas legales
 .github/workflows/    CI, limpieza+SEO diaria, lugares semanal
 ```
 
@@ -295,9 +398,9 @@ sin cambiar la arquitectura (mismo repo, mismo JSON, mismo mapa).
 ## Qué falta por confirmar (no publicar hasta resolverlo)
 
 - **Rotar las claves de Google y Ticketmaster** (ver arriba).
-- **Nombre del responsable / razón social**: 9 huecos `[COMPLETAR]` en
-  las 6 páginas legales (cookies tiene 3: responsable, analítica y red
-  publicitaria). Sin eso, no publicar las legales ni apelar a AdSense.
+- **Responsable legal**: textos de hueco retirados del sitio en v28;
+  pendiente decidir si Alan quiere publicar responsable/domicilio.
+  Antes de apelar a AdSense conviene resolverlo.
 - **Hora del Mercadito Jacaranto del dom 20 dic 2026**: en la lista
   semanal del 10 dic aún no estaba publicada; no usar la hora
   11:00–18:00 de la demo como verificada.
@@ -439,7 +542,7 @@ Hoy es `[]`: no hay tours pagados reales capturados, y el panel dice
 ### rutas-de-comida.json (rutas de tacos/hamburguesas/pizza…)
 
 Hoy es `[]`: en los datos actuales no hay negocios de comida patrocinados
-con coordenadas verificadas, así que la categoría “Rutas de comida” lo dice
+con coordenadas verificadas, así que la categoría “Gastronomía” lo dice
 honestamente en vez de inventar taquerías. Plantilla:
 
 ```json
@@ -554,7 +657,7 @@ línea punteada; paradas patrocinadas van en dorado con etiqueta Patrocinado.
 - Aviso de cookies Solo esenciales/Aceptar. Service worker v13: en Laragon/GitHub Pages hacer Ctrl+Shift+R la primera vez.
 
 ### Pendientes honestos
-Confirmar pub-ID de AdSense, nombre del responsable en legales (9 huecos `[COMPLETAR]`), variables KV en Vercel para cuenta real, negocios/tours pagados reales para gastronomía/escapadas, moderación de reseñas manual (aprobar en KV), sin recuperación de contraseña (requiere correo transaccional).
+Confirmar pub-ID de AdSense, decidir si se publica responsable legal, variables KV en Vercel para cuenta real, negocios/tours pagados reales para gastronomía/escapadas, moderación de reseñas manual (aprobar en KV), sin recuperación de contraseña (requiere correo transaccional).
 
 ## Lugares reales por categoría y colores de Alan (v14, 2026-12-16)
 `lugares.json`: 155 lugares reales de Jalisco (41 agregados). Museos 30 `#114711`, Galerías 12 `#ca2c92`, Biblioteca 25 `#004040`, Parques 7 `#2F9E44`, Cines Alternativos 4 `#fffaaa`, Acuarios 2 `#a1dede`, Centro de Diversiones 8 `#801459` (Los Valentinos, Natural Adventure Fun Park, Fun Mountain, KidZania Guadalajara, Inflalandia Quack, Skyfun Pabellón, Skyfun Centro Sur y FlipOut Tlaquepaque, todos verificados con coordenadas), Estadios 4 `#008080`, Boliches 3 `#228b22`, Danza & Baile 2 `#f7b2dc`, Monumentos 57, Teatro 1. Desfiles `#9d6306` y Circos `#cca300` quedan como categoría con 0 lugares fijos (son eventos temporales; no se inventó pin). Selva Mágica no se incluyó porque cerró el 1 de septiembre de 2026. Fuentes: SIC Secretaría de Cultura (galerías), sitios oficiales y directorios con coordenadas; sin horarios/precios/audiencia inventados. Pines de colores claros llevan icono oscuro legible.
@@ -601,10 +704,10 @@ JSON publicitarios: `escapadas.json` y `rutas-de-comida.json` siguen `[]` en pro
 
 ## Novedades v16 (16 dic 2026) — rutas en mapa, tarjetas compactas, push Cloudflare, patrocinado grande, scroll solo publicidad
 
-- **Rutas de comida en el mapa:** coordenadas validadas de verdad en
+- **Gastronomía en el mapa:** coordenadas validadas de verdad en
   toda la app (`""` ya no se convierte en 0,0; rango de México). La
   ruta pinta su pin principal con su `latitude/longitude` en Todas y
-  en Rutas de comida, pines numerados de cada parada con coordenadas
+  en Gastronomía, pines numerados de cada parada con coordenadas
   y línea punteada si hay 2+ paradas; el filtro Hoy no las esconde
   (son permanentes). Tocar pin/parada abre detalle con Cómo llegar,
   Compartir, Ruta a pie/carro, Más Detalles y enlace a ficha/reseñas

@@ -1,5 +1,108 @@
 # RESUMEN-V2.md — 2DTODAY v2.0 (13 dic 2026)
 
+## Novedades v28 (28 dic 2026)
+
+- **Escalabilidad:** índices en memoria por id, categoría, fecha,
+  ciudad y tokens de búsqueda (`js/escalabilidad.js`); la búsqueda y
+  los filtros ya no recorren todos los registros por tecla. Pines por
+  viewport con tope y clusters ligeros a zoom bajo, listas paginadas
+  de 40 en 40 con «Ver más», imágenes lazy, colecciones esenciales
+  primero y el resto diferido, JSON con revalidación ETag y respaldo
+  en caché, degradación por archivo si un JSON falla y métricas solo
+  con `?dev=1`. Prueba sintética reproducible:
+  `node scripts/probar-escalabilidad.mjs` (20,000 eventos).
+- **Plan de crecimiento:** con el JSON actual basta hasta miles de
+  registros. Si `eventos.json` pasa de ~2 MB comprimido o de ~20,000
+  eventos vigentes, partir por ciudad y mes
+  (`data/eventos/guadalajara/2027-01.json`) manteniendo un índice
+  ligero; si el tráfico crece, servir JSON/imágenes desde CDN con
+  caché larga y dejar Vercel/Cloudflare Worker para fichas, push y
+  reseñas. No hace falta base de datos para consultar el catálogo.
+  Vercel comprime con Brotli/gzip automáticamente; `vercel.json`
+  deja JSON revalidable, CSS/JS con stale-while-revalidate e
+  imágenes propias con caché larga/inmutable.
+- **Temas festivos temporales:** Navidad, Año Nuevo, Día de
+  Muertos, Independencia, San Valentín y demás reglas de
+  `js/festivos.js` tiñen splash, header/sidebar, botones, chips,
+  GoyGo y acentos del mapa solo durante su temporada; fuera de fecha
+  vuelve sola a los colores 2DTODAY y el modo oscuro se respeta.
+  El 28 de diciembre manda el tema de Año Nuevo.
+- **GoyGo:** el asistente se llama GoyGo, con botones grandes, una
+  pregunta a la vez, respuestas cortas, ranking por fecha cercana,
+  distancia, categoría, amenidades y gratis, alternativas si no hay
+  resultado exacto y conexión con Perfect Day.
+- **Actualización de la app:** si hay una versión nueva esperando,
+  sale el modal «Hay una nueva versión de 2DTODAY» con **Actualizar
+  ahora** y **Ahora no**. Se revisa al abrir, al volver a la pestaña
+  y cada 30 minutos, sin bucle de recarga.
+- **Gastronomía:** la categoría antes llamada Rutas de comida ahora
+  se llama **Gastronomía** en menú, pines, tarjetas, GoyGo, Perfect
+  Day y detalle. El archivo interno sigue siendo
+  `rutas-de-comida.json` por compatibilidad.
+- **Legales:** se retiraron los textos de hueco de las
+  páginas legales; quedan redactadas completas sin inventar
+  responsable ni domicilio.
+- Service worker **v28**.
+
+## Novedades v27 (23 dic 2026)
+
+- **Tours gratis y pagados en Escapaditas (`tour.json`):** nuevo
+  archivo `tour.json` en la raíz, fácil y sencillo, hoy en `[]` sin
+  datos falsos. La app lo lee con ruta relativa y se auto-actualiza
+  como los demás JSON (cada 60 s / al volver a la pestaña, SW
+  network-first). Escapaditas muestra los tours de `tour.json` junto
+  a las escapadas de `escapadas.json`: el gratuito lleva letrero
+  **Gratis** en tarjeta, pin y detalle; el pagado muestra su precio
+  si está publicado. Pin en el mapa (categoría **Tour**, verde
+  `#10B981`, icono `tour`), detalle con Cómo llegar / Compartir /
+  Ruta y Más Detalles sin carpeta por tour (`/<id>/` en Vercel,
+  `evento/?id=<id>` en Laragon/GitHub). Perfect Day y el asistente
+  sin IA también los consideran (pregunta «tour gratis»). Si
+  `tour.json` está vacío, Escapaditas dice lo mismo de siempre:
+  «Por el momento no tenemos escapadas disponibles».
+  Service worker **v27**: haz Ctrl+Shift+R la primera vez.
+
+### tour.json (tours gratis o pagados, fácil y sencillo)
+
+Un registro por tour. Plantilla lista para copiar en
+`tour.plantilla.json` (ejemplo de tour gratuito marcado PLANTILLA,
+no es un tour real). Copia la ficha a `tour.json`, quita el campo
+`_plantilla` y llena solo datos reales verificados. Los campos
+opcionales pueden ir en `""`.
+
+```json
+[{
+  "id": "tour-centro-gratis",
+  "name": "Nombre real del tour",
+  "summary": "Qué se visita y qué incluye",
+  "latitude": "20.6767", "longitude": "-103.3475",
+  "venue_name": "Punto de salida", "venue_city": "Guadalajara",
+  "destination_city": "Guadalajara", "destination_state": "Jalisco",
+  "days": ["sábado", "domingo"],
+  "start_time": "10:00", "end_time": "12:00", "duration": "2 horas",
+  "price": 0,
+  "image_url": "", "url": "", "contact": "", "whatsapp": "",
+  "category": "tour", "categoryLabel": "Tour", "color": "#10B981",
+  "audience": {"adults": true, "teens": true, "kids": true, "bebes": false},
+  "accessibility": {"wheelchair": false, "pet": false, "smokeFree": true},
+  "is_sponsored": false
+}]
+```
+
+- **`price`: `0` (o `"gratis"`) = tour gratuito**, se muestra el
+  letrero **Gratis**. Un monto (`350` o `"$350 MXN"`) = tour pagado
+  con ese precio. `""` = precio sin publicar.
+- `latitude`/`longitude` son el **punto de salida** (ahí va el pin);
+  sin coordenadas verificadas déjalas en `""` y no se pinta pin.
+- `days`: días en que sale, ej. `["sábado", "domingo"]`. Con eso el
+  tour aparece en el mapa/Escapaditas/Perfect Day en esos días.
+- `is_sponsored`: `false` normal; `true` solo si paga publicidad
+  (se marca Patrocinado). Un tour gratuito no necesita patrocinio
+  para mostrarse.
+- Al agregar tours reales corre
+  `python3 scripts/generar-paginas-seo.py` para meter su ficha
+  `/<id>/` en el sitemap. Cero carpetas por tour.
+
 ## Novedades v26 (23 dic 2026)
 
 - **Fuera planear con amigos:** eliminados de Perfect Day la sección,
@@ -206,7 +309,7 @@ Guadalajara", `is_sponsored: true`, `sponsor_level: gold`,
   pasado); la página dice honestamente que no hay bazares publicados.
 - **95 eventos futuros posteriores a 2027-02-20 no tienen página**
   (límite `MAX_PAGINAS_EVENTOS = 200` en el script).
-- 6 páginas legales en `legal/` con **9 huecos `[COMPLETAR]`**
+- 6 páginas legales en `legal/` sin huecos visibles
   (nombre del responsable / razón social; cookies además analítica y
   red publicitaria). No publicarlas hasta completarlos.
 
@@ -454,7 +557,7 @@ lugares.json 114 → 155 (41 agregados reales verificados): Galerías 12, Centro
 Cuenta sin login ni registro: botón account_circle de vuelta en el header, panel cuenta/ con Mi día, grupos, viajes y reseñas todo en localStorage; eliminadas api/auth, api/planes, api/grupos, api/resenas (queda solo api/push, api/cron, api/ticketmaster). Invitación funcional sin servidor: el enlace lleva el plan completo en el hash, validado/sanitizado, código corto HKQR5Z como identificador; canjear enlace completo siempre funciona, solo código si ya está en el dispositivo; sin sincronización en tiempo real. Textos sin mención a patrocinio/pago para el usuario en app, Perfect Day, gastronomía, escapadas y SEO; estados vacíos neutros; solo letrerito "Patrocinado" en tarjeta/ficha cuando exista. Pestañita discreta en el borde de la sidebar (toque/arrastre, visible abierta y cerrada). Botón Ruta en event-detail-actions-row (eventos, lugares, carreras, negocios): A pie/En carro con OSRM público sin clave, origen geolocalización o centro del mapa, línea 2DTODAY, distancia/tiempo, fitBounds, Quitar ruta. SEO regenerado (sitemap 704 URLs), sw v15. Pendientes honestos: pub-ID AdSense sin confirmar, responsable legal, datos reales de escapadas/gastronomía; OSRM demo es de uso ligero.
 
 ## v16 (2026-12-16) — Rutas en mapa, tarjetas compactas, push Cloudflare, patrocinado grande, scroll solo publicidad
-Coordenadas validadas en toda la app ("" nunca es 0,0; rango México): ruta de comida con pin principal en Todas/Rutas de comida, paradas numeradas, línea punteada 2+, Hoy no la esconde, detalle con Cómo llegar/Compartir/Ruta/Más Detalles/reseñas Gastronomía; producción rutas-de-comida.json sigue []. Tarjetas events-scroll compactas (foto angosta, líneas limitadas, iconos/botones pequeños). Push vuelve al Worker de Cloudflare de Alan corregido en cloudflare/ (sintaxis línea 420, KV SUBSCRIPTIONS, cron cada minuto, VAPID pública conservada, privada solo secreto): corazón programa avisos 1 día/1 hora antes sin duplicar, quitar corazón desprograma; frontend CLOUDFLARE_PUSH_URL en js/push-client.js; falta despliegue/secreto de Alan. sponsored-sticky-ad grande dorado sticky con imagen/icono y texto grande. events-scroll SOLO publicidad.json (listaPublicidadScroll, conteo refleja eso, sticky principal + tarjetas debajo); mapa sigue con visibles() por categoría/buscador/fecha; revertir cambiando listaScroll=listaMapa en renderLista(). sw v16.
+Coordenadas validadas en toda la app ("" nunca es 0,0; rango México): ruta de comida con pin principal en Todas/Gastronomía, paradas numeradas, línea punteada 2+, Hoy no la esconde, detalle con Cómo llegar/Compartir/Ruta/Más Detalles/reseñas Gastronomía; producción rutas-de-comida.json sigue []. Tarjetas events-scroll compactas (foto angosta, líneas limitadas, iconos/botones pequeños). Push vuelve al Worker de Cloudflare de Alan corregido en cloudflare/ (sintaxis línea 420, KV SUBSCRIPTIONS, cron cada minuto, VAPID pública conservada, privada solo secreto): corazón programa avisos 1 día/1 hora antes sin duplicar, quitar corazón desprograma; frontend CLOUDFLARE_PUSH_URL en js/push-client.js; falta despliegue/secreto de Alan. sponsored-sticky-ad grande dorado sticky con imagen/icono y texto grande. events-scroll SOLO publicidad.json (listaPublicidadScroll, conteo refleja eso, sticky principal + tarjetas debajo); mapa sigue con visibles() por categoría/buscador/fecha; revertir cambiando listaScroll=listaMapa en renderLista(). sw v16.
 
 ## v17 (2026-12-16) — Mapa que se mueve en toda su superficie
 Causa exacta: `.overlay.show` a pantalla completa con pointer-events:auto + blur cuando sidebar/escapaditas estaban abiertas en celular; la mitad visible del mapa no recibía arrastre/zoom. Overlay neutralizado (nunca show, pointer-events:none, sin dim/blur); clic en mapa sigue cerrando sidebar/modales. Auditoría de capas: header/header-actions/main-categories/view-btns/toast/banner festivo/confetti pointer-events:none con botones auto; paneles y modales cerrados none+hidden; cookie/map-route-info/install solo botones auto; pestañita solo su franja 24x76; controles MapLibre contenedor none, controles auto; canvas touch-action:none. Capas fullscreen restantes justificadas: splash inicial (hide=none), #app/#map, overlays dentro de modal abierto. MapLibre: dragPan, scrollZoom, touchZoomRotate, doubleClickZoom, keyboard, boxZoom true, cooperativeGestures false, sin maxBounds, minZoom 4, handlers re-activados tras crear el mapa. Verificado node --check todos los JS, auditoría CSS/DOM de capas, servido /2d2.0/ y /cintia/ 200 en index/app.js/CSS/sw/manifest/perfectday/gastronomía/cuenta. sw v17. No publicado; falta prueba de Alan en celular/computadora con Ctrl+Shift+R.

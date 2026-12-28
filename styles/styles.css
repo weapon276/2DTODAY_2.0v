@@ -2604,7 +2604,8 @@ body.sidebar-open .view-btns{left:416px}
 .escapadas-note{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--text-2);margin:0 0 10px}
 .escapadas-empty{border:2px dashed var(--secondary);background:var(--secondary-container);border-radius:var(--r-md);padding:22px 16px;text-align:center;color:var(--text)}
 .escapadas-empty .ms{font-size:38px;color:var(--tertiary);display:block;margin-bottom:8px}.escapadas-empty p{color:var(--text-2);line-height:1.5}
-.escapada-price{padding:0 14px 12px;font-weight:800;color:#854D0E}
+.escapada-price{padding:0 14px 12px;font-weight:800;color:#065F46}
+.pin-gratis-label{background:#10B981;color:#fff} /* v27: letrero Gratis del tour */
 .pin.sponsored-ad{width:46px;height:46px;border:3px solid #fff;z-index:5}
 .pin-ad-label{position:absolute;left:50%;top:calc(100% + 8px);transform:translateX(-50%) rotate(45deg);transform-origin:center;background:#EAB308;color:#422006;border:1px solid #fff;border-radius:999px;padding:2px 7px;font-size:9px;font-weight:900;white-space:nowrap;box-shadow:var(--shadow-2)}
 .food-stop-pin{width:34px;height:34px;border-radius:50%;background:#EA580C;color:#fff;border:3px solid #fff;display:grid;place-items:center;box-shadow:var(--shadow-3);cursor:pointer;position:relative}
@@ -3264,3 +3265,30 @@ body.sidebar-open .cerca-popout{left:calc(50% + 200px)}
 .amenidad-chip .icono-svg,.chip.amenidad-filtro .icono-svg{font-size:16px}
 .amenidades-mini .amenidad-chip .icono-svg{font-size:13px}
 /* Fin de icono pin de categoría (v26) */
+
+/* Inicio de tema festivo temporal y escalabilidad (v28) */
+html.festive-active{
+  --tertiary:var(--festive-accent);
+  --secondary:var(--festive-secondary);
+  --primary-container:var(--festive-soft);
+  --tertiary-container:color-mix(in srgb,var(--festive-accent) 14%,var(--surface));
+  --accent-container:color-mix(in srgb,var(--festive-primary) 14%,var(--surface));
+}
+html.festive-active[data-theme="dark"]{
+  --primary:color-mix(in srgb,var(--festive-primary) 72%,white);
+  --primary-dark:var(--festive-primary);
+  --primary-light:color-mix(in srgb,var(--festive-primary) 55%,white);
+  --tertiary:color-mix(in srgb,var(--festive-accent) 72%,white);
+  --primary-container:color-mix(in srgb,var(--festive-primary) 32%,#18181B);
+}
+html.festive-active .sidebar-top{background:linear-gradient(160deg,color-mix(in srgb,var(--festive-primary) 12%,var(--surface)),var(--surface) 58%)}
+html.festive-active .header,html.festive-active .main-categories button.active,html.festive-active .chip.active{
+  border-color:var(--festive-accent)}
+html.festive-active .perfectday-button{background:linear-gradient(120deg,var(--festive-primary),var(--festive-accent));color:#fff}
+html.festive-active .gps-button,html.festive-active .btn.primary,html.festive-active .event-detail-primary{
+  background:var(--festive-primary);color:#fff}
+html.festive-active .splash{background:linear-gradient(160deg,var(--festive-splash-from),var(--festive-splash-mid),var(--festive-splash-to))}
+html.festive-active .splash-greeting,html.festive-active .splash-subtitle,html.festive-active .splash-brand{color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.35)}
+.pin-cluster{width:44px;height:44px;border-radius:999px;border:3px solid #fff;background:var(--festive-primary,var(--primary));color:#fff;font:inherit;font-weight:900;box-shadow:0 8px 22px rgba(0,0,0,.28);cursor:pointer;display:grid;place-items:center}
+.lista-ver-mas{width:100%;margin:12px 0;padding:13px;border-radius:999px;font-weight:900}
+/* Fin de tema festivo temporal y escalabilidad (v28) */

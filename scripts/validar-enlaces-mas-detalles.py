@@ -57,6 +57,7 @@ def main():
         "bazares": seo.leer_json("bazares.json"),
         "publicidad": seo.leer_json("publicidad.json"),
         "escapadas": seo.leer_json("escapadas.json"),
+        "tours": seo.leer_json("tour.json"),
         "rutasComida": seo.leer_json("rutas-de-comida.json"),
     }
     indice, _ = seo.construir_indice(datos)

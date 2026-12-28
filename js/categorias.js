@@ -44,10 +44,12 @@ export const CATEGORIES = {
   /* Filtro de carreras (js/carreras.js, carreras.json): no es una categoría
      de lugar, es un tipo de evento con ruta calle por calle. */
   carreras:       { color: "#DC2626", bg: "#FEE2E2", icon: "directions_run",  label: "Carreras",             group: "Entretenimiento" },
-  rutas_comida:   { color: "#EA580C", bg: "#FFEDD5", icon: "restaurant",      label: "Rutas de comida",      group: "Entretenimiento" },
+  rutas_comida:   { color: "#EA580C", bg: "#FFEDD5", icon: "restaurant",      label: "Gastronomía",      group: "Entretenimiento" },
   /* Bazares y tianguis (js/bazares.js, bazares.json): zona + calles en
      el mapa, categoría exclusiva como Carreras. */
   bazar:          { color: "#B45309", bg: "#FEF3C7", icon: "storefront",      label: "Bazares y tianguis",   group: "Entretenimiento" },
+  /* Tours (v27, tour.json): gratis o pagados, en Escapaditas y el mapa. */
+  tour:           { color: "#10B981", bg: "#D1FAE5", icon: "tour",            label: "Tour",                 group: "Aire libre" },
 };
 export const GROUPS = ["General", "Cultura", "Aire libre", "Entretenimiento"];
 /* Inicio de catOf */

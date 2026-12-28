@@ -26,6 +26,10 @@ import { AGE_CATEGORIES, ACCESSIBILITY_CATEGORIES, detectEventAudiences, detectE
 import { construirIndice } from "./detalle.js"; // v20: índice único de fichas, sin carpetas por evento
 import { iniciarAsistente, cerrarAsistente, asistenteAbierto } from "./asistente.js"; // v24: asistente sin IA (botones + palabras clave)
 import { AMENIDADES, tieneAmenidad, textoAmenidades, htmlAmenidades, amenidadesVerificadas, iconoAmenidadHTML } from "./amenidades.js"; // v25 qué tiene · v26 icono kiosko SVG
+import { esTourActivo, esTourGratis, etiquetaPrecioTour, diasTour, tourCaeEnFechas } from "./tours.js"; // v27: tour.json
+import { construirIndices, candidatosIndices, agruparPines, paginarLista, medirEscala, normalizarTextoEscala } from "./escalabilidad.js"; // v28
+import { iniciarActualizacionApp } from "./actualizacion.js"; // v28: modal de nueva versión
+import { getCurrentFestiveTheme } from "./festivos.js"; // v28: acentos festivos del mapa
 
 const ESCAPADITAS_ENABLED = false; // ← Cambia a true para activar Escapaditas (como el original)
 const FAVORITES_KEY = '2dtoday_favorites_v1';
@@ -89,7 +93,7 @@ const toDateOnly = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
 const dateToKey = keyDe;
 const keyToDate = (k) => new Date(`${k}T12:00:00`);
 
-let map, eventos = [], lugares = [], carreras = [], publicidad = [], escapadas = [], rutasComida = [];
+let map, eventos = [], lugares = [], carreras = [], publicidad = [], escapadas = [], tours = [], rutasComida = [];
 let bazares = [], espaciosPublicitarios = [];
 let cercaDeMi = null; // {lat,lng,radioKm:5} cuando "Buscar cerca de mí" está activo
 /* Inicio de estado de ubicación en tiempo real (v24) */
@@ -102,6 +106,11 @@ let avisoUbicacionMostrado = false; // permiso denegado: avisar una vez, sin blo
 let pinSeleccionado = null, firmaPines = '';
 let temporizadorBusqueda = null, temporizadorFiltro = null, temporizadorRevisionDatos = null, revisandoDatos = false;
 const textosDatos = new Map(); // archivo -> último texto, para detectar cambios sin parpadeo
+const etagsDatos = new Map(); // v28: ETag por JSON para revalidar sin bajar todo
+let indicesEventos = null, indicesLugares = null, indicesBusqueda = null; // v28
+let paginaListaScroll = 0; // v28: lista paginada, no miles de tarjetas DOM
+const LIMITE_TARJETAS_LISTA = 40;
+const MODO_DEV_ESCALA = new URLSearchParams(location.search).has('dev');
 let filtroFecha = "hoy", filtroCat = "all", textoBusca = "", markers = [], raceMarkers = [];
 let filtroAmenidades = new Set(); // v25: chips Qué tiene (combinables con categoría)
 let marcadoresPorClave = new Map(), generacionPines = 0, firmaCarrerasPines = '';
@@ -120,15 +129,16 @@ let deferredInstallPrompt = null;
    Si un archivo aún no existe (bazares/ciudades/espacios los crea otro
    frente), se usa su fallback y la app sigue igual. */
 const FUENTES_DATOS = [
-  { archivo: 'eventos.json', fallback: [], asignar: (d) => { eventos = Array.isArray(d) ? d : []; } },
-  { archivo: 'lugares.json', fallback: [], asignar: (d) => { lugares = Array.isArray(d) ? d : []; } },
+  { archivo: 'eventos.json', esencial: true, fallback: [], asignar: (d) => { eventos = Array.isArray(d) ? d : []; } },
+  { archivo: 'lugares.json', esencial: true, fallback: [], asignar: (d) => { lugares = Array.isArray(d) ? d : []; } },
   { archivo: 'carreras.json', fallback: [], asignar: (d) => { carreras = Array.isArray(d) ? d : []; } },
   { archivo: 'bazares.json', fallback: [], asignar: (d) => { bazares = Array.isArray(d) ? d : []; } },
-  { archivo: 'publicidad.json', fallback: [], asignar: (d) => { publicidad = Array.isArray(d) ? d : []; } },
+  { archivo: 'publicidad.json', esencial: true, fallback: [], asignar: (d) => { publicidad = Array.isArray(d) ? d : []; } },
   { archivo: 'escapadas.json', fallback: [], asignar: (d) => { escapadas = Array.isArray(d) ? d : []; } },
+  { archivo: 'tour.json', fallback: [], asignar: (d) => { tours = Array.isArray(d) ? d : []; } }, // v27
   { archivo: 'rutas-de-comida.json', fallback: [], asignar: (d) => { rutasComida = Array.isArray(d) ? d : []; } },
-  { archivo: 'ciudades.json', fallback: null, asignar: (d) => aplicarCiudades(d) },
-  { archivo: 'espacios-publicitarios.json', fallback: null, asignar: (d) => aplicarEspaciosPublicitarios(d) },
+  { archivo: 'ciudades.json', esencial: true, fallback: null, asignar: (d) => aplicarCiudades(d) },
+  { archivo: 'espacios-publicitarios.json', esencial: true, fallback: null, asignar: (d) => aplicarEspaciosPublicitarios(d) },
 ];
 /* Fin de fuentes de datos JSON */
 /* Inicio de aplicarCiudades */
@@ -152,21 +162,61 @@ function aplicarEspaciosPublicitarios(datos) {
 /* Inicio de leerFuenteDatos */
 async function leerFuenteDatos(fuente) {
   try {
-    const r = await fetch(new URL(fuente.archivo, APP_ROOT), { cache: 'no-store' });
+    const headers = {};
+    const etag = etagsDatos.get(fuente.archivo);
+    if (etag && textosDatos.has(fuente.archivo)) headers['If-None-Match'] = etag;
+    const r = await fetch(new URL(fuente.archivo, APP_ROOT), { cache: 'no-cache', headers });
+    if (r.status === 304) return { sinCambios: true };
     if (!r.ok) return null;
+    const nuevoEtag = r.headers.get('etag');
+    if (nuevoEtag) etagsDatos.set(fuente.archivo, nuevoEtag);
     const texto = await r.text();
     return { texto, datos: JSON.parse(texto) };
   } catch (e) { return null; }
 }
 /* Fin de leerFuenteDatos */
+/* Inicio de construirIndicesDatos (v28) */
+function textoIndiceItem(item) {
+  return `${item.name || item.title || ''} ${item.venue_name || item.venue || ''} ${item.venue_city || ''} ${item.destination_city || ''} ${item.destination_state || ''} ${item.categoryLabel || ''} ${catOf(item.category).label} ${item.summary || ''} ${(item.days || []).join(' ')} ${item._esTour && esTourGratis(item) ? 'gratis tour gratuito' : ''} ${textoAmenidades(item)}`;
+}
+function construirIndicesDatos() {
+  medirEscala('índices', () => {
+    indicesEventos = construirIndices(eventos, { textoDe: textoIndiceItem });
+    indicesLugares = construirIndices(lugares, { textoDe: textoIndiceItem });
+    indicesBusqueda = construirIndices([
+      ...eventos,
+      ...lugares.map((l) => ({ ...l, _esLugar: true })),
+      ...bazares.map((b) => ({ ...b, _esBazar: true, category: 'bazar' })),
+      ...carreras.map((c) => ({ ...c, _esCarrera: true })),
+      ...rutasComida.map((r) => ({ ...r, _esRutaComida: true, category: 'rutas_comida' })),
+      ...tours.filter(esTourActivo).map((t) => ({ ...t, _esTour: true, category: 'tour' })),
+      ...publicidad.map((a) => ({ ...a, _esPublicidad: true })),
+    ], { textoDe: textoIndiceItem });
+  }, MODO_DEV_ESCALA);
+}
+/* Fin de construirIndicesDatos (v28) */
 /* Inicio de cargarDatos */
 async function cargarDatos() {
-  await Promise.all(FUENTES_DATOS.map(async (fuente) => {
+  const cargarFuente = async (fuente) => {
     const leido = await leerFuenteDatos(fuente);
-    if (leido) { textosDatos.set(fuente.archivo, leido.texto); fuente.asignar(leido.datos); }
-    else if (fuente.fallback !== null) fuente.asignar(fuente.fallback);
-  }));
+    if (leido && !leido.sinCambios) { textosDatos.set(fuente.archivo, leido.texto); fuente.asignar(leido.datos); }
+    else if (!leido && fuente.fallback !== null) fuente.asignar(fuente.fallback);
+    // Si una colección falla, las demás siguen: degradación por archivo.
+  };
+  await Promise.all(FUENTES_DATOS.filter((f) => f.esencial).map(cargarFuente));
+  construirIndicesDatos();
   construirUrlIds();
+  const diferidas = FUENTES_DATOS.filter((f) => !f.esencial);
+  const cargarDiferidas = async () => {
+    await Promise.all(diferidas.map(cargarFuente));
+    construirIndicesDatos();
+    construirUrlIds();
+    firmaPines = '';
+    if (map) renderLista();
+    renderEscapaditasPanel?.();
+  };
+  if (window.requestIdleCallback) requestIdleCallback(cargarDiferidas, { timeout: 1500 });
+  else setTimeout(cargarDiferidas, 250);
 }
 /* Fin de cargarDatos */
 /* Inicio de revisarDatosActualizados */
@@ -180,13 +230,14 @@ async function revisarDatosActualizados() {
     let cambio = false;
     await Promise.all(FUENTES_DATOS.map(async (fuente) => {
       const leido = await leerFuenteDatos(fuente);
-      if (!leido) return;
+      if (!leido || leido.sinCambios) return;
       if (textosDatos.get(fuente.archivo) === leido.texto) return;
       textosDatos.set(fuente.archivo, leido.texto);
       fuente.asignar(leido.datos);
       cambio = true;
     }));
     if (cambio) {
+      construirIndicesDatos();
       construirUrlIds();
       firmaPines = '';
       renderLista();
@@ -223,7 +274,7 @@ const APP_ROOT = new URL('../', import.meta.url);
 /* Inicio de construirUrlIds */
 function construirUrlIds() {
   const { indice, porObjeto } = construirIndice({
-    eventos, lugares, carreras, bazares, publicidad, escapadas, rutasComida,
+    eventos, lugares, carreras, bazares, publicidad, escapadas, tours, rutasComida,
   });
   indiceFichas = indice;
   paginaPorObjeto = porObjeto;
@@ -248,7 +299,7 @@ function paginaDe(item) {
     (item.venue_name === undefined || (e.venue_name || '') === (item.venue_name || '')));
   if (!real) real = eventos.find(e => String(e.id) === String(item.id) && e.start_date === item.start_date && e.name === (item.name || item.title));
   if (!real) real = lugares.find(mismo) || bazares.find(mismo) || carreras.find(mismo) || publicidad.find(mismo) ||
-    escapadas.find(mismo) || rutasComida.find(mismo) || eventos.find(mismo);
+    escapadas.find(mismo) || tours.find(mismo) || rutasComida.find(mismo) || eventos.find(mismo);
   return real ? (paginaPorObjeto.get(real) || null) : null;
 }
 /* Fin de paginaDe */
@@ -530,7 +581,7 @@ function buscarItem(id) {
   return eventos.find(e => String(e.id) === String(id)) || bazares.find(b => String(b.id) === String(id)) ||
     carreras.find(c => String(c.id) === String(id)) ||
     lugares.find(l => String(l.id) === String(id)) || publicidad.find(a => String(a.id) === String(id)) ||
-    escapadas.find(a => String(a.id) === String(id)) || rutasComida.find(a => String(a.id) === String(id)) ||
+    escapadas.find(a => String(a.id) === String(id)) || tours.find(a => String(a.id) === String(id)) || rutasComida.find(a => String(a.id) === String(id)) ||
     (favorites.find(f => String(f.id) === String(id)) || {}).eventData || null;
 }
 /* Fin de buscarItem */
@@ -818,12 +869,42 @@ function bazarPasaFecha(bazar) {
   return !bazar.start_date || pasaFecha(bazar);
 }
 /* Fin de bazarPasaFecha */
+/* Inicio de tourPasaFecha (v27) */
+/* Tour recurrente por días (tour.json days): visible en Todas/Tour si
+   hoy/mañana/finde cae en sus días; 7 días/mes/todas siempre cae.
+   Sin días publicados: solo en cualquier fecha (no se promete hoy).
+   En rango de fechas manda el rango: cae si algún día del rango es
+   día de salida. */
+function tourPasaFecha(tour) {
+  const hoy = toDateOnly(new Date());
+  const sumar = (n) => { const d = new Date(hoy); d.setDate(d.getDate() + n); return d; };
+  if (filtroFecha === 'all') return true;
+  if (filtroFecha === 'range') {
+    if (!rangeStart && !rangeEnd) return true;
+    const fechas = [];
+    const cursor = new Date(rangeStart || hoy);
+    const fin = rangeEnd || sumar(7);
+    while (cursor <= fin && fechas.length < 62) { fechas.push(new Date(cursor)); cursor.setDate(cursor.getDate() + 1); }
+    return tourCaeEnFechas(tour, fechas);
+  }
+  if (filtroFecha === 'hoy' || filtroFecha === 'today') return tourCaeEnFechas(tour, [hoy]);
+  if (filtroFecha === 'manana' || filtroFecha === 'tomorrow') return tourCaeEnFechas(tour, [sumar(1)]);
+  if (filtroFecha === 'finde' || filtroFecha === 'this_weekend') {
+    const sab = sumar((6 - hoy.getDay() + 7) % 7);
+    const dom = new Date(sab); dom.setDate(sab.getDate() + 1);
+    return tourCaeEnFechas(tour, [sab, dom]);
+  }
+  return tourCaeEnFechas(tour, Array.from({ length: 8 }, (_, i) => sumar(i)));
+}
+/* Fin de tourPasaFecha (v27) */
 /* Inicio de coincideBusqueda */
 function coincideBusqueda(item, q) {
   if (!q) return true;
+  const indexado = indicesBusqueda?.textoPorItem.get(item) || indicesEventos?.textoPorItem.get(item) || indicesLugares?.textoPorItem.get(item);
+  if (indexado) return indexado.includes(q);
   // v25: el buscador también encuentra por amenidad verificada
   // ("asadores", "pista para correr", "canchas"...) y por categoría.
-  return normalizarTexto(`${item.name || item.title || ''} ${item.venue_name || item.venue || ''} ${item.venue_city || ''} ${item.categoryLabel || ''} ${catOf(item.category).label} ${item.summary || ''} ${textoAmenidades(item)}`).includes(q);
+  return normalizarTexto(`${item.name || item.title || ''} ${item.venue_name || item.venue || ''} ${item.venue_city || ''} ${item.destination_city || ''} ${item.destination_state || ''} ${item.categoryLabel || ''} ${catOf(item.category).label} ${item.summary || ''} ${(item.days || []).join(' ')} ${item._esTour && esTourGratis(item) ? 'gratis tour gratuito' : ''} ${textoAmenidades(item)}`).includes(q);
 }
 /* Inicio de pasaAmenidades */
 /* v25: con chips de amenidad activos solo pasan lugares que SÍ tienen
@@ -878,21 +959,44 @@ function visibles() {
   } else if (filtroCat === 'bazar') {
     lista = bazares.map(b => ({ ...b, _esBazar: true, category: 'bazar' }))
       .filter(b => bazarPasaFecha(b));
+  } else if (filtroCat === 'tour') {
+    lista = tours.filter(esTourActivo)
+      .map(t => ({ ...t, _esTour: true, category: 'tour' }))
+      .filter(t => tourPasaFecha(t));
   } else if (filtroCat === 'rutas_comida') {
     lista = rutasComida.filter(r => r.active !== false)
       .map(r => ({ ...r, _esRutaComida: true, category: 'rutas_comida',
         venue_name: (r.stops || []).map(x => x.name).join(' → '), summary: r.summary || r.description || '' }));
   } else {
-    lista = eventos.filter(e => pasaFecha(e) && (filtroCat === 'all' || e.category === filtroCat));
+    const fechasIndice = filtroFecha === 'hoy' ? [keyDe(toDateOnly(new Date()))]
+      : filtroFecha === 'manana' ? [keyDe(new Date(Date.now() + 86400000))] : null;
+    const candidatosEventos = indicesEventos
+      ? candidatosIndices(indicesEventos, {
+          categoria: filtroCat === 'all' ? null : filtroCat,
+          fechas: fechasIndice,
+          ciudad: ciudadFiltroActiva ? currentCity?.nombre : null,
+          texto: q,
+        })
+      : eventos;
+    lista = candidatosEventos.filter(e => pasaFecha(e) && (filtroCat === 'all' || e.category === filtroCat));
     if (filtroFecha !== 'range') {
-      lista = lista.concat(lugares
+      const candidatosLugares = indicesLugares
+        ? candidatosIndices(indicesLugares, {
+            categoria: filtroCat === 'all' ? null : filtroCat,
+            ciudad: ciudadFiltroActiva ? currentCity?.nombre : null,
+            texto: q,
+          })
+        : lugares;
+      lista = lista.concat(candidatosLugares
         .filter(l => filtroCat === 'all' || l.category === filtroCat)
         .map(l => ({ ...l, _esLugar: true })));
     }
     if (filtroCat === 'all' && filtroFecha !== 'range') {
       lista = lista.concat(
         carreras.filter(c => esCarreraDemo(c) || pasaFecha(c)).map(c => ({ ...c, _esCarrera: true })),
-        bazares.filter(b => bazarPasaFecha(b)).map(b => ({ ...b, _esBazar: true, category: 'bazar' })));
+        bazares.filter(b => bazarPasaFecha(b)).map(b => ({ ...b, _esBazar: true, category: 'bazar' })),
+        tours.filter(esTourActivo).map(t => ({ ...t, _esTour: true, category: 'tour' }))
+          .filter(t => tourPasaFecha(t))); // v27: tours en Todas, por sus días
     }
   }
   lista = lista.filter(e => coincideBusqueda(e, q) && pasaCiudad(e) && pasaCercaDeMi(e) && pasaAmenidades(e));
@@ -950,8 +1054,9 @@ function tarjeta(item) {
         ${item._esRutaComida ? `<span class="badge" style="background:#FFEDD5;color:#9A3412">${(item.stops||[]).length} paradas · ${esc(item.cuisine||item.tipo||'comida')}</span>` : ""}
         ${item._esBazar ? `<span class="badge" style="background:#FEF3C7;color:#92400E">${item.tipo === 'tianguis' ? 'Tianguis' : 'Bazar'}${(item.dias||[]).length ? ' · ' + esc(item.dias.join(', ')) : ''}${item.horario ? ' · ' + esc(item.horario) : ''}</span>` : ""}
         ${item._esBazar && esBazarDemo(item) ? `<span class="badge" style="background:#FEF3C7;color:#92400E">Demo</span>` : ""}
+        ${item._esTour ? `<span class="badge" style="background:${esTourGratis(item) ? '#D1FAE5;color:#065F46' : '#FEF8E7;color:#854D0E'}">${esc(etiquetaPrecioTour(item))}</span>` : ""}
         ${cercaDeMi && distanciaCercaDeMi(item) !== null ? `<span class="badge" style="background:#E6F2F0;color:#1D6A5E"><span class="ms" style="font-size:14px">near_me</span>${formatearDistanciaKm(distanciaCercaDeMi(item))}</span>` : ""}
-        <span class="event-date-info card-date">${esc(item.start_date || '')}${item.start_time ? ' · ' + esc(item.start_time) : ''}</span>
+        <span class="event-date-info card-date">${esc(item._esTour && diasTour(item).length ? (item.days || []).join(', ') : (item.start_date || ''))}${item.start_time ? ' · ' + esc(item.start_time) : ''}${item._esTour && item.end_time ? '–' + esc(item.end_time) : ''}</span>
       </div>
       <div class="event-action-buttons" style="display:flex;gap:8px;margin-top:10px">
         <button class="event-action-btn route-btn btn" data-route="${esc(item.id)}"><span class="ms">directions</span> Cómo llegar</button>
@@ -972,6 +1077,7 @@ function tarjeta(item) {
    la categoría Carreras, donde la lista muestra las carreras (la demo
    incluida) para poder abrir su detalle y tramos.
    Mapa: visibles() exclusivo por categoría. Conteo = lista mostrada. */
+let firmaListaScroll = '';
 function renderLista() {
   const listaMapa = visibles();
   const listaScroll = filtroCat === "carreras" ? listaMapa : listaPublicidadScroll();
@@ -986,7 +1092,17 @@ function renderLista() {
     cercaDeMi
       ? `<p style="color:var(--text-2)">No hay anuncios en un radio de 5 km de tu ubicación${listaMapa.length ? `, pero en el mapa tienes ${listaMapa.length} lugar(es) cerca` : ''}. <button type="button" class="btn" onclick="quitarCercaDeMi()">Quitar radio</button></p>`
       : `<p style="color:var(--text-2)">${filtroCat === "carreras" ? "Por el momento no hay carreras para mostrar con esos filtros." : "Por el momento no hay anuncios para mostrar con esos filtros. En el mapa puedes seguir explorando eventos y lugares."}</p>`);
-  for (const item of listaScroll) box.appendChild(tarjeta(item));
+  const firmaActual = `${filtroCat}|${filtroFecha}|${textoBusca}|${[...filtroAmenidades].join(',')}|${listaScroll.length}|${listaScroll[0]?.id || ''}`;
+  if (firmaActual !== firmaListaScroll) { firmaListaScroll = firmaActual; paginaListaScroll = 0; }
+  const pagina = paginarLista(listaScroll, LIMITE_TARJETAS_LISTA * (paginaListaScroll + 1), 0);
+  for (const item of pagina.items) box.appendChild(tarjeta(item));
+  if (pagina.hayMas) {
+    const mas = document.createElement('button');
+    mas.type = 'button'; mas.className = 'btn lista-ver-mas';
+    mas.textContent = `Ver más (${pagina.total - pagina.items.length} restantes)`;
+    mas.addEventListener('click', () => { paginaListaScroll++; renderLista(); });
+    box.appendChild(mas);
+  }
   renderPines(listaMapa);
 }
 /* Fin de renderLista */
@@ -1096,12 +1212,30 @@ function renderPines(lista) {
   // Lista deseada: clave estable + cómo crear el pin si no existe.
   const deseados = [];
   let creados = 0;
-  for (const { item, coords: coordsItem } of listaPines) {
+  const entradasPines = agruparPines(listaPines, zoomActual);
+  for (const entradaPin of entradasPines) {
+    const { item, coords: coordsItem } = entradaPin;
+    if (entradaPin.cluster) {
+      deseados.push({
+        clave: `cluster:${coordsItem.lat.toFixed(3)}:${coordsItem.lng.toFixed(3)}:${entradaPin.total}`,
+        item, coords: coordsItem, hoy: false,
+        crear: () => {
+          const el = document.createElement('button');
+          el.type = 'button'; el.className = 'pin-cluster';
+          el.textContent = entradaPin.total > 99 ? '99+' : String(entradaPin.total);
+          el.title = `${entradaPin.total} lugares y eventos aquí. Toca para acercar.`;
+          el.setAttribute('aria-label', el.title);
+          el.addEventListener('click', () => map?.flyTo({ center: [coordsItem.lng, coordsItem.lat], zoom: Math.min(19, (map.getZoom?.() || 10) + 2) }));
+          return crearPinConstante(el, coordsItem.lng, coordsItem.lat);
+        },
+      });
+      continue;
+    }
     if (!item._esCarrera && !item._esBazar && creados >= topeTotal) continue;
     creados++;
     const hoy = !item._esLugar && esHoy(item.start_date);
     deseados.push({
-      clave: `pin:${item._esCarrera ? 'carrera' : item._esBazar ? 'bazar' : item._esLugar ? 'lugar' : 'evento'}:${item.id}:${item.category}:${hoy ? 'hoy' : ''}:${item.is_sponsored ? 'ad' : ''}:${favView ? 'fav' : ''}`,
+      clave: `pin:${item._esCarrera ? 'carrera' : item._esBazar ? 'bazar' : item._esTour ? 'tour' : item._esLugar ? 'lugar' : 'evento'}:${item.id}:${item.category}:${hoy ? 'hoy' : ''}:${item.is_sponsored ? 'ad' : ''}:${item._esTour && esTourGratis(item) ? 'gratis' : ''}:${favView ? 'fav' : ''}`,
       item, coords: coordsItem, hoy,
       crear: () => {
         const cat = catOf(item.category);
@@ -1116,7 +1250,8 @@ function renderPines(lista) {
            .pin-pulse, nunca en la raíz Marker que MapLibre mueve. */
         el.innerHTML = (favView ? '<span class="ms">favorite</span>' : iconoCategoriaHTML(cat)) +
           (hoy ? '<span class="pin-pulse pin-aura-hoy" aria-hidden="true"></span>' : '') +
-          (item._esBazar && esBazarDemo(item) ? '<span class="pin-demo-label">Demo</span>' : '');
+          (item._esBazar && esBazarDemo(item) ? '<span class="pin-demo-label">Demo</span>' : '') +
+          (item._esTour && esTourGratis(item) ? '<span class="pin-ad-label pin-gratis-label">Gratis</span>' : '');
         el._itemPin = item;
         el.addEventListener("click", () => openEventDetail(el._itemPin));
         return crearPinConstante(el, coordsItem.lng, coordsItem.lat);
@@ -1213,8 +1348,8 @@ function renderSponsoredSticky(listaScroll) {
 const renderFooterAds = renderSponsoredSticky; // compatibilidad: ya no hay ads en el footer
 let foodRouteMarkers = [];
 /* Inicio de pintarRutasComida */
-/* Rutas de comida en el mapa: pin principal de la ruta (su latitude/
-   longitude) en Todas y en Rutas de comida, pines numerados de cada
+/* Gastronomía en el mapa: pin principal de la ruta (su latitude/
+   longitude) en Todas y en Gastronomía, pines numerados de cada
    parada con coordenadas y línea punteada si hay 2+ paradas. Sin
    coordenadas válidas no hay pin (nunca 0,0). Son permanentes: el
    filtro Hoy no las esconde. */
@@ -1247,7 +1382,7 @@ function pintarRutasComida(listaVisible, ocultar = false) {
       features.push({ type: 'Feature', properties: { id: String(ruta.id || ''), name: String(ruta.name || '') },
         geometry: { type: 'LineString', coordinates: paradas.map(x => [x.coords.lng, x.coords.lat]) } });
     }
-    // Pin principal: en Todas lo pinta esta función; en Rutas de comida
+    // Pin principal: en Todas lo pinta esta función; en Gastronomía
     // ya lo pinta renderPines desde la lista (sin duplicar).
     const coordsRuta = coordsDe(ruta);
     if (filtroCat === 'all' && coordsRuta) {
@@ -1255,7 +1390,7 @@ function pintarRutasComida(listaVisible, ocultar = false) {
       el.className = 'pin ruta-comida' + (ruta.is_sponsored ? ' sponsored' : '');
       el.style.background = ruta.is_sponsored ? '#EAB308' : (ruta.color || '#EA580C');
       el.style.color = el.style.background;
-      el.title = ruta.name || 'Ruta de comida';
+      el.title = ruta.name || 'Gastronomía';
       el.innerHTML = `<span class="ms">restaurant</span>${ruta.is_sponsored ? '<span class="pin-ad-label">Patrocinado</span>' : ''}`;
       el.addEventListener('click', () => openEventDetail({ ...ruta, _esRutaComida: true, category: 'rutas_comida' }));
       foodRouteMarkers.push(crearPinConstante(el, coordsRuta.lng, coordsRuta.lat));
@@ -1268,7 +1403,7 @@ function pintarRutasComida(listaVisible, ocultar = false) {
       el.title = stop.name || '';
       el.addEventListener('click', () => openEventDetail({
         ...stop, id: stop.id || `${ruta.id}-${i}`, _rutaId: ruta.id, _esRutaComida: true,
-        category: 'rutas_comida', categoryLabel: stop.categoryLabel || 'Ruta de comida',
+        category: 'rutas_comida', categoryLabel: stop.categoryLabel || 'Gastronomía',
         latitude: coords.lat, longitude: coords.lng,
         venue_name: stop.venue_name || stop.name || ruta.name,
         venue_city: stop.venue_city || ruta.venue_city || 'Guadalajara',
@@ -1549,6 +1684,15 @@ function openEventDetail(item) {
     <div><strong>A ${formatearDistanciaKm(distanciaCercaDeMi(item))} de ti</strong></div></div>`;
   if (item.start_date) html += `<div class="event-detail-meta-row"><span class="ms">calendar_today</span>
     <div><strong>${esc(item.start_date)}${item.start_time ? ' · ' + esc(item.start_time) : ''}${item.end_time ? ' – ' + esc(item.end_time) : ''}</strong></div></div>`;
+  if (item._esTour || item.category === 'tour') {
+    const destinoTour = [item.destination_city, item.destination_state].filter(Boolean).join(', ');
+    if (destinoTour) html += `<div class="event-detail-meta-row"><span class="ms">tour</span><div><strong>Destino: ${esc(destinoTour)}</strong></div></div>`;
+    if (diasTour(item).length || item.start_time) html += `<div class="event-detail-meta-row"><span class="ms">schedule</span><div><strong>${esc((item.days || []).join(', '))}${item.start_time ? ' · ' + esc(item.start_time) : ''}${item.end_time ? '–' + esc(item.end_time) : ''}${item.duration ? ' · ' + esc(item.duration) : ''}</strong></div></div>`;
+    html += `<div class="event-detail-meta-row"><span class="ms">payments</span><div><strong>${esc(etiquetaPrecioTour(item))}</strong></div></div>`;
+    if (item.contact) html += `<div class="event-detail-meta-row"><span class="ms">contact_phone</span><div><strong>${esc(item.contact)}</strong></div></div>`;
+    if (item.whatsapp) { const dig = String(item.whatsapp).replace(/\D/g, ''); const wa = dig.length === 10 ? '52' + dig : dig;
+      if (wa) html += `<div class="event-detail-meta-row"><span class="ms">chat</span><div><a href="https://wa.me/${wa}" target="_blank" rel="noopener"><strong>WhatsApp: ${esc(item.whatsapp)}</strong></a></div></div>`; }
+  }
   html += `</div>`;
   const coordsDetalle = coordsDe(item);
   if (coordsDetalle) {
@@ -2022,12 +2166,17 @@ function renderEscapaditasPanel() {
   const destino = document.getElementById('escapadasDestination')?.value || 'Jalisco';
   const origen = document.getElementById('escapadasOrigin')?.value || '';
   const norm = (v) => String(v||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-  let lista = escapadas.filter(t => t.active !== false && t.is_sponsored === true && t.is_template !== true);
+  // v27: escapadas patrocinadas + tours de tour.json (gratis o pagados,
+  // sin exigir patrocinio: un tour gratuito también se muestra).
+  let lista = [
+    ...escapadas.filter(t => t.active !== false && t.is_sponsored === true && t.is_template !== true),
+    ...tours.filter(esTourActivo).map(t => ({ ...t, _esTour: true, category: 'tour' })),
+  ];
   lista = lista.filter(t => {
-    const dest = norm(t.destination_state || t.destination_city || t.venue_city || '');
-    return destino === 'Jalisco' ? (dest.includes('jalisco') || ['guadalajara','zapopan','tlaquepaque','tlajomulco'].some(c=>dest.includes(c))) : dest.includes(norm(destino));
+    const dest = norm(`${t.destination_state || ''} ${t.destination_city || ''} ${t.venue_city || ''}`);
+    return destino === 'Jalisco' ? (!dest || dest.includes('jalisco') || ['guadalajara','zapopan','tlaquepaque','tlajomulco','tonala'].some(c=>dest.includes(c))) : dest.includes(norm(destino));
   });
-  if (q) lista = lista.filter(t => norm(`${t.name} ${t.venue_name||''} ${t.destination_city||''}`).includes(norm(q)));
+  if (q) lista = lista.filter(t => norm(`${t.name} ${t.venue_name||''} ${t.destination_city||''} ${t._esTour && esTourGratis(t) ? 'gratis gratuito' : ''}`).includes(norm(q)));
   if (!lista.length) {
     box.innerHTML = `<div style="padding:16px"><div class="escapadas-empty"><span class="ms">luggage</span><b>Por el momento no tenemos escapadas disponibles</b></div></div>`;
     return;
@@ -2037,8 +2186,8 @@ function renderEscapaditasPanel() {
     <div id="escapaditasList" style="display:flex;flex-direction:column;gap:10px"></div></div>`;
   const list = box.querySelector('#escapaditasList');
   for (const item of lista) {
-    const card = tarjeta({...item, category:item.category||'events', summary:item.summary||item.description||''});
-    card.insertAdjacentHTML('beforeend', `<div class="escapada-price">${item.price ? esc(item.price) : 'Precio sin publicar'}</div>`);
+    const card = tarjeta({...item, category:item._esTour ? 'tour' : (item.category||'events'), summary:item.summary||item.description||''});
+    card.insertAdjacentHTML('beforeend', `<div class="escapada-price">${esc(etiquetaPrecioTour(item))}</div>`);
     list.appendChild(card);
   }
 }
@@ -2262,13 +2411,7 @@ function onSearchInput() {
 function resultadosBusqueda() {
   const q = normalizarTexto(textoBusca);
   if (q.length < 2) return [];
-  const todo = [
-    ...eventos, ...lugares.map(l => ({ ...l, _esLugar: true })),
-    ...bazares.map(b => ({ ...b, _esBazar: true, category: 'bazar' })),
-    ...carreras.map(c => ({ ...c, _esCarrera: true })),
-    ...rutasComida.map(r => ({ ...r, _esRutaComida: true, category: 'rutas_comida' })),
-    ...publicidad.map(a => ({ ...a, _esPublicidad: true })),
-  ];
+  const todo = indicesBusqueda ? candidatosIndices(indicesBusqueda, { texto: q }) : [];
   return todo.filter(i => coincideBusqueda(i, q))
     .sort((a, b) => normalizarTexto(a.name).indexOf(q) - normalizarTexto(b.name).indexOf(q))
     .slice(0, 8);
@@ -2616,7 +2759,7 @@ function toggleTheme() {
   const icon = document.getElementById('themeIcon');
   if (icon) icon.textContent = temaOscuro ? 'light_mode' : 'dark_mode';
   if (map && baseStyle) {
-    map.setStyle(temaOscuro ? to2dtodayDarkStyle(baseStyle) : to2dtodayStyle(baseStyle));
+    map.setStyle(temaOscuro ? to2dtodayDarkStyle(baseStyle, getCurrentFestiveTheme()) : to2dtodayStyle(baseStyle, getCurrentFestiveTheme()));
     map.once("styledata", () => { firmaPines = ''; renderLista(); pintarRutaEnMapa(); pintarCirculoCercaDeMi(); pintarPuntoUbicacion(); });
   }
 }
@@ -2692,7 +2835,7 @@ async function iniciarMapa() {
   baseStyle = await fetchLibertyStyle();
   map = new maplibregl.Map({
     container: "map",
-    style: temaOscuro ? to2dtodayDarkStyle(baseStyle) : to2dtodayStyle(baseStyle),
+    style: temaOscuro ? to2dtodayDarkStyle(baseStyle, getCurrentFestiveTheme()) : to2dtodayStyle(baseStyle, getCurrentFestiveTheme()),
     center: [-103.3475, 20.6767], zoom: 12, minZoom: 4, maxZoom: 19,
     // v17: sin maxBounds que encierre el mapa y con todos los gestos
     // activos, para mover/alejar/acercar a cualquier parte de Jalisco
@@ -2788,7 +2931,7 @@ async function init() {
   instalarPestanitaSidebar();
   /* Inicio de arranque del asistente sin IA (v24) */
   iniciarAsistente({
-    obtenerDatos: () => ({ eventos, lugares, bazares, carreras, rutasComida, escapadas, publicidad }),
+    obtenerDatos: () => ({ eventos, lugares, bazares, carreras, rutasComida, escapadas, tours, publicidad }),
     obtenerUbicacion: () => ubicacionActual,
     abrirItem: (item) => {
       retraerSidebarPorSeleccion('asistente');
@@ -2869,7 +3012,7 @@ async function init() {
   });
   renderLista();
   if (openId) setTimeout(() => openEventDetailById(openId), 800);
-  if ("serviceWorker" in navigator) navigator.serviceWorker.register(new URL("sw.js", APP_ROOT).href).catch(() => {});
+  iniciarActualizacionApp(new URL("sw.js", APP_ROOT).href);
   setTimeout(() => {
     const s = document.getElementById("splash");
     s?.classList.add("hide"); setTimeout(() => { if (s) s.style.display = 'none'; }, 600);
