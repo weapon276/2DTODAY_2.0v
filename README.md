@@ -1,5 +1,33 @@
 # 2DTODAY v2.0
 
+## Novedades v29 (30 dic 2026)
+
+- **GoyGo conversacional:** entiende frases completas en español
+  coloquial, sin acentos y con errores leves. Ejemplo real de Alan:
+  «Voy a estar el próximo fin y me voy a quedar en el centro de
+  Zapopan que me recomiendas» ahora responde reconociendo fecha y
+  zona, con 5 recomendaciones reales cercanas (mezcla evento de ese
+  fin + lugares permanentes), cada una con su motivo en una línea
+  («a 250 m del centro de Zapopan · puedes ir cualquier día») y
+  tarjetas tocables al pin.
+- **Fechas relativas:** hoy, mañana, pasado mañana, este/próximo fin
+  de semana, el sábado, en 15 días, próxima semana, puente,
+  vacaciones y fecha explícita («9 de enero»).
+- **Zonas donde te quedas:** centro de Zapopan, centro histórico de
+  Guadalajara, Tlaquepaque, Chapultepec, Tlajomulco, Tonalá, Andares,
+  Providencia, Plaza del Sol e ITESO ordenan por cercanía real.
+- **Memoria de conversación:** «¿y el domingo?», «otros», «ese no»,
+  «algo más barato», «más cerca» y «con niños mejor» ajustan lo
+  anterior sin empezar de cero. Chips de seguimiento contextuales
+  (máximo 4), nunca el muro genérico. Sin leyendas de datos cargados:
+  si no hay exacto, ofrece lo más cercano y lo dice natural.
+- **Perfect Day prellenado** con fecha real, rango, zona con
+  coordenadas, interés, compañía, presupuesto e ids mostrados.
+- Pruebas reproducibles: `node scripts/probar-goygo.mjs` (frase
+  exacta de Alan con fecha simulada 2026-12-30, seguimientos y
+  20+ frases coloquiales).
+- Service worker **v29**.
+
 ## Novedades v28 (28 dic 2026)
 
 - **Escalabilidad:** índices en memoria por id, categoría, fecha,

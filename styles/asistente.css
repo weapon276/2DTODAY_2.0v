@@ -102,3 +102,7 @@ body.sidebar-open .asistente-panel{left:416px}
 .asistente-resultado-texto small{font-size:12.5px;white-space:normal}
 @media(max-width:767px){.asistente-burbuja{width:60px;height:60px}.asistente-chip{min-height:48px}}
 /* Fin de GoyGo simple y festivo (v28) */
+
+/* Inicio de GoyGo conversacional (v29): motivo de cada recomendación */
+.asistente-resultado-motivo{color:var(--festive-primary,#145247)!important;font-weight:800!important}
+/* Fin de GoyGo conversacional (v29) */

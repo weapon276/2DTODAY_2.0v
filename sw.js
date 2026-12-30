@@ -1,4 +1,4 @@
-// sw.js — Service Worker de 2DTODAY (v28).
+// sw.js — Service Worker de 2DTODAY (v29).
 //
 // Estrategias de caché:
 //  - JSON de datos (eventos, lugares, carreras, bazares, publicidad,
@@ -25,7 +25,7 @@
 //    postMessage { type: 'OPEN_EVENT', eventId } en vez de recargar.
 
 /* Inicio de constantes del Service Worker */
-const CACHE_VERSION = "v28";
+const CACHE_VERSION = "v29";
 const CACHE_NAME = `2dtoday-${CACHE_VERSION}`;
 
 // Shell de la app: lo mínimo para abrir 2DTODAY sin conexión.

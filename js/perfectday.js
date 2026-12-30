@@ -208,6 +208,28 @@ function aplicarPrefillAsistente(paramsOverride=null){
   state.origen='mi-ubicacion';
   $$('#origenOptions button').forEach(b=>{const on=b.dataset.value==='mi-ubicacion';b.classList.toggle('selected',on);b.setAttribute('aria-pressed',on);});
  }
+ /* v29 GoyGo: rango (hasta) y zona donde se queda la persona. La zona
+    entra como origen del plan con sus coordenadas, sin pedir GPS. */
+ const hasta=sinAcentos(params.get('hasta'));
+ if(/^\d{4}-\d{2}-\d{2}$/.test(hasta)&&hasta>=$('#planDate').value){
+  state.duration='varios';
+  $$('#durationOptions button').forEach(b=>{const on=b.dataset.value==='varios';b.classList.toggle('selected',on);b.setAttribute('aria-pressed',on);});
+  $('#endWrap').hidden=false;
+  $('#planEndDate').value=hasta;
+  actualizarRango();
+ }
+ const zonaLat=Number(params.get('lat')),zonaLng=Number(params.get('lng'));
+ if(Number.isFinite(zonaLat)&&Number.isFinite(zonaLng)&&zonaLat>14&&zonaLat<33&&zonaLng>-119&&zonaLng<-86){
+  state.userCoords=[zonaLng,zonaLat];
+  state.origen='mi-ubicacion';
+  $$('#origenOptions button').forEach(b=>{const on=b.dataset.value==='mi-ubicacion';b.classList.toggle('selected',on);b.setAttribute('aria-pressed',on);});
+  const zona=params.get('zona');
+  if(zona)$('#locationMsg').textContent='📍 Tu plan arranca desde '+zona+'.';
+  if(!state.destination){
+   state.destination='Guadalajara';
+   $$('#destinationOptions button').forEach(b=>{const on=b.dataset.value==='Guadalajara';b.classList.toggle('selected',on);b.setAttribute('aria-pressed',on);});
+  }
+ }
  actualizarBarraContinuar();
 }
 /* Fin de aplicarPrefillAsistente (v26) */
@@ -574,7 +596,10 @@ function miNombreGuardado(){try{const v=JSON.parse(localStorage.getItem(NOMBRE_K
 function aplicarConsultaAsistente(consulta,resultados){
  const params=new URLSearchParams();
  params.set('desde','asistente');
- if(consulta?.fecha)params.set('fecha',consulta.fecha);
+ if(consulta?.rango?.[0])params.set('fecha',consulta.rango[0]);
+ else if(consulta?.fecha)params.set('fecha',consulta.fecha);
+ if(consulta?.rango?.[1]&&consulta.rango[1]!==consulta.rango[0])params.set('hasta',consulta.rango[1]);
+ if(consulta?.zona){params.set('zona',consulta.zona.etiqueta);params.set('lat',String(consulta.zona.lat));params.set('lng',String(consulta.zona.lng));}
  if(consulta?.categoria)params.set('interes',consulta.categoria);
  if(consulta?.con)params.set('con',consulta.con);
  else if(consulta?.familia)params.set('con','familia');

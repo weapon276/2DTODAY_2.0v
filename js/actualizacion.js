@@ -1,8 +1,8 @@
-/* actualizacion.js — 2DTODAY v28
+/* actualizacion.js — 2DTODAY v29
    Detecta una versión nueva del Service Worker y avisa con modal.
    Actualizar ahora activa el worker en espera, limpia cachés viejos
    y recarga una sola vez; Ahora no deja seguir usando la app. */
-const CLAVE_RECARGA = '2dtoday_actualizacion_recargada_v28';
+const CLAVE_RECARGA = '2dtoday_actualizacion_recargada_v29';
 let registroActualizacion = null;
 let modalMostrado = false;
 let recargaPedida = false;
