@@ -1,0 +1,422 @@
+[
+  {
+    "evento": {
+      "id": "AvatarenGuadalajara",
+      "name": "Avatar en Guadalajara",
+      "start_date": "2027-01-22",
+      "start_time": "",
+      "latitude": "20.73681",
+      "longitude": "-103.37830",
+      "venue_name": "Teatro Estudio Cavaret",
+      "venue_city": "Guadalajara",
+      "summary": "Avatar toca el viernes 22 de enero de 2027 en Teatro Estudio Cavaret, Guadalajara. Empezaron en el death metal melódico sueco y terminaron montando un espectáculo de feria con maquillaje y guion.",
+      "image_url": "https://aztechmetal.space/assets/gig-avatar-guadalajara-2027-01-22.jpg",
+      "url": "https://aztechmetal.space/evento-avatar-guadalajara-2027-01-22.html",
+      "category": "theatre",
+      "categoryLabel": "Teatro",
+      "color": "#6D28D9",
+      "audience": {
+        "adults": true,
+        "teens": true,
+        "kids": false,
+        "bebes": false
+      },
+      "accessibility": {
+        "wheelchair": true,
+        "pet": false,
+        "smokeFree": true
+      },
+      "is_sponsored": false,
+      "sponsor_level": "",
+      "sponsor_name": ""
+    },
+    "motivo": "nombre_similar_1.00_misma_fecha",
+    "conservado_id": "Avatar13",
+    "conservado_name": "Avatar"
+  },
+  {
+    "evento": {
+      "id": "Canticuenticos",
+      "name": "Canticuénticos",
+      "start_date": "2027-01-09",
+      "start_time": "13:00",
+      "latitude": "20.736340",
+      "longitude": "-103.381600",
+      "venue_name": "Conjunto Santander de Artes Escénicas",
+      "venue_city": "Zapopan",
+      "summary": "Recomendación: A partir de 2 años pagan boleto, menores de 2 años ingresan sin boleto",
+      "image_url": "https://conjuntosantander.com/new2025itecsae/assets/img/logo/logo-dark.svg",
+      "url": "https://conjuntosantander.com/evento/1525/Canticuenticos-01-2027",
+      "category": "events",
+      "categoryLabel": "Cultura / Infantil",
+      "color": "#E91E63",
+      "audience": {
+        "adults": true,
+        "teens": true,
+        "kids": true,
+        "bebes": true
+      },
+      "accessibility": {
+        "wheelchair": true,
+        "pet": false,
+        "smokeFree": true
+      },
+      "is_sponsored": false,
+      "sponsor_level": "",
+      "sponsor_name": ""
+    },
+    "motivo": "misma_url_y_fecha",
+    "conservado_id": "Canticuenticos1",
+    "conservado_name": "Canticuenticos"
+  },
+  {
+    "evento": {
+      "id": "ConociendoRusia",
+      "name": "Conociendo Rusia",
+      "start_date": "2027-03-20",
+      "start_time": "21:00",
+      "latitude": "20.736340",
+      "longitude": "-103.381600",
+      "venue_name": "Conjunto Santander de Artes Escénicas",
+      "venue_city": "Zapopan",
+      "summary": "Conociendo Rusia, proyecto liderado por el músico argentino Mateo Sujatovich, es una de las propuestas más destacadas del pop rock latinoamericano actual.",
+      "image_url": "https://conjuntosantander.com/new2025itecsae/assets/img/logo/logo-dark.svg",
+      "url": "https://conjuntosantander.com/evento/1512/Conociendo-Rusia-03-2027",
+      "category": "events",
+      "categoryLabel": "Cultura / Música",
+      "color": "#E91E63",
+      "audience": {
+        "adults": true,
+        "teens": true,
+        "kids": false,
+        "bebes": false
+      },
+      "accessibility": {
+        "wheelchair": true,
+        "pet": false,
+        "smokeFree": true
+      },
+      "is_sponsored": false,
+      "sponsor_level": "",
+      "sponsor_name": ""
+    },
+    "motivo": "nombre_similar_1.00_misma_fecha",
+    "conservado_id": "ConociendoRusia5",
+    "conservado_name": "Conociendo Rusia"
+  },
+  {
+    "evento": {
+      "id": "AndrsCepeda",
+      "name": "Andrés Cepeda",
+      "start_date": "2027-03-14",
+      "start_time": "19:00",
+      "latitude": "20.735867",
+      "longitude": "-103.382214",
+      "venue_name": "",
+      "venue_city": "Guadalajara",
+      "summary": "Recomendación: Familiar (Niños mayores de 3 años pagan boleto, menores no pueden ingresar)",
+      "image_url": "https://conjuntosantander.com/new2025itecsae/assets/img/logo/logo-dark.svg",
+      "url": "https://conjuntosantander.com/evento/1533/Andres-Cepeda-03-2027",
+      "category": "events",
+      "categoryLabel": "Familiar",
+      "color": "#E91E63",
+      "audience": {
+        "adults": true,
+        "teens": true,
+        "kids": true,
+        "bebes": true
+      },
+      "accessibility": {
+        "wheelchair": true,
+        "pet": false,
+        "smokeFree": true
+      },
+      "is_sponsored": false,
+      "sponsor_level": "",
+      "sponsor_name": ""
+    },
+    "motivo": "misma_url_y_fecha",
+    "conservado_id": "AndrsCepeda",
+    "conservado_name": "Andrés Cepeda"
+  },
+  {
+    "evento": {
+      "id": "AraMalikian",
+      "name": "Ara Malikian",
+      "start_date": "2027-05-29",
+      "start_time": "20:00",
+      "latitude": "20.7117109",
+      "longitude": "-103.3415836",
+      "venue_name": "",
+      "venue_city": "Guadalajara",
+      "summary": "Recomendación: Familiar (Niños mayores de 3 años pagan boleto, menores no pueden ingresar)",
+      "image_url": "https://conjuntosantander.com/new2025itecsae/assets/img/logo/logo-dark.svg",
+      "url": "https://conjuntosantander.com/evento/1519/Ara-Malikian-05-2027",
+      "category": "events",
+      "categoryLabel": "Familiar",
+      "color": "#E91E63",
+      "audience": {
+        "adults": true,
+        "teens": true,
+        "kids": true,
+        "bebes": true
+      },
+      "accessibility": {
+        "wheelchair": true,
+        "pet": false,
+        "smokeFree": true
+      },
+      "is_sponsored": false,
+      "sponsor_level": "",
+      "sponsor_name": ""
+    },
+    "motivo": "misma_url_y_fecha",
+    "conservado_id": "AraMalikian",
+    "conservado_name": "Ara Malikian"
+  },
+  {
+    "evento": {
+      "id": "ArchEnemyenGuadalajara",
+      "name": "Arch Enemy en Guadalajara",
+      "start_date": "2027-03-04",
+      "start_time": "",
+      "latitude": "20.64381",
+      "longitude": "-103.42133",
+      "venue_name": "C4 Concert House",
+      "venue_city": "Guadalajara",
+      "summary": "México Tour 2027: death metal melódico sueco con Alissa White-Gluz",
+      "image_url": "https://aztechmetal.space/assets/og/aztech-metal.jpg",
+      "url": "https://aztechmetal.space/evento-arch-enemy-guadalajara-2027-03-04.html",
+      "category": "events",
+      "categoryLabel": "Cultura / Evento",
+      "color": "#E91E63",
+      "audience": {
+        "adults": true,
+        "teens": true,
+        "kids": false,
+        "bebes": false
+      },
+      "accessibility": {
+        "wheelchair": true,
+        "pet": false,
+        "smokeFree": true
+      },
+      "is_sponsored": false,
+      "sponsor_level": "",
+      "sponsor_name": ""
+    },
+    "motivo": "nombre_similar_1.00_misma_fecha",
+    "conservado_id": "ArchEnemy10",
+    "conservado_name": "Arch Enemy"
+  },
+  {
+    "evento": {
+      "id": "AsanaYogaExperience2027",
+      "name": "Asana Yoga Experience 2027",
+      "start_date": "2027-01-30",
+      "start_time": "09:00",
+      "latitude": "20.7117109",
+      "longitude": "-103.3415836",
+      "venue_name": "",
+      "venue_city": "Guadalajara",
+      "summary": "El evento de yoga más grande e importante de México está de regreso.El 30 y 31 de enero de 2027, Asana Yoga Experience vuelve al Conjunto Santander de Artes Escénicas para reunir durante dos días a la comunidad yogui de México en un solo espacio.28 maestras y maestros nacionales e internacionales, más de 15 estilos de yoga, clases, conferencias y experiencias formarán parte de un programa que sucederá simultáneamente en diferentes espacios del recinto, creando un encuentro para descubrir nuevas ",
+      "image_url": "https://conjuntosantander.com/new2025itecsae/assets/img/logo/logo-dark.svg",
+      "url": "https://conjuntosantander.com/evento/1510/Asana-Yoga-Experience-2027-01-2027",
+      "category": "events",
+      "categoryLabel": "Tecnología / Taller",
+      "color": "#E91E63",
+      "audience": {
+        "adults": true,
+        "teens": true,
+        "kids": false,
+        "bebes": false
+      },
+      "accessibility": {
+        "wheelchair": true,
+        "pet": false,
+        "smokeFree": true
+      },
+      "is_sponsored": false,
+      "sponsor_level": "",
+      "sponsor_name": ""
+    },
+    "motivo": "misma_url_y_fecha",
+    "conservado_id": "AsanaYogaExperience2027",
+    "conservado_name": "Asana Yoga Experience 2027"
+  },
+  {
+    "evento": {
+      "id": "Canticuenticos",
+      "name": "Canticuenticos",
+      "start_date": "2027-01-09",
+      "start_time": "13:00",
+      "latitude": "20.7117109",
+      "longitude": "-103.3415836",
+      "venue_name": "",
+      "venue_city": "Guadalajara",
+      "summary": "Recomendación: A partir de 2 años pagan boleto, menores de 2 años ingresan sin boleto",
+      "image_url": "https://conjuntosantander.com/new2025itecsae/assets/img/logo/logo-dark.svg",
+      "url": "https://conjuntosantander.com/evento/1525/Canticuenticos-01-2027",
+      "category": "events",
+      "categoryLabel": "Cultura / Evento",
+      "color": "#E91E63",
+      "audience": {
+        "adults": true,
+        "teens": true,
+        "kids": false,
+        "bebes": false
+      },
+      "accessibility": {
+        "wheelchair": true,
+        "pet": false,
+        "smokeFree": true
+      },
+      "is_sponsored": false,
+      "sponsor_level": "",
+      "sponsor_name": ""
+    },
+    "motivo": "misma_url_y_fecha",
+    "conservado_id": "Canticuenticos1",
+    "conservado_name": "Canticuenticos"
+  },
+  {
+    "evento": {
+      "id": "ConociendoRusia",
+      "name": "Conociendo Rusia",
+      "start_date": "2027-03-20",
+      "start_time": "21:00",
+      "latitude": "20.7117109",
+      "longitude": "-103.3415836",
+      "venue_name": "",
+      "venue_city": "Guadalajara",
+      "summary": "Conociendo Rusia, proyecto liderado por el músico argentino Mateo Sujatovich, es una de las propuestas más destacadas del pop rock latinoamericano actual. Con una identidad que combina la tradición del rock argentino con sonidos contemporáneos, sus canciones se distinguen por melodías memorables y letras íntimas que han conectado con públicos de toda Latinoamérica.",
+      "image_url": "https://conjuntosantander.com/new2025itecsae/assets/img/logo/logo-dark.svg",
+      "url": "https://conjuntosantander.com/evento/1512/Conociendo-Rusia-03-2027",
+      "category": "events",
+      "categoryLabel": "Música / Concierto",
+      "color": "#E91E63",
+      "audience": {
+        "adults": true,
+        "teens": true,
+        "kids": false,
+        "bebes": false
+      },
+      "accessibility": {
+        "wheelchair": true,
+        "pet": false,
+        "smokeFree": true
+      },
+      "is_sponsored": false,
+      "sponsor_level": "",
+      "sponsor_name": ""
+    },
+    "motivo": "nombre_similar_1.00_misma_fecha",
+    "conservado_id": "ConociendoRusia5",
+    "conservado_name": "Conociendo Rusia"
+  },
+  {
+    "evento": {
+      "id": "Elfantasmadelapera",
+      "name": "El fantasma de la ópera",
+      "start_date": "2027-02-20",
+      "start_time": "17:00",
+      "latitude": "20.7117109",
+      "longitude": "-103.3415836",
+      "venue_name": "",
+      "venue_city": "Guadalajara",
+      "summary": "Recomendación: Familiar (Niños mayores de 3 años pagan boleto, menores no pueden ingresar)",
+      "image_url": "https://conjuntosantander.com/new2025itecsae/assets/img/logo/logo-dark.svg",
+      "url": "https://conjuntosantander.com/evento/1531/El-fantasma-de-la-opera-02-2027",
+      "category": "events",
+      "categoryLabel": "Familiar",
+      "color": "#E91E63",
+      "audience": {
+        "adults": true,
+        "teens": true,
+        "kids": true,
+        "bebes": true
+      },
+      "accessibility": {
+        "wheelchair": true,
+        "pet": false,
+        "smokeFree": true
+      },
+      "is_sponsored": false,
+      "sponsor_level": "",
+      "sponsor_name": ""
+    },
+    "motivo": "misma_url_y_fecha",
+    "conservado_id": "Elfantasmadelapera",
+    "conservado_name": "El fantasma de la ópera"
+  },
+  {
+    "evento": {
+      "id": "ElinvencibleveranodeLiliana1",
+      "name": "El invencible verano de Liliana",
+      "start_date": "2027-02-13",
+      "start_time": "19:30",
+      "latitude": "20.7117109",
+      "longitude": "-103.3415836",
+      "venue_name": "",
+      "venue_city": "Guadalajara",
+      "summary": "PREVENTA SANTANDER 26 AL 30 DE NOVIEMBRE3 y 6 meses sin intereses pagando con tarjetas SantanderEl invencible verano de Liliana, obra ganadora del Premio Pulitzer 2024 de la escritora mexicana Cristina Rivera Garza, es un emotivo homenaje a su hermana Liliana, víctima de feminicidio en 1990. A través de la memoria, la investigación y la literatura, la autora transforma una historia personal en una reflexión sobre la violencia contra las mujeres, la justicia y la importancia de preservar la memor",
+      "image_url": "https://conjuntosantander.com/new2025itecsae/assets/img/logo/logo-dark.svg",
+      "url": "https://conjuntosantander.com/evento/1521/El-invencible-verano-de-Liliana-02-2027",
+      "category": "events",
+      "categoryLabel": "Teatro / Danza",
+      "color": "#E91E63",
+      "audience": {
+        "adults": true,
+        "teens": true,
+        "kids": false,
+        "bebes": false
+      },
+      "accessibility": {
+        "wheelchair": true,
+        "pet": false,
+        "smokeFree": true
+      },
+      "is_sponsored": false,
+      "sponsor_level": "",
+      "sponsor_name": ""
+    },
+    "motivo": "misma_url_y_fecha",
+    "conservado_id": "ElinvencibleveranodeLiliana",
+    "conservado_name": "El invencible verano de Liliana"
+  },
+  {
+    "evento": {
+      "id": "D5226",
+      "name": "Zurdok — Gira 2027",
+      "start_date": "2027-06-05",
+      "start_time": "21:00",
+      "latitude": "20.73876",
+      "longitude": "-103.37859",
+      "venue_name": "Teatro Estudio Cavaret",
+      "venue_city": "Zapopan",
+      "summary": "Zurdok regresa a Guadalajara con su Gira 2027, en el año en que su álbum Antena cumple 30 años. Sábado 5 de junio de 2027, 21:00, Teatro Estudio Cavaret, Zapopan. Boletos en Ticketmaster y taquillas del Auditorio TELMEX.",
+      "image_url": "",
+      "url": "https://www.instagram.com/reel/DgvOj2pEg5N/",
+      "category": "theatre",
+      "categoryLabel": "Teatro",
+      "color": "#6D28D9",
+      "audience": {
+        "adults": true,
+        "bebes": false,
+        "kids": false,
+        "teens": true
+      },
+      "accessibility": {
+        "pet": false,
+        "smokeFree": true,
+        "wheelchair": true
+      },
+      "is_sponsored": false,
+      "sponsor_level": "",
+      "sponsor_name": ""
+    },
+    "motivo": "mismo_nombre_fecha_venue",
+    "conservado_id": "Zurdok5",
+    "conservado_name": "Zurdok"
+  }
+]
