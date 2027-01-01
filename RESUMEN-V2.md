@@ -1,5 +1,49 @@
 # RESUMEN-V2.md — 2DTODAY v2.0 (13 dic 2026)
 
+## Novedades v30 (1 ene 2027)
+
+- **Perfect Day más interactivo:** pasos animados uno a uno sin
+  regresar arriba, estilo de viaje opcional, itinerario completo y
+  por día (mañana/mediodía/tarde/noche, hora publicada o sugerida
+  etiquetada), mapa en vivo con pines numerados que vuela al tocar
+  actividad/pin, reordenar arrastrando o con botones, quitar,
+  cambiar solo una, regenerar día/plan, favoritos corazón, compartir
+  y Mi día con el itinerario editado.
+- **Pestañas Plan / Gastos** en Perfect Day y Escapaditas: costo
+  solo con precios publicados; sin publicar se etiqueta y no se
+  suma. Nunca se inventan precios ni horas.
+- **Escapaditas con botón "+":** fuera los selectores «Vengo de /
+  Quiero escaparme a». El panel muestra tours y escapadas
+  disponibles (`tour.json` gratis/pagados y `escapadas.json`, con
+  detalle) y además el botón grande **+ Planear un viaje / Crear
+  escapada**, siempre visible. El + abre paso a paso: destino
+  buscable (ciudades y lugares reales), cuándo flexible con dial de
+  días o fechas en calendario, hasta 3 preferencias, compañía y
+  presupuesto; pantalla de carga «Estamos preparando tu escapada»
+  con avión recorriendo el mundo; resultado con itinerario por
+  días, mapa con pines numerados y ruta, Detalles, Cómo llegar,
+  cambiar/quitar, guardar y compartir. Aunque `tour.json` y
+  `escapadas.json` estén vacíos, genera con eventos y lugares
+  reales; los tours entran cuando existan.
+- **GoyGo crea viajes:** conversación guiada destino → cuándo →
+  preferencias → compañía → presupuesto → resumen editable →
+  itinerario en el chat y botón para abrirlo completo en
+  Escapaditas. Entiende «quiero planear un viaje a Zapopan el
+  próximo fin», «ármame una escapada de 2 días» y ajustes como
+  «cambia el día 2», «más barato», «agrega un museo».
+- **Demos fuera de recomendaciones:** la Carrera ejemplo y el DEMO
+  Bazar se quedan en el mapa marcados, pero nunca entran a GoyGo,
+  Perfect Day ni escapadas. Probado con fechas simuladas (hoy,
+  mañana, fin, futuro).
+- **Zoom delicado:** clusters que se abren gradualmente (celda
+  continua por zoom), pines que aparecen/salen con fundido y escala
+  suave, etiquetas con fundido por zoom y rueda más suave. El pin
+  termina en su tamaño fijo de siempre.
+- Motor compartido `js/itinerario.js`. Pruebas:
+  `node scripts/probar-goygo.mjs` (218), `probar-itinerario.mjs`
+  (25) y `probar-clusters.mjs` (6).
+- Service worker **v30**.
+
 ## Novedades v29 (30 dic 2026)
 
 - **GoyGo conversacional:** entiende frases completas en español

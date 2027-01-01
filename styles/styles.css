@@ -3292,3 +3292,275 @@ html.festive-active .splash-greeting,html.festive-active .splash-subtitle,html.f
 .pin-cluster{width:44px;height:44px;border-radius:999px;border:3px solid #fff;background:var(--festive-primary,var(--primary));color:#fff;font:inherit;font-weight:900;box-shadow:0 8px 22px rgba(0,0,0,.28);cursor:pointer;display:grid;place-items:center}
 .lista-ver-mas{width:100%;margin:12px 0;padding:13px;border-radius:999px;font-weight:900}
 /* Fin de tema festivo temporal y escalabilidad (v28) */
+
+/* ===== v30: Escapaditas (panel + wizard + carga + resultado) =====
+   Inicio de Escapaditas v30 (CSS)
+   Colores 2DTODAY: verde #1D6A5E, amarillo #F5B027, magenta #E91E63,
+   azul #2979FF, fondo crema. Panel: disponibles visibles + "+" fijo.
+   Wizard centrado; resultado como hoja sobre el mapa (derecha en
+   computadora, abajo en celular) sin bloquear gestos fuera de ella. */
+.esc30-panel-acciones{flex:0 0 auto;padding:12px 16px 4px}
+.esc30-crear{display:flex;align-items:center;gap:12px;width:100%;border:none;cursor:pointer;
+  border-radius:var(--r-lg);padding:14px 16px;text-align:left;color:#fff;font:inherit;
+  background:linear-gradient(120deg,var(--primary),var(--tertiary));box-shadow:var(--shadow-3)}
+.esc30-crear:active{transform:scale(.99)}
+.esc30-crear-mas{display:grid;place-items:center;width:52px;height:52px;flex:0 0 auto;
+  border-radius:50%;background:#fff;color:var(--tertiary);box-shadow:var(--shadow-2)}
+.esc30-crear-mas .ms{font-size:34px;font-weight:800}
+.esc30-crear-texto{flex:1;display:flex;flex-direction:column;gap:2px}
+.esc30-crear-texto b{font-size:17px;font-weight:900}
+.esc30-crear-texto small{font-size:12px;opacity:.92;font-weight:600}
+.esc30-panel-scroll{padding:8px 16px calc(20px + var(--safe-bottom))!important}
+.esc30-seccion{margin-top:14px}
+.esc30-seccion-titulo{display:flex;align-items:center;gap:7px;margin:0 0 10px;
+  font-size:14px;font-weight:900;color:var(--text)}
+.esc30-seccion-titulo .ms{font-size:20px;color:var(--primary)}
+.esc30-seccion-lista{display:flex;flex-direction:column;gap:10px}
+.esc30-vacio{margin:0;padding:12px 14px;border:1px dashed var(--outline-strong);
+  border-radius:var(--r-md);color:var(--text-2);font-size:13px;line-height:1.5;background:var(--surface)}
+.esc30-guardada-fila{display:flex;gap:8px;align-items:stretch}
+.esc30-guardada{display:flex;align-items:center;gap:11px;flex:1;min-width:0;cursor:pointer;
+  border:1px solid var(--outline);border-radius:var(--r-md);background:var(--surface);
+  color:var(--text);font:inherit;padding:11px 13px;text-align:left;box-shadow:var(--shadow-1)}
+.esc30-guardada-icono{display:grid;place-items:center;width:42px;height:42px;flex:0 0 auto;
+  border-radius:50%;background:var(--tertiary-container);color:var(--tertiary)}
+.esc30-guardada-texto{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.esc30-guardada-texto b{font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.esc30-guardada-texto small{font-size:12px;color:var(--text-2);font-weight:600}
+.esc30-guardada-borrar{flex:0 0 auto;width:44px;border:1px solid var(--outline);cursor:pointer;
+  border-radius:var(--r-md);background:var(--surface);color:var(--text-2)}
+.esc30-guardada-borrar:hover{color:var(--tertiary);border-color:var(--tertiary)}
+
+/* Modal wizard / resultado */
+.esc30-modal{position:fixed;inset:0;z-index:3900;visibility:hidden;pointer-events:none}
+.esc30-modal.open{visibility:visible;pointer-events:auto}
+.esc30-overlay{position:absolute;inset:0;background:rgba(24,24,27,.48);opacity:0;transition:opacity .25s}
+.esc30-modal.open .esc30-overlay{opacity:1}
+.esc30-card{position:absolute;left:50%;top:50%;transform:translate(-50%,-46%);opacity:0;
+  width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 32px);display:flex;flex-direction:column;
+  background:var(--bg);color:var(--text);border:1px solid var(--outline);border-radius:var(--r-xl);
+  box-shadow:var(--shadow-4);transition:transform .28s var(--ease-emphasized),opacity .22s;overflow:hidden}
+.esc30-modal.open .esc30-card{transform:translate(-50%,-50%);opacity:1}
+/* Resultado: hoja sobre el mapa, overlay sin captura para mover/zoom */
+.esc30-modal.resultado{pointer-events:none}
+.esc30-modal.resultado .esc30-overlay{opacity:0;pointer-events:none}
+.esc30-modal.resultado .esc30-card{pointer-events:auto;left:auto;right:12px;top:12px;
+  transform:translateX(24px);width:min(430px,calc(100vw - 24px));height:calc(100dvh - 24px);max-height:none}
+.esc30-modal.resultado.open .esc30-card{transform:translateX(0)}
+@media (max-width:767px){
+  .esc30-modal.resultado .esc30-card{left:8px;right:8px;top:auto;bottom:8px;width:auto;
+    height:min(64dvh,calc(100dvh - 90px));transform:translateY(24px)}
+  .esc30-modal.resultado.open .esc30-card{transform:translateY(0)}
+}
+.esc30-head{display:flex;align-items:center;gap:10px;padding:14px 16px 10px;flex:0 0 auto}
+.esc30-head-texto{flex:1;min-width:0;display:flex;flex-direction:column}
+.esc30-head-texto b{font-size:19px;font-weight:900;letter-spacing:-.01em}
+.esc30-head-texto small{font-size:12px;color:var(--text-2);font-weight:700}
+.esc30-icon-btn{display:grid;place-items:center;width:40px;height:40px;flex:0 0 auto;cursor:pointer;
+  border:1px solid var(--outline);border-radius:50%;background:var(--surface);color:var(--text)}
+.esc30-icon-btn[hidden]{display:none}
+.esc30-progreso{height:6px;margin:0 16px;border-radius:999px;background:var(--surface-3);overflow:hidden;flex:0 0 auto}
+.esc30-progreso span{display:block;height:100%;width:25%;border-radius:999px;
+  background:linear-gradient(90deg,var(--primary),var(--secondary),var(--tertiary));transition:width .35s var(--ease-emphasized)}
+.esc30-body{flex:1;overflow-y:auto;padding:16px;overscroll-behavior:contain}
+.esc30-footer{flex:0 0 auto;padding:12px 16px calc(14px + var(--safe-bottom));
+  border-top:1px solid var(--outline);background:var(--surface)}
+.esc30-footer:empty{display:none}
+.esc30-footer-botones{display:flex;gap:10px}
+.esc30-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;flex:1;
+  border-radius:999px;padding:14px 18px;font:inherit;font-size:15px;font-weight:900;cursor:pointer}
+.esc30-btn.primario{border:none;background:var(--primary);color:#fff;box-shadow:var(--shadow-2)}
+.esc30-btn.primario:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+.esc30-btn.secundario{flex:0 1 auto;border:1px solid var(--outline-strong);background:var(--surface);color:var(--text)}
+.esc30-btn .ms{font-size:20px}
+.esc30-ayuda{margin:0 0 14px;color:var(--text-2);font-size:13.5px;line-height:1.55}
+.esc30-subtitulo-paso{margin:18px 0 10px;font-size:15px;font-weight:900}
+.esc30-check{color:var(--primary);font-size:24px;flex:0 0 auto}
+
+/* Paso 1: destino */
+.esc30-buscador{margin-bottom:10px}
+.esc30-ubicacion{display:flex;align-items:center;gap:8px;width:100%;margin-bottom:14px;cursor:pointer;
+  border:1px solid var(--accent);border-radius:999px;background:var(--accent-container);
+  color:var(--text);font:inherit;font-size:14px;font-weight:800;padding:11px 16px}
+.esc30-ubicacion .ms{color:var(--accent)}
+.esc30-destinos{display:flex;flex-direction:column;gap:9px}
+.esc30-destino{display:flex;align-items:center;gap:12px;width:100%;cursor:pointer;text-align:left;
+  border:2px solid var(--outline);border-radius:var(--r-md);background:var(--surface);
+  color:var(--text);font:inherit;padding:12px 14px}
+.esc30-destino.elegido{border-color:var(--primary);background:var(--primary-container)}
+.esc30-destino-icono{display:grid;place-items:center;width:44px;height:44px;flex:0 0 auto;
+  border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--accent));color:#fff}
+.esc30-destino-texto{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.esc30-destino-texto b{font-size:15.5px;font-weight:800}
+.esc30-destino-texto small{font-size:12px;color:var(--text-2);font-weight:600}
+
+/* Paso 2: cuándo */
+.esc30-segmentado{display:flex;gap:6px;padding:5px;border-radius:999px;background:var(--surface-2);
+  border:1px solid var(--outline);margin-bottom:18px}
+.esc30-segmentado button{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  border:none;border-radius:999px;background:transparent;color:var(--text-2);font:inherit;
+  font-size:14.5px;font-weight:900;padding:11px;cursor:pointer}
+.esc30-segmentado button.activo{background:var(--primary);color:#fff;box-shadow:var(--shadow-1)}
+.esc30-segmentado .ms{font-size:20px}
+.esc30-dial{display:flex;align-items:center;justify-content:center;gap:22px;padding:18px 0 8px}
+.esc30-dial>button{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;cursor:pointer;
+  border:2px solid var(--primary);background:var(--surface);color:var(--primary)}
+.esc30-dial>button:disabled{opacity:.35;cursor:not-allowed}
+.esc30-dial>button .ms{font-size:32px;font-weight:800}
+.esc30-dial-numero{display:flex;flex-direction:column;align-items:center;min-width:104px;
+  padding:16px 10px;border-radius:var(--r-lg);background:var(--secondary-container);
+  border:2px solid var(--secondary)}
+.esc30-dial-numero b{font-size:46px;line-height:1;font-weight:900;color:var(--text)}
+.esc30-dial-numero small{font-size:13px;font-weight:800;color:var(--text-2)}
+.esc30-cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.esc30-cal-head b{font-size:16px;font-weight:900;text-transform:capitalize}
+.esc30-cal-head button{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;cursor:pointer;
+  border:1px solid var(--outline);background:var(--surface);color:var(--text)}
+.esc30-cal-head button:disabled{opacity:.35;cursor:not-allowed}
+.esc30-cal-semana,.esc30-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.esc30-cal-semana span{text-align:center;font-size:11px;font-weight:900;color:var(--text-3);padding:4px 0}
+.esc30-dia{aspect-ratio:1;border:none;border-radius:50%;background:transparent;color:var(--text);
+  font:inherit;font-size:14.5px;font-weight:700;cursor:pointer}
+.esc30-dia:hover:not(:disabled){background:var(--primary-container)}
+.esc30-dia:disabled{color:var(--text-3);opacity:.45;cursor:not-allowed}
+.esc30-dia.en-rango{background:var(--primary-container);border-radius:10px}
+.esc30-dia.extremo{background:var(--primary);color:#fff;border-radius:50%}
+
+/* Paso 3 y 4: preferencias, compañía, presupuesto */
+.esc30-prefs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.esc30-pref{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:8px;
+  border:2px solid var(--outline);border-radius:var(--r-md);background:var(--surface);color:var(--text);
+  font:inherit;padding:14px;cursor:pointer;text-align:left}
+.esc30-pref>.ms:first-child{font-size:28px;color:var(--tertiary)}
+.esc30-pref b{font-size:14px;font-weight:800;line-height:1.3}
+.esc30-pref .esc30-check{position:absolute;top:8px;right:8px}
+.esc30-pref.elegida{border-color:var(--primary);background:var(--primary-container)}
+.esc30-resumen{display:flex;align-items:center;gap:12px;padding:13px 15px;border-radius:var(--r-md);
+  background:linear-gradient(120deg,var(--primary-container),var(--tertiary-container));
+  border:1px solid var(--outline)}
+.esc30-resumen>.ms{font-size:30px;color:var(--tertiary)}
+.esc30-resumen div{display:flex;flex-direction:column;gap:1px}
+.esc30-resumen b{font-size:16px;font-weight:900}
+.esc30-resumen small{font-size:12.5px;color:var(--text-2);font-weight:700}
+.esc30-opciones{display:flex;flex-wrap:wrap;gap:9px}
+.esc30-opcion{display:inline-flex;align-items:center;gap:7px;border:2px solid var(--outline);
+  border-radius:999px;background:var(--surface);color:var(--text);font:inherit;padding:10px 15px;cursor:pointer}
+.esc30-opcion .ms{font-size:20px;color:var(--primary)}
+.esc30-opcion b{font-size:14px;font-weight:800}
+.esc30-opcion small{font-size:11.5px;color:var(--text-2);font-weight:600}
+.esc30-opcion.elegida{border-color:var(--primary);background:var(--primary-container)}
+
+/* Carga: avión recorriendo el mundo */
+.esc30-carga{display:flex;flex-direction:column;align-items:center;gap:8px;padding:34px 10px;text-align:center}
+.esc30-carga b{font-size:19px;font-weight:900}
+.esc30-carga p{margin:0;color:var(--text-2);font-size:14px;font-weight:700;min-height:21px}
+.esc30-mundo{position:relative;width:190px;height:190px;margin-bottom:14px}
+.esc30-mundo::before{content:"";position:absolute;inset:26px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#7DD3FC,var(--accent) 55%,#1565C0);
+  box-shadow:inset -14px -10px 0 rgba(29,106,94,.35),var(--shadow-3)}
+.esc30-mundo::after{content:"";position:absolute;inset:6px;border-radius:50%;
+  border:2.5px dashed var(--tertiary);opacity:.75}
+.esc30-mundo-centro{position:absolute;inset:0;display:grid;place-items:center;
+  font-size:96px;color:rgba(255,255,255,.9)}
+.esc30-mundo-punto{position:absolute;width:11px;height:11px;border-radius:50%;
+  background:var(--secondary);border:2px solid #fff;box-shadow:var(--shadow-1);z-index:2}
+.esc30-mundo-punto.p1{top:44px;left:52px}.esc30-mundo-punto.p2{top:78px;right:40px}
+.esc30-mundo-punto.p3{bottom:48px;left:66px}.esc30-mundo-punto.p4{bottom:66px;right:58px}
+.esc30-orbita{position:absolute;inset:0;animation:esc30-orbitar 2.6s linear infinite;z-index:3}
+.esc30-avion{position:absolute;top:-4px;left:50%;transform:translateX(-50%) rotate(90deg);
+  font-size:36px;color:var(--tertiary);filter:drop-shadow(0 3px 5px rgba(24,24,27,.35))}
+@keyframes esc30-orbitar{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+
+/* Resultado: plan y gastos */
+.esc30-resultado-meta{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px}
+.esc30-chip-meta{border-radius:999px;padding:5px 11px;font-size:12px;font-weight:800;
+  background:var(--primary-container);color:var(--text);border:1px solid var(--outline)}
+.esc30-tabs{display:flex;gap:6px;padding:5px;border-radius:999px;background:var(--surface-2);
+  border:1px solid var(--outline);margin-bottom:16px}
+.esc30-tabs button{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  border:none;border-radius:999px;background:transparent;color:var(--text-2);font:inherit;
+  font-size:14.5px;font-weight:900;padding:10px;cursor:pointer}
+.esc30-tabs button.activo{background:var(--tertiary);color:#fff;box-shadow:var(--shadow-1)}
+.esc30-tabs .ms{font-size:20px}
+.esc30-dia{margin-bottom:20px}
+.esc30-dia>h3{display:flex;align-items:center;gap:9px;margin:0 0 11px;font-size:15.5px;
+  font-weight:900;text-transform:capitalize}
+.esc30-dia-punto{width:14px;height:14px;border-radius:50%;flex:0 0 auto;border:2px solid #fff;box-shadow:var(--shadow-1)}
+.esc30-actividad{border:1px solid var(--outline);border-radius:var(--r-md);background:var(--surface);
+  margin-bottom:10px;overflow:hidden;box-shadow:var(--shadow-1)}
+.esc30-actividad.resaltada{border-color:var(--tertiary);box-shadow:0 0 0 3px var(--tertiary-container)}
+.esc30-actividad-main{display:flex;gap:11px;width:100%;border:none;background:transparent;color:var(--text);
+  font:inherit;text-align:left;padding:12px;cursor:pointer;align-items:flex-start}
+.esc30-numero{display:grid;place-items:center;width:32px;height:32px;flex:0 0 auto;border-radius:50%;
+  color:#fff;font-size:15px;font-weight:900;border:2px solid #fff;box-shadow:var(--shadow-1)}
+.esc30-actividad-img{width:58px;height:58px;flex:0 0 auto;border-radius:var(--r-sm);object-fit:cover;background:var(--surface-2)}
+.esc30-actividad-texto{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;align-items:flex-start}
+.esc30-actividad-texto small{font-size:12px;color:var(--text-2);font-weight:650;line-height:1.4}
+.esc30-actividad-texto b{font-size:15px;font-weight:850;line-height:1.3}
+.esc30-motivo{color:var(--primary)!important;font-weight:750!important}
+.esc30-precio{margin-top:4px;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:900;
+  background:var(--secondary-container);color:var(--text);border:1px solid var(--secondary)}
+.esc30-precio.gratis{background:var(--success-container);border-color:var(--success)}
+.esc30-actividad-acciones{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 12px}
+.esc30-actividad-acciones button{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--outline);
+  border-radius:999px;background:var(--bg);color:var(--text);font:inherit;font-size:12.5px;
+  font-weight:800;padding:7px 12px;cursor:pointer}
+.esc30-actividad-acciones button:hover{border-color:var(--primary);color:var(--primary)}
+.esc30-actividad-acciones .ms{font-size:17px}
+.esc30-gastos-total{display:flex;flex-direction:column;gap:3px;padding:16px;border-radius:var(--r-md);
+  background:linear-gradient(120deg,var(--primary-container),var(--secondary-container));
+  border:1px solid var(--outline);margin-bottom:16px}
+.esc30-gastos-total small{font-size:12.5px;color:var(--text-2);font-weight:700}
+.esc30-gastos-total b{font-size:28px;font-weight:900}
+.esc30-gasto-dia{display:flex;justify-content:space-between;gap:10px;margin:16px 0 7px;
+  font-size:14px;font-weight:850}
+.esc30-gasto-dia small{color:var(--text-2);font-weight:650}
+.esc30-gasto-fila{display:flex;justify-content:space-between;gap:12px;padding:8px 0;
+  border-bottom:1px solid var(--outline);font-size:13.5px}
+.esc30-gasto-fila span{min-width:0}
+.esc30-gasto-fila b{flex:0 0 auto}
+.esc30-gasto-fila b.sin-publicar{color:var(--text-2);font-size:12.5px}
+.esc30-footer-resultado .esc30-btn{padding:12px 10px;font-size:13.5px}
+.esc30-nueva{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:9px;
+  border:none;background:transparent;color:var(--primary);font:inherit;font-size:13.5px;
+  font-weight:900;cursor:pointer;padding:6px}
+
+/* Pines numerados del itinerario en el mapa principal */
+.esc30-pin{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;cursor:pointer;
+  border:3px solid #fff;color:#fff;font:inherit;font-size:15px;font-weight:900;
+  box-shadow:0 3px 10px rgba(24,24,27,.4);padding:0}
+.esc30-pin.resaltado{width:42px;height:42px;font-size:18px;box-shadow:0 0 0 5px rgba(233,30,99,.35),0 4px 12px rgba(24,24,27,.45)}
+
+@media (prefers-reduced-motion:reduce){
+  .esc30-orbita{animation:none}
+  .esc30-card,.esc30-overlay,.esc30-progreso span{transition:none}
+}
+/* Fin de Escapaditas v30 (CSS) */
+
+/* ===== v30: zoom y clusters delicados (Alan) =====
+   Pines y clusters aparecen/salen con fundido y escala suave en el
+   hijo .pin-cuerpo; la raíz Marker nunca lleva transform propio y
+   el tamaño final del pin es el fijo de siempre. */
+@keyframes pinRaizEntraSuave{from{opacity:0}to{opacity:1}}
+@keyframes pinCuerpoEntraSuave{from{transform:rotate(-45deg) scale(.55);opacity:0}to{transform:rotate(-45deg) scale(1);opacity:1}}
+@keyframes pinCuerpoEntraRedondo{from{transform:scale(.55);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes pinCuerpoSaleSuave{to{transform:rotate(-45deg) scale(.6);opacity:0}}
+@keyframes pinCuerpoSaleRedondo{to{transform:scale(.6);opacity:0}}
+.maplibregl-marker.pin.pin-entra-suave,.maplibregl-marker.food-stop-pin.pin-entra-suave,
+.maplibregl-marker.map-route-pin.pin-entra-suave{animation:pinRaizEntraSuave .45s ease-out!important}
+.pin-entra-suave .pin-cuerpo{animation:pinCuerpoEntraSuave .45s cubic-bezier(.22,1,.36,1)}
+.pin.lugar.pin-entra-suave .pin-cuerpo,.food-stop-pin.pin-entra-suave .pin-cuerpo,
+.map-route-pin.pin-entra-suave .pin-cuerpo{animation-name:pinCuerpoEntraRedondo}
+.pin-cluster.pin-entra-suave{animation:pinRaizEntraSuave .45s ease-out}
+.pin-cluster-num{display:grid;place-items:center;animation:pinCuerpoEntraRedondo .45s cubic-bezier(.22,1,.36,1)}
+.pin-cluster-num.pin-cluster-cambia{animation:pinClusterCambia .35s cubic-bezier(.22,1,.36,1)}
+@keyframes pinClusterCambia{0%{transform:scale(.8)}55%{transform:scale(1.12)}100%{transform:scale(1)}}
+.pin-saliendo{opacity:0!important;pointer-events:none!important;transition:opacity .28s ease-in}
+.pin-saliendo .pin-cuerpo{animation:pinCuerpoSaleSuave .28s ease-in forwards}
+.pin.lugar.pin-saliendo .pin-cuerpo,.food-stop-pin.pin-saliendo .pin-cuerpo,
+.pin-cluster.pin-saliendo .pin-cluster-num{animation:pinCuerpoSaleRedondo .28s ease-in forwards}
+@media (prefers-reduced-motion:reduce){
+  .pin-entra-suave,.pin-entra-suave .pin-cuerpo,.pin-cluster-num{animation:none!important}
+  .pin-saliendo{transition:none}
+}
+/* Fin de zoom y clusters delicados (v30) */

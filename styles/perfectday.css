@@ -105,3 +105,129 @@ html.festive-active .nav .primary,html.festive-active .btn-primary,html.festive-
 html.festive-active .eyebrow,html.festive-active .nav-rosa{color:var(--festive-accent)!important}
 html.festive-active .selected{border-color:var(--festive-primary)!important;background:color-mix(in srgb,var(--festive-primary) 12%,#fff)!important}
 /* Fin de tema festivo temporal (v28) */
+
+/* ===== Perfect Day interactivo v30: pasos animados, tarjetas grandes,
+   itinerario por días, mapa en vivo y pestañas Plan/Gastos.
+   Colores 2DTODAY: verde #1D6A5E, amarillo #F5B027, rosa #E91E63,
+   azul #2979FF, verde vivo #10B981, fondo #FDFBF7. ===== */
+/* Inicio de pasos animados uno a uno (v30) */
+/* Elegir una opción no mueve la página (conservarScroll en JS);
+   solo al avanzar/retroceder el paso entra animado según dirección. */
+body .progress{height:10px}
+body .progress span{transition:width .45s cubic-bezier(.22,.9,.3,1)}
+body .step.active{animation:pdPasoAdelante .38s cubic-bezier(.22,.9,.3,1)}
+body form[data-direccion="atras"] .step.active{animation:pdPasoAtras .38s cubic-bezier(.22,.9,.3,1)}
+@keyframes pdPasoAdelante{from{opacity:0;transform:translateX(34px)}to{opacity:1;transform:none}}
+@keyframes pdPasoAtras{from{opacity:0;transform:translateX(-34px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){body .step.active{animation:none}body .progress span{transition:none}}
+/* Tarjetas grandes tocables del cuestionario */
+body .options button{min-height:68px;padding:16px 34px 16px 16px;font-size:16px;border-radius:18px;transition:transform .15s,box-shadow .15s,background .15s,border-color .15s}
+body .options button:active{transform:scale(.98)}
+body .options button b{font-size:17px}
+body .tastes button{min-height:52px;padding:12px 18px;font-size:15px;display:inline-flex;align-items:center;gap:7px;transition:transform .15s,background .15s,border-color .15s}
+body .tastes button:active{transform:scale(.96)}
+body .tastes button .ms{font-size:20px}
+body .counter button{width:52px;height:52px}
+/* Fin de pasos animados uno a uno (v30) */
+
+/* Inicio de pestañas Plan/Gastos y layout con mapa en vivo (v30) */
+.pd-tabs{display:flex;gap:6px;background:#fff;border:1px solid #E4E4E7;border-radius:999px;padding:6px;max-width:460px;margin:0 0 18px;box-shadow:0 8px 24px rgba(24,24,27,.07)}
+.pd-tabs button{flex:1;border:0;background:transparent;border-radius:999px;padding:13px 18px;font:inherit;font-size:16px;font-weight:900;cursor:pointer;color:#52525B;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px}
+.pd-tabs button.active{background:#1D6A5E;color:#fff;box-shadow:0 6px 16px rgba(29,106,94,.35)}
+.pd-tabs button[data-pd-tab="gastos"].active{background:#E91E63;box-shadow:0 6px 16px rgba(233,30,99,.32)}
+.pd-layout{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:20px;align-items:start}
+.pd-col{min-width:0}
+.pd-featured{display:block;padding:clamp(18px,3vw,30px)}
+.pd-featured[hidden]{display:none}
+.pd-featured h3{font-size:clamp(22px,3vw,32px);line-height:1.2;margin:14px 0 6px}
+.pd-map-wrap{position:sticky;top:86px;border-radius:24px;overflow:hidden;border:3px solid #1D6A5E;box-shadow:0 16px 40px rgba(24,24,27,.14);background:#E6F2F0}
+.pd-map-wrap #pdMap{height:min(72vh,640px);min-height:440px}
+.pd-pin{cursor:pointer;font:inherit;font-size:15px;padding:0;transition:transform .18s,background .18s}
+.pd-pin.activa{background:#F5B027;color:#422006;transform:scale(1.35);box-shadow:0 0 0 5px rgba(245,176,39,.45),0 8px 20px rgba(0,0,0,.35);z-index:3}
+.pd-card-activa{border-color:#E91E63;box-shadow:0 0 0 3px rgba(233,30,99,.18)}
+/* Fin de pestañas Plan/Gastos y layout con mapa en vivo (v30) */
+
+/* Inicio de itinerario por día y franjas (v30) */
+.pd-dia-selector{display:flex;gap:6px;overflow-x:auto;background:#FDFBF7;border:1px solid #E7E2D6;border-radius:999px;padding:5px;margin:16px 0 6px;scrollbar-width:none}
+.pd-dia-selector button{flex:1 0 auto;border:0;background:transparent;border-radius:999px;padding:11px 18px;font:inherit;font-weight:900;cursor:pointer;color:#52525B;min-height:48px}
+.pd-dia-selector button.active{background:#E91E63;color:#fff}
+.pd-dia{margin-top:22px}
+.pd-dia-cabeza{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:3px solid #F5B027;padding-bottom:8px}
+.pd-dia-cabeza h4{margin:0;font-size:19px;color:#1D6A5E}
+.pd-btn-chico{border:2px solid #1D6A5E;background:#fff;color:#1D6A5E;border-radius:999px;padding:9px 15px;font:inherit;font-size:13.5px;font-weight:900;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:44px}
+.pd-btn-chico:hover{background:#E6F2F0}
+.pd-franja{display:flex;align-items:center;gap:7px;margin:20px 0 10px;font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:#C2185B}
+.pd-franja .ms{color:#F5B027;font-size:21px}
+/* Fin de itinerario por día y franjas (v30) */
+
+/* Inicio de tarjeta de actividad editable (v30) */
+.pd-actividad{display:grid;grid-template-columns:38px minmax(0,1fr) 92px;gap:13px;align-items:start;background:#fff;border:2px solid #E4E4E7;border-radius:18px;padding:15px;margin:0 0 12px;cursor:pointer;scroll-margin-top:110px;transition:border-color .18s,box-shadow .18s,transform .18s}
+.pd-actividad:hover{border-color:#1D6A5E}
+.pd-actividad.activa{border-color:#E91E63;box-shadow:0 0 0 4px rgba(233,30,99,.2),0 12px 28px rgba(233,30,99,.14)}
+.pd-actividad.arrastrando{opacity:.55;transform:scale(.99);border-style:dashed}
+.pd-actividad.destino-arrastre{border-color:#2979FF;box-shadow:0 0 0 4px rgba(41,121,255,.25)}
+.pd-actividad .num{width:38px;height:38px;font-size:16px}
+.pd-actividad.activa .num{background:#F5B027;color:#422006}
+.pd-actividad h4{margin:2px 0 4px;font-size:17.5px;line-height:1.3}
+.pd-actividad p{margin:2px 0;color:#52525B;font-size:14px;line-height:1.45}
+.pd-actividad .pd-hora{font-weight:900;color:#1D6A5E;display:flex;align-items:center;gap:5px}
+.pd-actividad .pd-hora .ms{font-size:18px;color:#E91E63}
+.pd-actividad .pd-motivo{color:#71717A;font-size:13px}
+.pd-actividad .pd-traslado{color:#71717A;font-size:13px}
+.pd-actividad .pd-precio{font-weight:900;color:#18181B}
+.pd-actividad img{width:92px;height:76px;object-fit:cover;border-radius:13px;background:#E6F2F0}
+.pd-sin-foto{width:92px;height:76px;border-radius:13px;background:#E6F2F0;color:#1D6A5E;display:grid;place-items:center}
+.pd-sin-foto .ms{font-size:30px}
+.pd-actividad-enlaces{display:flex;gap:14px;flex-wrap:wrap;margin-top:6px}
+.pd-detalle{color:#2979FF;font-weight:900;font-size:14px;text-decoration:none;padding:6px 0}
+.pd-detalle:hover{text-decoration:underline}
+.pd-actividad-tools{display:flex;gap:7px;flex-wrap:wrap;margin-top:11px}
+.pd-actividad-tools button{border:2px solid #E4E4E7;background:#FDFBF7;border-radius:12px;min-width:46px;min-height:46px;padding:8px 12px;font:inherit;font-size:13.5px;font-weight:900;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;color:#27272A}
+.pd-actividad-tools button:hover:not(:disabled){border-color:#E91E63;color:#E91E63;background:#FCE4EC}
+.pd-actividad-tools button:disabled{opacity:.35;cursor:not-allowed}
+.pd-actividad-tools .ms{font-size:20px}
+.pd-asa{touch-action:none;cursor:grab;color:#71717A!important}
+.pd-asa:active{cursor:grabbing}
+.pd-fav{margin-left:auto;color:#C2185B!important}
+.pd-fav.on{background:#FCE4EC!important;border-color:#E91E63!important;color:#E91E63!important}
+/* Fin de tarjeta de actividad editable (v30) */
+
+/* Inicio de pestaña Gastos (v30) */
+.pd-gastos-resumen{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}
+.pd-gastos-resumen>div{background:#FDFBF7;border:1px solid #E7E2D6;border-radius:16px;padding:15px}
+.pd-gastos-resumen small{display:block;color:#71717A;font-weight:800;font-size:12.5px;margin-bottom:5px}
+.pd-gastos-resumen strong{font-size:21px;color:#1D6A5E}
+.pd-gastos-barra{height:16px;background:#E6F2F0;border-radius:999px;overflow:hidden}
+.pd-gastos-barra span{display:block;height:100%;background:linear-gradient(90deg,#10B981,#1D6A5E);border-radius:999px;transition:width .45s}
+.pd-gastos-barra span.cerca{background:linear-gradient(90deg,#F5B027,#E91E63)}
+.pd-gastos-barra span.llena{background:#E91E63}
+.pd-gasto-dia{display:flex;justify-content:space-between;align-items:center;gap:14px;background:#fff;border:1px solid #E4E4E7;border-radius:15px;padding:14px 16px;margin:9px 0}
+.pd-gasto-dia small{display:block;color:#71717A;font-size:12.5px;margin-top:3px}
+.pd-gasto-dia strong{color:#1D6A5E;white-space:nowrap;text-align:right}
+.pd-gasto-dia strong small{display:inline;color:#71717A}
+.pd-gasto-actividad{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:11px 4px;border-bottom:1px solid #F0EDE4;font-size:14.5px}
+.pd-gasto-actividad small{display:block;color:#71717A;font-size:12px;font-weight:800}
+.pd-gasto-actividad b{white-space:nowrap;color:#1D6A5E}
+.pd-gasto-actividad b.sin-precio{color:#B45309}
+/* Fin de pestaña Gastos (v30) */
+
+/* Inicio de móvil Perfect Day interactivo (v30) */
+@media(max-width:900px){
+ .pd-layout{grid-template-columns:1fr}
+ .pd-map-wrap{order:-1;top:64px;z-index:5}
+ .pd-map-wrap #pdMap{height:290px;min-height:290px}
+ .pd-actividad{scroll-margin-top:380px}
+}
+@media(max-width:640px){
+ body .options button{min-height:62px}
+ .pd-tabs{max-width:none}
+ .pd-featured{padding:17px 14px}
+ .pd-actividad{grid-template-columns:34px minmax(0,1fr) 62px;gap:10px;padding:13px}
+ .pd-actividad .num{width:34px;height:34px}
+ .pd-actividad img,.pd-sin-foto{width:62px;height:56px}
+ .pd-actividad h4{font-size:16px}
+ .pd-actividad-tools button{min-height:48px;padding:8px 10px}
+ .pd-gastos-resumen{grid-template-columns:1fr}
+ .pd-gasto-dia{align-items:flex-start}
+}
+/* Fin de móvil Perfect Day interactivo (v30) */

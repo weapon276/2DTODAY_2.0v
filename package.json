@@ -10,7 +10,9 @@
     "seo": "python3 scripts/generar-paginas-seo.py",
     "test": "for f in js/*.js api/*.js api/*/*.js cloudflare/index.js sw.js; do node --check \"$f\" || exit 1; done",
     "validar": "python3 scripts/validar-enlaces-mas-detalles.py",
-    "probar-goygo": "node scripts/probar-goygo.mjs"
+    "probar-goygo": "node scripts/probar-goygo.mjs",
+    "probar-itinerario": "node scripts/probar-itinerario.mjs",
+    "probar-clusters": "node scripts/probar-clusters.mjs"
   },
   "type": "module",
   "version": "2.0.0"

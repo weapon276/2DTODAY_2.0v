@@ -30,6 +30,7 @@ import { esTourActivo, esTourGratis, etiquetaPrecioTour, diasTour, tourCaeEnFech
 import { construirIndices, candidatosIndices, agruparPines, paginarLista, medirEscala, normalizarTextoEscala } from "./escalabilidad.js"; // v28
 import { iniciarActualizacionApp } from "./actualizacion.js"; // v28: modal de nueva versión
 import { getCurrentFestiveTheme } from "./festivos.js"; // v28: acentos festivos del mapa
+import { generarItinerario, reemplazarActividadItinerario, quitarActividadItinerario, resumenGastosItinerario, etiquetaPrecioItinerario, PREFERENCIAS_VIAJE, esDemoItinerario } from "./itinerario.js"; // v30: motor Escapaditas
 
 const ESCAPADITAS_ENABLED = false; // ← Cambia a true para activar Escapaditas (como el original)
 const FAVORITES_KEY = '2dtoday_favorites_v1';
@@ -354,6 +355,9 @@ function closeAllPanels(excepto = '') {
     document.getElementById('actividadBtn')?.setAttribute('aria-expanded', 'false'); }
   if (excepto !== 'modal') cerrarModal();
   if (excepto !== 'escapaditas') closeEscapaditas();
+  // v30: el wizard/resultado se cierra al abrir otro panel, pero el
+  // detalle y Cómo llegar se abren ENCIMA sin perder el plan.
+  if (!['escapada', 'event', 'route', 'maproute'].includes(excepto)) cerrarWizardEscapada();
   if (excepto !== 'asistente') cerrarAsistente(); // v24
   if (excepto !== 'cerca' && excepto !== 'event') cerrarPopoutCercaDeMi(); // v24: el detalle se abre desde el pop-out ya cerrado
 }
@@ -382,6 +386,7 @@ const PANELES_CIERRE_FUERA = [
   { nombre:'city',        id:'cityModal',         tarjeta:'.ads-modal-card',     abre:'#cityBtn,.city-selector',         cierra:() => closeCityModal() },
   { nombre:'language',    id:'languageModal',     tarjeta:'.ads-modal-card',     abre:'.lang-badge',                     cierra:() => closeLanguageModal() },
   { nombre:'modal',       id:'modal-backdrop',    tarjeta:'.modal',              abre:'[data-sponsored-ad],.pin.sponsored-ad', cierra:() => cerrarModal() },
+  { nombre:'escapada',    id:'escapadaModal',     tarjeta:'.esc30-card',        abre:'.esc30-pin,button[onclick*="abrirWizardEscapada"]', cierra:() => cerrarWizardEscapada() },
   { nombre:'help',        id:'helpPanel',         tarjeta:null,                  abre:'#helpFab,.help-fab',              cierra:() => document.getElementById('helpPanel')?.classList.remove('open') },
   { nombre:'submenu',     id:'submenu',           tarjeta:null,                  abre:'[data-type="category"],.main-categories', cierra:() => closeSubmenu() },
   { nombre:'escapaditas', id:'sidebarRight',      tarjeta:null,                  abre:'button[onclick*="toggleEscapaditas"]', cierra:() => closeEscapaditas() },
@@ -1137,6 +1142,7 @@ function prepararRaizPin(el) {
 /* Inicio de crearPinConstante */
 function crearPinConstante(el, lng, lat) {
   prepararRaizPin(el);
+  el.classList.add('pin-entra-suave'); // v30: fundido/escala delicada al aparecer
   return new maplibregl.Marker({
     element: el, anchor: 'center', offset: [0, 0],
     pitchAlignment: 'viewport', rotationAlignment: 'viewport',
@@ -1217,15 +1223,15 @@ function renderPines(lista) {
     const { item, coords: coordsItem } = entradaPin;
     if (entradaPin.cluster) {
       deseados.push({
-        clave: `cluster:${coordsItem.lat.toFixed(3)}:${coordsItem.lng.toFixed(3)}:${entradaPin.total}`,
-        item, coords: coordsItem, hoy: false,
+        clave: `cluster:${entradaPin.claveCelda || `${coordsItem.lat.toFixed(3)}:${coordsItem.lng.toFixed(3)}`}`,
+        item, coords: coordsItem, hoy: false, totalCluster: entradaPin.total,
         crear: () => {
           const el = document.createElement('button');
           el.type = 'button'; el.className = 'pin-cluster';
-          el.textContent = entradaPin.total > 99 ? '99+' : String(entradaPin.total);
+          el.innerHTML = `<span class="pin-cluster-num">${entradaPin.total > 99 ? '99+' : entradaPin.total}</span>`;
           el.title = `${entradaPin.total} lugares y eventos aquí. Toca para acercar.`;
           el.setAttribute('aria-label', el.title);
-          el.addEventListener('click', () => map?.flyTo({ center: [coordsItem.lng, coordsItem.lat], zoom: Math.min(19, (map.getZoom?.() || 10) + 2) }));
+          el.addEventListener('click', () => map?.flyTo({ center: [coordsItem.lng, coordsItem.lat], zoom: Math.min(19, (map.getZoom?.() || 10) + 1.6), duration: 950, easing: (t) => 1 - Math.pow(1 - t, 3) }));
           return crearPinConstante(el, coordsItem.lng, coordsItem.lat);
         },
       });
@@ -1283,6 +1289,17 @@ function renderPines(lista) {
     if (existente) {
       existente.getElement()._itemPin = d.item;
       existente.setLngLat([d.coords.lng, d.coords.lat]);
+      // Cluster reutilizado: solo cambia su número, con pulso suave.
+      const numCluster = existente.getElement().querySelector?.('.pin-cluster-num');
+      if (numCluster && d.item) {
+        const total = d.totalCluster || numCluster.textContent;
+        if (String(total) !== numCluster.textContent) {
+          numCluster.textContent = total > 99 ? '99+' : String(total);
+          numCluster.classList.remove('pin-cluster-cambia');
+          void numCluster.offsetWidth;
+          numCluster.classList.add('pin-cluster-cambia');
+        }
+      }
     }
   }
   /* Inicio de procesarLotePines */
@@ -1291,8 +1308,13 @@ function renderPines(lista) {
     let presupuesto = 40;
     while (presupuesto > 0 && obsoletos.length) {
       const clave = obsoletos.shift();
-      marcadoresPorClave.get(clave)?.remove();
+      const marcadorSale = marcadoresPorClave.get(clave);
       marcadoresPorClave.delete(clave);
+      if (marcadorSale) {
+        // v30: sale con fundido delicado, no de golpe.
+        marcadorSale.getElement()?.classList.add('pin-saliendo');
+        setTimeout(() => marcadorSale.remove(), 300);
+      }
       presupuesto--;
     }
     while (presupuesto > 0 && pendientes.length) {
@@ -2158,40 +2180,1048 @@ function guinoPestanitaSidebar() {
 }
 /* Fin de guinoPestanitaSidebar */
 
+/* ================= Escapaditas v30 =================
+   Panel: tours/escapadas disponibles visibles (tour.json gratis o
+   pagados y escapadas.json patrocinadas, tarjeta real con detalle al
+   tocar) Y botón "+" siempre visible para crear una escapada
+   personalizada. Wizard paso a paso (destino, cuándo, preferencias,
+   compañía/presupuesto) -> carga con avión -> itinerario por días
+   con el motor compartido js/itinerario.js (eventos + lugares reales
+   aunque tour/escapadas estén vacíos; demos jamás como plan real),
+   pines numerados y línea de ruta en el mapa principal, pestañas
+   Plan/Gastos (solo precios publicados), editar/guardar/compartir.
+   Guardadas en localStorage, sin login ni servidor. */
+const ESC30_GUARDADAS_KEY = '2dtoday_escapadas_guardadas_v30';
+const ESC30_COLORES_DIA = ['#1D6A5E', '#E91E63', '#2979FF', '#B45309', '#10B981', '#7C3AED', '#0E7490'];
+const ESC30_DESTINOS_BASE = [
+  { nombre: 'Guadalajara', ciudad: 'Guadalajara', lat: 20.6767, lng: -103.3475, icono: 'location_city' },
+  { nombre: 'Zapopan', ciudad: 'Zapopan', lat: 20.7236, lng: -103.3848, icono: 'church' },
+  { nombre: 'Tlaquepaque', ciudad: 'Tlaquepaque', lat: 20.6409, lng: -103.3119, icono: 'palette' },
+  { nombre: 'Tlajomulco de Zúñiga', ciudad: 'Tlajomulco de Zúñiga', lat: 20.4740, lng: -103.4470, icono: 'landscape' },
+  { nombre: 'Tonalá', ciudad: 'Tonalá', lat: 20.6245, lng: -103.2342, icono: 'storefront' },
+  { nombre: 'Chapala', ciudad: 'Chapala', lat: 20.2908, lng: -103.1908, icono: 'sailing' },
+  { nombre: 'Tequila', ciudad: 'Tequila', lat: 20.8833, lng: -103.8333, icono: 'local_bar' },
+  { nombre: 'Jalisco', ciudad: '', lat: 20.6767, lng: -103.3475, icono: 'map' },
+];
+const ESC30_CON = [
+  { clave: 'solo', etiqueta: 'Solo yo', icono: 'person' },
+  { clave: 'pareja', etiqueta: 'En pareja', icono: 'favorite' },
+  { clave: 'familia', etiqueta: 'En familia', icono: 'family_restroom' },
+  { clave: 'amigos', etiqueta: 'Con amigos', icono: 'group' },
+];
+const ESC30_PRESUPUESTOS = [
+  { clave: 'gratis', etiqueta: 'Gratis', detalle: 'Solo planes sin costo publicado' },
+  { clave: '300', etiqueta: '$300', detalle: 'por persona, aprox.' },
+  { clave: '700', etiqueta: '$700', detalle: 'por persona, aprox.' },
+  { clave: '1500', etiqueta: '$1,500', detalle: 'por persona, aprox.' },
+  { clave: '', etiqueta: 'Sin límite', detalle: 'Lo mejor que haya' },
+];
+/* Inicio de estado Escapaditas v30 */
+const esc30 = {
+  paso: 1, // 1..4 wizard · 'cargando' · 'resultado'
+  destino: null, buscaDestino: '',
+  modoFecha: 'flexible', dias: 2, inicio: '', fin: '', mesVisible: '',
+  preferencias: [], con: '', presupuesto: '',
+  itinerario: null, tab: 'plan', guardadaId: null, sucia: false,
+  temporizadores: [], marcadores: [],
+};
+/* Fin de estado Escapaditas v30 */
+
+/* Inicio de normEsc30 */
+function normEsc30(valor) {
+  return String(valor || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+}
+/* Fin de normEsc30 */
+/* Inicio de datosEsc30 */
+function datosEsc30() {
+  return { eventos, lugares, carreras, bazares, escapadas, tours, rutasComida };
+}
+/* Fin de datosEsc30 */
+/* Inicio de disponiblesEsc30 */
+/* Tours (gratis o pagados) + escapadas patrocinadas reales. Demos y
+   plantillas fuera: nunca se ofrecen como plan real. */
+function disponiblesEsc30() {
+  return [
+    ...escapadas.filter((t) => t.active !== false && t.is_sponsored === true && t.is_template !== true && !esDemoItinerario(t)),
+    ...tours.filter((t) => esTourActivo(t) && !esDemoItinerario(t)).map((t) => ({ ...t, _esTour: true, category: 'tour' })),
+  ];
+}
+/* Fin de disponiblesEsc30 */
+/* Inicio de guardadasEsc30 */
+function guardadasEsc30() {
+  try {
+    const lista = JSON.parse(localStorage.getItem(ESC30_GUARDADAS_KEY) || '[]');
+    return Array.isArray(lista) ? lista.filter((g) => g && g.itinerario) : [];
+  } catch (e) { return []; }
+}
+/* Fin de guardadasEsc30 */
+/* Inicio de guardarGuardadasEsc30 */
+function guardarGuardadasEsc30(lista) {
+  try { localStorage.setItem(ESC30_GUARDADAS_KEY, JSON.stringify(lista.slice(0, 20))); return true; }
+  catch (e) { return false; }
+}
+/* Fin de guardarGuardadasEsc30 */
+/* Inicio de fechaLargaEsc30 */
+function fechaLargaEsc30(clave) {
+  if (!clave) return '';
+  return new Date(`${clave}T12:00:00`).toLocaleDateString('es-MX',
+    { weekday: 'long', day: 'numeric', month: 'long' });
+}
+/* Fin de fechaLargaEsc30 */
+/* Inicio de rangoFechasEsc30 */
+function rangoFechasEsc30(itinerario) {
+  if (!itinerario) return '';
+  const dias = itinerario.dias?.length || 0;
+  const texto = itinerario.inicio === itinerario.fin
+    ? fechaLargaEsc30(itinerario.inicio)
+    : `${fmtFecha(itinerario.inicio)} – ${fmtFecha(itinerario.fin)}`;
+  return `${texto} · ${dias} ${dias === 1 ? 'día' : 'días'}`;
+}
+/* Fin de rangoFechasEsc30 */
+
 /* Inicio de renderEscapaditasPanel */
+/* v30: disponibles visibles (no tras el "+"), guardadas y, si hay un
+   plan en curso, acceso para seguir viéndolo. Sin disponibles,
+   mensaje neutro breve y el "+" (fijo en el HTML) como acción. */
 function renderEscapaditasPanel() {
   const box = document.getElementById('sidebarEscapaditasEvents');
   if (!box) return;
-  const q = (document.getElementById('escapaditasLocationInput')?.value || '').trim().toLowerCase();
-  const destino = document.getElementById('escapadasDestination')?.value || 'Jalisco';
-  const origen = document.getElementById('escapadasOrigin')?.value || '';
-  const norm = (v) => String(v||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-  // v27: escapadas patrocinadas + tours de tour.json (gratis o pagados,
-  // sin exigir patrocinio: un tour gratuito también se muestra).
-  let lista = [
-    ...escapadas.filter(t => t.active !== false && t.is_sponsored === true && t.is_template !== true),
-    ...tours.filter(esTourActivo).map(t => ({ ...t, _esTour: true, category: 'tour' })),
-  ];
-  lista = lista.filter(t => {
-    const dest = norm(`${t.destination_state || ''} ${t.destination_city || ''} ${t.venue_city || ''}`);
-    return destino === 'Jalisco' ? (!dest || dest.includes('jalisco') || ['guadalajara','zapopan','tlaquepaque','tlajomulco','tonala'].some(c=>dest.includes(c))) : dest.includes(norm(destino));
-  });
-  if (q) lista = lista.filter(t => norm(`${t.name} ${t.venue_name||''} ${t.destination_city||''} ${t._esTour && esTourGratis(t) ? 'gratis gratuito' : ''}`).includes(norm(q)));
-  if (!lista.length) {
-    box.innerHTML = `<div style="padding:16px"><div class="escapadas-empty"><span class="ms">luggage</span><b>Por el momento no tenemos escapadas disponibles</b></div></div>`;
-    return;
+  const disponibles = disponiblesEsc30();
+  const guardadas = guardadasEsc30();
+  const sub = document.getElementById('escapaditasSubtitle');
+  if (sub) sub.textContent = disponibles.length
+    ? `${disponibles.length} ${disponibles.length === 1 ? 'tour/escapada disponible' : 'tours y escapadas disponibles'}`
+    : 'Tours y tu plan a tu medida';
+  box.innerHTML = '';
+
+  const seccion = (titulo, icono) => {
+    const wrap = document.createElement('section');
+    wrap.className = 'esc30-seccion';
+    wrap.innerHTML = `<h2 class="esc30-seccion-titulo"><span class="ms">${icono}</span>${esc(titulo)}</h2><div class="esc30-seccion-lista"></div>`;
+    box.appendChild(wrap);
+    return wrap.querySelector('.esc30-seccion-lista');
+  };
+
+  if (esc30.itinerario) {
+    const lista = seccion('Tu escapada en curso', 'route');
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'esc30-guardada';
+    btn.innerHTML = `<span class="esc30-guardada-icono"><span class="ms fill">luggage</span></span>
+      <span class="esc30-guardada-texto"><b>${esc(esc30.itinerario.destino?.nombre || 'Mi escapada')}</b>
+      <small>${esc(rangoFechasEsc30(esc30.itinerario))}${esc30.sucia ? ' · sin guardar' : ''}</small></span>
+      <span class="ms">arrow_forward</span>`;
+    btn.addEventListener('click', () => mostrarResultadoEsc30(false));
+    lista.appendChild(btn);
   }
-  box.innerHTML = `<div style="padding:16px">
-    <p style="color:var(--text-2);line-height:1.5">Escapadas para venir${origen ? ' desde <b>'+esc(origen)+'</b>' : ''} a <b>${esc(destino)}</b>.</p>
-    <div id="escapaditasList" style="display:flex;flex-direction:column;gap:10px"></div></div>`;
-  const list = box.querySelector('#escapaditasList');
-  for (const item of lista) {
-    const card = tarjeta({...item, category:item._esTour ? 'tour' : (item.category||'events'), summary:item.summary||item.description||''});
-    card.insertAdjacentHTML('beforeend', `<div class="escapada-price">${esc(etiquetaPrecioTour(item))}</div>`);
-    list.appendChild(card);
+
+  const listaGuardadas = seccion('Mis escapadas guardadas', 'bookmark');
+  if (!guardadas.length) {
+    listaGuardadas.innerHTML = '<p class="esc30-vacio">Todavía no guardas ninguna. Crea la tuya con el botón + y quedará aquí, en tu dispositivo.</p>';
+  } else {
+    for (const guardada of guardadas) {
+      const fila = document.createElement('div');
+      fila.className = 'esc30-guardada-fila';
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'esc30-guardada';
+      btn.innerHTML = `<span class="esc30-guardada-icono"><span class="ms fill">luggage</span></span>
+        <span class="esc30-guardada-texto"><b>${esc(guardada.itinerario.destino?.nombre || 'Mi escapada')}</b>
+        <small>${esc(rangoFechasEsc30(guardada.itinerario))}</small></span>
+        <span class="ms">arrow_forward</span>`;
+      btn.addEventListener('click', () => abrirGuardadaEsc30(guardada.id));
+      const borrar = document.createElement('button');
+      borrar.type = 'button';
+      borrar.className = 'esc30-guardada-borrar';
+      borrar.setAttribute('aria-label', `Borrar escapada a ${guardada.itinerario.destino?.nombre || ''}`);
+      borrar.innerHTML = '<span class="ms">delete</span>';
+      borrar.addEventListener('click', () => {
+        guardarGuardadasEsc30(guardadasEsc30().filter((g) => g.id !== guardada.id));
+        if (esc30.guardadaId === guardada.id) { esc30.guardadaId = null; esc30.sucia = true; }
+        renderEscapaditasPanel();
+        toast('Escapada borrada de este dispositivo');
+      });
+      fila.append(btn, borrar);
+      listaGuardadas.appendChild(fila);
+    }
+  }
+
+  const listaDisponibles = seccion('Tours y escapadas disponibles', 'tour');
+  if (!disponibles.length) {
+    listaDisponibles.innerHTML = '<p class="esc30-vacio">Aún no hay tours ni escapadas publicados. Con el botón + te armamos una con eventos y lugares reales de Jalisco.</p>';
+  } else {
+    for (const item of disponibles.slice(0, 30)) {
+      const card = tarjeta({ ...item, category: item._esTour ? 'tour' : (item.category || 'events'), summary: item.summary || item.description || '' });
+      card.insertAdjacentHTML('beforeend', `<div class="escapada-price">${esc(etiquetaPrecioTour(item))}</div>`);
+      listaDisponibles.appendChild(card);
+    }
+    if (disponibles.length > 30) {
+      listaDisponibles.insertAdjacentHTML('beforeend',
+        `<p class="esc30-vacio">Y ${disponibles.length - 30} más disponibles.</p>`);
+    }
   }
 }
 /* Fin de renderEscapaditasPanel */
+
+/* Inicio de destinoBaseEsc30 */
+/* Centro del destino: mediana de los lugares reales de esa ciudad en
+   lugares.json; si no hay, el centro conocido de la lista base. */
+function destinoBaseEsc30(base) {
+  const deCiudad = lugares.filter((l) => normEsc30(l.venue_city) === normEsc30(base.ciudad) && coordsDe(l));
+  if (deCiudad.length >= 3) {
+    const mediana = (valores) => valores.sort((a, b) => a - b)[Math.floor(valores.length / 2)];
+    return { ...base,
+      lat: mediana(deCiudad.map((l) => coordsDe(l).lat)),
+      lng: mediana(deCiudad.map((l) => coordsDe(l).lng)) };
+  }
+  return { ...base };
+}
+/* Fin de destinoBaseEsc30 */
+/* Inicio de destinosEsc30 */
+/* Destinos del paso 1: ciudades de 2DTODAY + lugares reales como
+   destino, filtrados por el buscador. */
+function destinosEsc30() {
+  const q = normEsc30(esc30.buscaDestino);
+  const base = ESC30_DESTINOS_BASE.map(destinoBaseEsc30)
+    .filter((d) => !q || normEsc30(`${d.nombre} ${d.ciudad}`).includes(q));
+  if (!q) return base.map((d) => ({ ...d, tipo: 'ciudad' }));
+  const deLugares = lugares
+    .filter((l) => coordsDe(l) && !esDemoItinerario(l) &&
+      normEsc30(`${l.name} ${l.venue_name || ''} ${l.venue_city || ''}`).includes(q))
+    .slice(0, 24)
+    .map((l) => ({ nombre: l.name, ciudad: l.venue_city || '', lat: coordsDe(l).lat,
+      lng: coordsDe(l).lng, icono: 'location_on', tipo: 'lugar',
+      detalle: [l.categoryLabel, l.venue_city].filter(Boolean).join(' · ') }));
+  return [...base.map((d) => ({ ...d, tipo: 'ciudad' })), ...deLugares];
+}
+/* Fin de destinosEsc30 */
+/* Inicio de resolverDestinoEsc30 */
+/* Texto libre (GoyGo) -> destino real: ciudad base o lugar cargado. */
+function resolverDestinoEsc30(texto) {
+  const q = normEsc30(texto);
+  if (!q) return null;
+  const base = ESC30_DESTINOS_BASE.find((d) =>
+    normEsc30(d.nombre) === q || normEsc30(d.ciudad) === q ||
+    q.includes(normEsc30(d.nombre)) || normEsc30(d.nombre).includes(q));
+  if (base) return destinoBaseEsc30(base);
+  const lugar = lugares.find((l) => coordsDe(l) && normEsc30(l.name) === q) ||
+    lugares.find((l) => coordsDe(l) && normEsc30(`${l.name} ${l.venue_city || ''}`).includes(q));
+  if (lugar) return { nombre: lugar.name, ciudad: lugar.venue_city || '',
+    lat: coordsDe(lugar).lat, lng: coordsDe(lugar).lng };
+  return null;
+}
+/* Fin de resolverDestinoEsc30 */
+
+/* Inicio de abrirModalEsc30 */
+function abrirModalEsc30() {
+  const modal = document.getElementById('escapadaModal');
+  if (!modal) return;
+  modal.classList.add('open');
+  modal.setAttribute('aria-hidden', 'false');
+}
+/* Fin de abrirModalEsc30 */
+/* Inicio de cerrarWizardEscapada */
+/* Cierre: X, fuera, ESC y toque en el mapa (ver PANELES_CIERRE_FUERA).
+   El plan en curso se conserva para retomarlo desde el panel. */
+function cerrarWizardEscapada() {
+  esc30.temporizadores.forEach(clearTimeout);
+  esc30.temporizadores = [];
+  const modal = document.getElementById('escapadaModal');
+  modal?.classList.remove('open', 'resultado');
+  modal?.setAttribute('aria-hidden', 'true');
+  quitarPinesEsc30();
+  renderEscapaditasPanel();
+}
+/* Fin de cerrarWizardEscapada */
+/* Inicio de abrirWizardEscapada */
+function abrirWizardEscapada(paso = 1) {
+  closeAllPanels('escapada');
+  esc30.paso = paso;
+  abrirModalEsc30();
+  renderWizardEsc30();
+}
+/* Fin de abrirWizardEscapada */
+/* Inicio de atrasWizardEscapada */
+function atrasWizardEscapada() {
+  if (typeof esc30.paso === 'number' && esc30.paso > 1) {
+    esc30.paso -= 1;
+    renderWizardEsc30();
+  } else if (esc30.paso === 'resultado') {
+    esc30.paso = 4;
+    renderWizardEsc30();
+  }
+}
+/* Fin de atrasWizardEscapada */
+/* Inicio de puedeContinuarEsc30 */
+function puedeContinuarEsc30() {
+  if (esc30.paso === 1) return !!esc30.destino;
+  if (esc30.paso === 2) return esc30.modoFecha === 'flexible' ? esc30.dias >= 1 : !!esc30.inicio;
+  return true;
+}
+/* Fin de puedeContinuarEsc30 */
+/* Inicio de renderWizardEsc30 */
+/* Pinta el paso actual sin mover la página: solo scrollea el cuerpo
+   del modal al cambiar de paso, nunca regresa arriba la app. */
+function renderWizardEsc30() {
+  const modal = document.getElementById('escapadaModal');
+  const body = document.getElementById('esc30Body');
+  const footer = document.getElementById('esc30Footer');
+  const titulo = document.getElementById('esc30Titulo');
+  const subtitulo = document.getElementById('esc30Subtitulo');
+  const barra = document.getElementById('esc30ProgresoBarra');
+  const atras = document.getElementById('esc30Atras');
+  if (!modal || !body || !footer) return;
+  modal.classList.remove('resultado');
+  const titulos = { 1: '¿A dónde quieres ir?', 2: '¿Cuándo?', 3: '¿Algo en específico?', 4: '¿Con quién y cuánto?' };
+  titulo.textContent = titulos[esc30.paso] || 'Planear un viaje';
+  subtitulo.textContent = `Paso ${esc30.paso} de 4${esc30.destino ? ` · ${esc30.destino.nombre}` : ''}`;
+  barra.style.width = `${(esc30.paso / 4) * 100}%`;
+  atras.hidden = esc30.paso === 1;
+  body.innerHTML = '';
+  footer.innerHTML = '';
+  if (esc30.paso === 1) renderPasoDestinoEsc30(body);
+  else if (esc30.paso === 2) renderPasoCuandoEsc30(body);
+  else if (esc30.paso === 3) renderPasoPreferenciasEsc30(body);
+  else renderPasoCompaniaEsc30(body);
+  const botones = document.createElement('div');
+  botones.className = 'esc30-footer-botones';
+  if (esc30.paso > 1) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'esc30-btn secundario'; b.textContent = 'Atrás';
+    b.addEventListener('click', atrasWizardEscapada);
+    botones.appendChild(b);
+  }
+  const seguir = document.createElement('button');
+  seguir.type = 'button';
+  seguir.className = 'esc30-btn primario';
+  seguir.disabled = !puedeContinuarEsc30();
+  seguir.innerHTML = esc30.paso === 4
+    ? '<span class="ms fill">flight_takeoff</span>Generar mi plan'
+    : 'Continuar<span class="ms">arrow_forward</span>';
+  seguir.addEventListener('click', () => {
+    if (esc30.paso === 4) generarEscapadaEsc30();
+    else { esc30.paso += 1; renderWizardEsc30(); }
+  });
+  botones.appendChild(seguir);
+  footer.appendChild(botones);
+  body.scrollTop = 0;
+}
+/* Fin de renderWizardEsc30 */
+
+/* Inicio de renderPasoDestinoEsc30 */
+function renderPasoDestinoEsc30(body) {
+  body.innerHTML = `
+    <div class="search-field esc30-buscador"><span class="ms">search</span>
+      <input type="text" id="esc30BuscaDestino" placeholder="Busca ciudad o lugar: Zapopan, Chapala, un museo…"
+        autocomplete="off" value="${esc(esc30.buscaDestino)}" aria-label="Buscar destino"></div>
+    <button type="button" class="esc30-ubicacion" id="esc30MiUbicacion">
+      <span class="ms fill">my_location</span>Usar mi ubicación como destino</button>
+    <div class="esc30-destinos" id="esc30Destinos"></div>`;
+  const input = body.querySelector('#esc30BuscaDestino');
+  const lista = body.querySelector('#esc30Destinos');
+  /* Inicio de pintarDestinos */
+  const pintarDestinos = () => {
+    const destinos = destinosEsc30();
+    lista.innerHTML = destinos.length ? '' :
+      '<p class="esc30-vacio">Sin destinos con ese nombre en 2DTODAY todavía. Prueba con una ciudad de Jalisco.</p>';
+    for (const destino of destinos) {
+      const elegido = esc30.destino &&
+        normEsc30(esc30.destino.nombre) === normEsc30(destino.nombre) &&
+        Math.abs(esc30.destino.lat - destino.lat) < 0.001;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `esc30-destino${elegido ? ' elegido' : ''}`;
+      btn.setAttribute('aria-pressed', String(!!elegido));
+      btn.innerHTML = `<span class="esc30-destino-icono"><span class="ms">${esc(destino.icono || 'location_on')}</span></span>
+        <span class="esc30-destino-texto"><b>${esc(destino.nombre)}</b>
+        <small>${esc(destino.detalle || (destino.tipo === 'ciudad' ? 'Destino en Jalisco' : destino.ciudad || ''))}</small></span>
+        ${elegido ? '<span class="ms esc30-check">check_circle</span>' : ''}`;
+      btn.addEventListener('click', () => {
+        esc30.destino = { nombre: destino.nombre, ciudad: destino.ciudad || '', lat: destino.lat, lng: destino.lng };
+        renderWizardEsc30();
+      });
+      lista.appendChild(btn);
+    }
+  };
+  /* Fin de pintarDestinos */
+  pintarDestinos();
+  input.addEventListener('input', () => { esc30.buscaDestino = input.value; pintarDestinos(); });
+  body.querySelector('#esc30MiUbicacion').addEventListener('click', () => {
+    const usar = (lat, lng) => {
+      esc30.destino = { nombre: 'Cerca de mí', ciudad: '', lat, lng };
+      renderWizardEsc30();
+    };
+    if (ubicacionActual) return usar(ubicacionActual.lat, ubicacionActual.lng);
+    if (!navigator.geolocation) return toast('Tu dispositivo no tiene geolocalización');
+    navigator.geolocation.getCurrentPosition(
+      (p) => usar(p.coords.latitude, p.coords.longitude),
+      () => toast('No se pudo obtener tu ubicación'));
+  });
+}
+/* Fin de renderPasoDestinoEsc30 */
+
+/* Inicio de renderPasoCuandoEsc30 */
+function renderPasoCuandoEsc30(body) {
+  const hoy = hoyGuadalajara();
+  if (!esc30.mesVisible) esc30.mesVisible = hoy.slice(0, 7);
+  body.innerHTML = `
+    <div class="esc30-segmentado" role="group" aria-label="Tipo de fecha">
+      <button type="button" data-modo="flexible" class="${esc30.modoFecha === 'flexible' ? 'activo' : ''}">
+        <span class="ms">event_repeat</span>Flexible</button>
+      <button type="button" data-modo="fechas" class="${esc30.modoFecha === 'fechas' ? 'activo' : ''}">
+        <span class="ms">calendar_month</span>Fechas</button>
+    </div>
+    <div id="esc30CuandoDetalle"></div>`;
+  body.querySelectorAll('[data-modo]').forEach((b) => b.addEventListener('click', () => {
+    esc30.modoFecha = b.dataset.modo;
+    renderWizardEsc30();
+  }));
+  const detalle = body.querySelector('#esc30CuandoDetalle');
+  if (esc30.modoFecha === 'flexible') {
+    detalle.innerHTML = `
+      <p class="esc30-ayuda">¿Cuántos días te quieres escapar? Armamos el plan desde hoy; los lugares van cualquier día y los eventos de esas fechas entran solos.</p>
+      <div class="esc30-dial">
+        <button type="button" id="esc30MenosDia" aria-label="Un día menos" ${esc30.dias <= 1 ? 'disabled' : ''}><span class="ms">remove</span></button>
+        <div class="esc30-dial-numero"><b>${esc30.dias}</b><small>${esc30.dias === 1 ? 'día' : 'días'}</small></div>
+        <button type="button" id="esc30MasDia" aria-label="Un día más" ${esc30.dias >= 14 ? 'disabled' : ''}><span class="ms">add</span></button>
+      </div>`;
+    detalle.querySelector('#esc30MenosDia').addEventListener('click', () => {
+      esc30.dias = Math.max(1, esc30.dias - 1); renderWizardEsc30();
+    });
+    detalle.querySelector('#esc30MasDia').addEventListener('click', () => {
+      esc30.dias = Math.min(14, esc30.dias + 1); renderWizardEsc30();
+    });
+    return;
+  }
+  /* Calendario de rango propio: pasados bloqueados, máximo 14 días. */
+  const [anio, mes] = esc30.mesVisible.split('-').map(Number);
+  const primero = new Date(anio, mes - 1, 1);
+  const diasMes = new Date(anio, mes, 0).getDate();
+  const hueco = (primero.getDay() + 6) % 7; // semana desde lunes
+  const mesActual = hoy.slice(0, 7);
+  let celdas = '';
+  for (let i = 0; i < hueco; i += 1) celdas += '<span></span>';
+  for (let dia = 1; dia <= diasMes; dia += 1) {
+    const clave = `${esc30.mesVisible}-${String(dia).padStart(2, '0')}`;
+    const pasado = clave < hoy;
+    const enRango = esc30.inicio && esc30.fin && clave >= esc30.inicio && clave <= esc30.fin;
+    const extremo = clave === esc30.inicio || clave === esc30.fin;
+    celdas += `<button type="button" class="esc30-dia${enRango ? ' en-rango' : ''}${extremo ? ' extremo' : ''}"
+      data-dia="${clave}" ${pasado ? 'disabled' : ''} aria-label="${esc(fechaLargaEsc30(clave))}">${dia}</button>`;
+  }
+  const resumen = esc30.inicio
+    ? (esc30.fin && esc30.fin !== esc30.inicio
+      ? `${fechaLargaEsc30(esc30.inicio)} → ${fechaLargaEsc30(esc30.fin)}`
+      : `${fechaLargaEsc30(esc30.inicio)} · toca el día de regreso o continúa para 1 día`)
+    : 'Toca el día en que empieza tu escapada.';
+  detalle.innerHTML = `
+    <div class="esc30-cal-head">
+      <button type="button" id="esc30MesAntes" aria-label="Mes anterior" ${esc30.mesVisible <= mesActual ? 'disabled' : ''}><span class="ms">chevron_left</span></button>
+      <b>${esc(MONTH_NAMES_ES[mes - 1])} ${anio}</b>
+      <button type="button" id="esc30MesDespues" aria-label="Mes siguiente"><span class="ms">chevron_right</span></button>
+    </div>
+    <div class="esc30-cal-semana"><span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
+    <div class="esc30-cal">${celdas}</div>
+    <p class="esc30-ayuda">${esc(resumen)}</p>`;
+  const moverMes = (delta) => {
+    const d = new Date(anio, mes - 1 + delta, 1);
+    esc30.mesVisible = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    renderWizardEsc30();
+  };
+  detalle.querySelector('#esc30MesAntes').addEventListener('click', () => moverMes(-1));
+  detalle.querySelector('#esc30MesDespues').addEventListener('click', () => moverMes(1));
+  detalle.querySelectorAll('[data-dia]').forEach((b) => b.addEventListener('click', () => {
+    const clave = b.dataset.dia;
+    if (!esc30.inicio || (esc30.inicio && esc30.fin) || clave < esc30.inicio) {
+      esc30.inicio = clave; esc30.fin = ''; esc30.dias = 1; // sin regreso: 1 día
+    } else {
+      const diasRango = Math.round((new Date(`${clave}T12:00:00`) -
+        new Date(`${esc30.inicio}T12:00:00`)) / 86400000) + 1;
+      if (diasRango > 14) return toast('Máximo 14 días por escapada');
+      esc30.fin = clave;
+    }
+    renderWizardEsc30();
+  }));
+}
+/* Fin de renderPasoCuandoEsc30 */
+
+/* Inicio de renderPasoPreferenciasEsc30 */
+function renderPasoPreferenciasEsc30(body) {
+  body.innerHTML = `
+    <p class="esc30-ayuda">Elige hasta 3 y armamos el plan a tu gusto. Puedes seguir sin elegir ninguna.
+      <b>${esc30.preferencias.length}/3</b></p>
+    <div class="esc30-prefs"></div>`;
+  const grid = body.querySelector('.esc30-prefs');
+  for (const pref of PREFERENCIAS_VIAJE) {
+    const elegida = esc30.preferencias.includes(pref.clave);
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `esc30-pref${elegida ? ' elegida' : ''}`;
+    btn.setAttribute('aria-pressed', String(elegida));
+    btn.innerHTML = `<span class="ms">${esc(pref.icono)}</span><b>${esc(pref.etiqueta)}</b>
+      ${elegida ? '<span class="ms esc30-check">check_circle</span>' : ''}`;
+    btn.addEventListener('click', () => {
+      if (elegida) esc30.preferencias = esc30.preferencias.filter((p) => p !== pref.clave);
+      else if (esc30.preferencias.length >= 3) return toast('Hasta 3 preferencias; quita una para cambiar');
+      else esc30.preferencias = [...esc30.preferencias, pref.clave];
+      renderWizardEsc30();
+    });
+    grid.appendChild(btn);
+  }
+}
+/* Fin de renderPasoPreferenciasEsc30 */
+
+/* Inicio de renderPasoCompaniaEsc30 */
+function renderPasoCompaniaEsc30(body) {
+  const cuando = esc30.modoFecha === 'flexible'
+    ? `${esc30.dias} ${esc30.dias === 1 ? 'día' : 'días'} desde hoy`
+    : (esc30.fin && esc30.fin !== esc30.inicio
+      ? `${fmtFecha(esc30.inicio)} – ${fmtFecha(esc30.fin)}` : fechaLargaEsc30(esc30.inicio));
+  const prefs = esc30.preferencias
+    .map((c) => PREFERENCIAS_VIAJE.find((p) => p.clave === c)?.etiqueta).filter(Boolean);
+  body.innerHTML = `
+    <div class="esc30-resumen">
+      <span class="ms fill">luggage</span>
+      <div><b>${esc(esc30.destino?.nombre || 'Tu destino')}</b>
+      <small>${esc(cuando)}${prefs.length ? ` · ${esc(prefs.join(', '))}` : ''}</small></div>
+    </div>
+    <h3 class="esc30-subtitulo-paso">¿Con quién vas?</h3>
+    <div class="esc30-opciones" id="esc30Con"></div>
+    <h3 class="esc30-subtitulo-paso">Presupuesto por persona</h3>
+    <div class="esc30-opciones" id="esc30Presupuesto"></div>
+    <p class="esc30-ayuda">Solo contamos precios publicados en 2DTODAY; lo que no trae precio se etiqueta «Precio sin publicar», nunca se inventa.</p>`;
+  const pintarOpciones = (contenedor, opciones, valor, alElegir) => {
+    for (const opcion of opciones) {
+      const elegida = valor === opcion.clave;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `esc30-opcion${elegida ? ' elegida' : ''}`;
+      btn.setAttribute('aria-pressed', String(elegida));
+      btn.innerHTML = `${opcion.icono ? `<span class="ms">${esc(opcion.icono)}</span>` : ''}
+        <b>${esc(opcion.etiqueta)}</b>${opcion.detalle ? `<small>${esc(opcion.detalle)}</small>` : ''}`;
+      btn.addEventListener('click', () => alElegir(opcion.clave));
+      contenedor.appendChild(btn);
+    }
+  };
+  pintarOpciones(body.querySelector('#esc30Con'), ESC30_CON, esc30.con, (clave) => {
+    esc30.con = esc30.con === clave ? '' : clave; renderWizardEsc30();
+  });
+  pintarOpciones(body.querySelector('#esc30Presupuesto'), ESC30_PRESUPUESTOS, esc30.presupuesto, (clave) => {
+    esc30.presupuesto = clave; renderWizardEsc30();
+  });
+}
+/* Fin de renderPasoCompaniaEsc30 */
+
+/* Inicio de generarEscapadaEsc30 */
+/* Carga con avión recorriendo el mundo (CSS, colores 2DTODAY) y
+   mensajes rotando mientras el motor arma el itinerario real. */
+function generarEscapadaEsc30(opcionesExtra = {}) {
+  if (!esc30.destino) { abrirWizardEscapada(1); return; }
+  const modal = document.getElementById('escapadaModal');
+  const body = document.getElementById('esc30Body');
+  const footer = document.getElementById('esc30Footer');
+  closeAllPanels('escapada');
+  abrirModalEsc30();
+  modal?.classList.remove('resultado');
+  esc30.paso = 'cargando';
+  document.getElementById('esc30Titulo').textContent = 'Estamos preparando tu escapada';
+  document.getElementById('esc30Subtitulo').textContent = esc30.destino.nombre;
+  document.getElementById('esc30ProgresoBarra').style.width = '100%';
+  document.getElementById('esc30Atras').hidden = true;
+  footer.innerHTML = '';
+  const mensajes = [
+    `Buscando eventos en tus fechas en ${esc30.destino.nombre}…`,
+    'Buscando lugares cerca de tu destino…',
+    'Armando tu ruta día por día…',
+  ];
+  body.innerHTML = `
+    <div class="esc30-carga" role="status" aria-live="polite">
+      <div class="esc30-mundo" aria-hidden="true">
+        <span class="esc30-mundo-punto p1"></span><span class="esc30-mundo-punto p2"></span>
+        <span class="esc30-mundo-punto p3"></span><span class="esc30-mundo-punto p4"></span>
+        <span class="ms fill esc30-mundo-centro">public</span>
+        <span class="esc30-orbita"><span class="ms fill esc30-avion">flight</span></span>
+      </div>
+      <b>Estamos preparando tu escapada</b>
+      <p id="esc30CargaMensaje">${esc(mensajes[0])}</p>
+    </div>`;
+  body.scrollTop = 0;
+  const hoy = hoyGuadalajara();
+  const inicio = esc30.modoFecha === 'fechas' && esc30.inicio ? esc30.inicio : hoy;
+  const itinerario = generarItinerario(datosEsc30(), {
+    destino: esc30.destino,
+    inicio,
+    ...(esc30.modoFecha === 'fechas' && esc30.fin ? { fin: esc30.fin } : { dias: esc30.dias }),
+    preferencias: esc30.preferencias,
+    con: esc30.con || null,
+    presupuesto: esc30.presupuesto || null,
+    actividadesPorDia: 4,
+    excluirIds: opcionesExtra.excluirIds || [],
+  });
+  const reducido = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const espera = reducido ? 350 : 2400;
+  mensajes.forEach((mensaje, i) => {
+    if (!i) return;
+    esc30.temporizadores.push(setTimeout(() => {
+      const el = document.getElementById('esc30CargaMensaje');
+      if (el && esc30.paso === 'cargando') el.textContent = mensaje;
+    }, (espera / mensajes.length) * i));
+  });
+  esc30.temporizadores.push(setTimeout(() => {
+    if (esc30.paso !== 'cargando') return; // se cerró durante la carga
+    const total = itinerario.dias.reduce((s, d) => s + d.actividades.length, 0);
+    if (!total && esc30.itinerario) {
+      toast('No hallamos otra combinación real; dejamos tu plan como estaba');
+      mostrarResultadoEsc30(false);
+      return;
+    }
+    esc30.itinerario = itinerario;
+    esc30.guardadaId = null;
+    esc30.sucia = true;
+    esc30.tab = 'plan';
+    mostrarResultadoEsc30(true);
+  }, espera));
+}
+/* Fin de generarEscapadaEsc30 */
+
+/* Inicio de quitarPinesEsc30 */
+function quitarPinesEsc30() {
+  esc30.marcadores.forEach((m) => m.remove());
+  esc30.marcadores = [];
+  if (map?.isStyleLoaded?.()) {
+    try {
+      if (map.getLayer('escapada30-ruta-linea')) map.removeLayer('escapada30-ruta-linea');
+      if (map.getLayer('escapada30-ruta-borde')) map.removeLayer('escapada30-ruta-borde');
+      if (map.getSource('escapada30-ruta')) map.removeSource('escapada30-ruta');
+    } catch (e) { /* estilo aún cargando: la línea se repinta al abrir */ }
+  }
+}
+/* Fin de quitarPinesEsc30 */
+/* Inicio de pintarPinesEsc30 */
+/* Pines numerados (orden del plan) + línea de ruta por día en el
+   mapa principal. Tocar un pin resalta su actividad en la lista. */
+function pintarPinesEsc30(encuadrar = false) {
+  quitarPinesEsc30();
+  if (!map || !esc30.itinerario) return;
+  const coordenadas = [];
+  const lineasPorDia = [];
+  let numero = 0;
+  esc30.itinerario.dias.forEach((dia, indiceDia) => {
+    const linea = [];
+    dia.actividades.forEach((actividad, indiceActividad) => {
+      numero += 1;
+      const coords = actividad.coords || coordsDe(actividad.item);
+      if (!coords) return;
+      linea.push([coords.lng, coords.lat]);
+      coordenadas.push([coords.lng, coords.lat]);
+      const el = document.createElement('button');
+      el.type = 'button';
+      el.className = 'esc30-pin';
+      el.style.background = ESC30_COLORES_DIA[indiceDia % ESC30_COLORES_DIA.length];
+      el.textContent = String(numero);
+      el.title = actividad.item.name || actividad.item.title || '';
+      el.setAttribute('aria-label', `Actividad ${numero}: ${el.title}`);
+      el.dataset.esc30Actividad = `${indiceDia}-${indiceActividad}`;
+      el.addEventListener('click', (e) => {
+        e.stopPropagation();
+        resaltarActividadEsc30(indiceDia, indiceActividad, false);
+      });
+      esc30.marcadores.push(crearPinConstante(el, coords.lng, coords.lat));
+    });
+    if (linea.length > 1) lineasPorDia.push(linea);
+  });
+  /* Inicio de pintarLineaEsc30 */
+  const pintarLineaEsc30 = () => {
+    if (!map?.isStyleLoaded?.() || !lineasPorDia.length) return;
+    const datos = { type: 'Feature', properties: {},
+      geometry: { type: 'MultiLineString', coordinates: lineasPorDia } };
+    try {
+      if (map.getSource('escapada30-ruta')) map.getSource('escapada30-ruta').setData(datos);
+      else map.addSource('escapada30-ruta', { type: 'geojson', data: datos });
+      if (!map.getLayer('escapada30-ruta-borde')) {
+        map.addLayer({ id: 'escapada30-ruta-borde', type: 'line', source: 'escapada30-ruta',
+          layout: { 'line-cap': 'round', 'line-join': 'round' },
+          paint: { 'line-color': '#FFFFFF', 'line-width': 8, 'line-opacity': 0.95 } });
+      }
+      if (!map.getLayer('escapada30-ruta-linea')) {
+        map.addLayer({ id: 'escapada30-ruta-linea', type: 'line', source: 'escapada30-ruta',
+          layout: { 'line-cap': 'round', 'line-join': 'round' },
+          paint: { 'line-color': '#E91E63', 'line-width': 4.5, 'line-dasharray': [1.6, 1.2] } });
+      }
+    } catch (e) { /* sin estilo listo: los pines ya se ven */ }
+  };
+  /* Fin de pintarLineaEsc30 */
+  if (map.isStyleLoaded?.()) pintarLineaEsc30();
+  else map.once('styledata', pintarLineaEsc30);
+  if (encuadrar && coordenadas.length && window.maplibregl) {
+    const limites = coordenadas.reduce((b, c) => b.extend(c),
+      new maplibregl.LngLatBounds(coordenadas[0], coordenadas[0]));
+    const escritorio = window.innerWidth >= 768;
+    map.fitBounds(limites, {
+      padding: escritorio
+        ? { top: 90, bottom: 60, left: 60, right: 470 }
+        : { top: 80, bottom: Math.round(window.innerHeight * 0.58), left: 40, right: 40 },
+      maxZoom: 15, duration: 800,
+    });
+  }
+}
+/* Fin de pintarPinesEsc30 */
+/* Inicio de resaltarActividadEsc30 */
+function resaltarActividadEsc30(indiceDia, indiceActividad, volar = true) {
+  const actividad = esc30.itinerario?.dias?.[indiceDia]?.actividades?.[indiceActividad];
+  if (!actividad) return;
+  document.querySelectorAll('.esc30-actividad.resaltada')
+    .forEach((el) => el.classList.remove('resaltada'));
+  document.querySelectorAll('.esc30-pin.resaltado')
+    .forEach((el) => el.classList.remove('resaltado'));
+  const tarjetaEl = document.querySelector(
+    `[data-esc30-tarjeta="${indiceDia}-${indiceActividad}"]`);
+  tarjetaEl?.classList.add('resaltada');
+  tarjetaEl?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  document.querySelector(`[data-esc30-actividad="${indiceDia}-${indiceActividad}"]`)
+    ?.classList.add('resaltado');
+  const coords = actividad.coords || coordsDe(actividad.item);
+  if (volar && coords && map) {
+    map.flyTo({ center: [coords.lng, coords.lat], zoom: Math.max(map.getZoom?.() || 14, 14) });
+  }
+}
+/* Fin de resaltarActividadEsc30 */
+
+/* Inicio de mostrarResultadoEsc30 */
+/* Resultado como hoja sobre el mapa (derecha en compu, abajo en
+   celular): el mapa se mueve y hace zoom fuera de la tarjeta. */
+function mostrarResultadoEsc30(encuadrar = true) {
+  if (!esc30.itinerario) return;
+  closeAllPanels('escapada');
+  esc30.paso = 'resultado';
+  const modal = document.getElementById('escapadaModal');
+  abrirModalEsc30();
+  modal?.classList.add('resultado');
+  document.getElementById('esc30Titulo').textContent =
+    `Tu escapada a ${esc30.itinerario.destino?.nombre || 'Jalisco'}`;
+  document.getElementById('esc30Subtitulo').textContent = rangoFechasEsc30(esc30.itinerario);
+  document.getElementById('esc30ProgresoBarra').style.width = '100%';
+  document.getElementById('esc30Atras').hidden = false;
+  renderResultadoEsc30();
+  pintarPinesEsc30(encuadrar);
+}
+/* Fin de mostrarResultadoEsc30 */
+/* Inicio de renderResultadoEsc30 */
+function renderResultadoEsc30() {
+  const body = document.getElementById('esc30Body');
+  const footer = document.getElementById('esc30Footer');
+  if (!body || !footer || !esc30.itinerario) return;
+  const itinerario = esc30.itinerario;
+  const prefs = (itinerario.preferencias || [])
+    .map((c) => PREFERENCIAS_VIAJE.find((p) => p.clave === c)?.etiqueta).filter(Boolean);
+  const conEtiqueta = ESC30_CON.find((c) => c.clave === itinerario.con)?.etiqueta;
+  const total = itinerario.dias.reduce((s, d) => s + d.actividades.length, 0);
+  body.innerHTML = `
+    <div class="esc30-resultado-meta">
+      ${prefs.map((p) => `<span class="esc30-chip-meta">${esc(p)}</span>`).join('')}
+      ${conEtiqueta ? `<span class="esc30-chip-meta">${esc(conEtiqueta)}</span>` : ''}
+      <span class="esc30-chip-meta">${total} actividades reales</span>
+    </div>
+    <div class="esc30-tabs" role="tablist" aria-label="Plan o gastos">
+      <button type="button" role="tab" data-tab="plan" aria-selected="${esc30.tab === 'plan'}"
+        class="${esc30.tab === 'plan' ? 'activo' : ''}"><span class="ms">route</span>Plan</button>
+      <button type="button" role="tab" data-tab="gastos" aria-selected="${esc30.tab === 'gastos'}"
+        class="${esc30.tab === 'gastos' ? 'activo' : ''}"><span class="ms">payments</span>Gastos</button>
+    </div>
+    <div id="esc30TabContenido"></div>`;
+  body.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => {
+    esc30.tab = b.dataset.tab;
+    renderResultadoEsc30();
+  }));
+  const contenido = body.querySelector('#esc30TabContenido');
+  if (esc30.tab === 'gastos') renderGastosEsc30(contenido);
+  else renderPlanEsc30(contenido);
+  footer.innerHTML = `
+    <div class="esc30-footer-botones esc30-footer-resultado">
+      <button type="button" class="esc30-btn secundario" id="esc30Regenerar">
+        <span class="ms">refresh</span>Regenerar</button>
+      <button type="button" class="esc30-btn secundario" id="esc30Compartir">
+        <span class="ms">share</span>Compartir</button>
+      <button type="button" class="esc30-btn primario" id="esc30Guardar">
+        <span class="ms">${esc30.guardadaId && !esc30.sucia ? 'bookmark' : 'bookmark_add'}</span>${
+          esc30.guardadaId ? (esc30.sucia ? 'Guardar cambios' : 'Guardada') : 'Guardar'}</button>
+    </div>
+    <button type="button" class="esc30-nueva" id="esc30Nueva">
+      <span class="ms">add</span>Crear otra escapada</button>`;
+  footer.querySelector('#esc30Regenerar').addEventListener('click', () => {
+    const actuales = [];
+    itinerario.dias.forEach((d) => d.actividades.forEach((a) =>
+      actuales.push(String(a.item?.id ?? a.item?.name))));
+    esc30.destino = itinerario.destino;
+    esc30.preferencias = itinerario.preferencias || [];
+    esc30.con = itinerario.con || '';
+    esc30.presupuesto = itinerario.presupuesto || '';
+    esc30.modoFecha = 'fechas';
+    esc30.inicio = itinerario.inicio;
+    esc30.fin = itinerario.fin;
+    esc30.dias = itinerario.dias.length;
+    generarEscapadaEsc30({ excluirIds: actuales });
+  });
+  footer.querySelector('#esc30Compartir').addEventListener('click', compartirEscapadaEsc30);
+  footer.querySelector('#esc30Guardar').addEventListener('click', guardarEscapadaEsc30);
+  footer.querySelector('#esc30Nueva').addEventListener('click', () => abrirWizardEscapada(1));
+}
+/* Fin de renderResultadoEsc30 */
+/* Inicio de renderPlanEsc30 */
+function renderPlanEsc30(contenido) {
+  const itinerario = esc30.itinerario;
+  let numero = 0;
+  itinerario.dias.forEach((dia, indiceDia) => {
+    const seccion = document.createElement('section');
+    seccion.className = 'esc30-dia';
+    seccion.innerHTML = `<h3><span class="esc30-dia-punto"
+      style="background:${ESC30_COLORES_DIA[indiceDia % ESC30_COLORES_DIA.length]}"></span>
+      Día ${indiceDia + 1} · ${esc(fechaLargaEsc30(dia.fecha))}</h3>`;
+    if (!dia.actividades.length) {
+      seccion.insertAdjacentHTML('beforeend',
+        '<p class="esc30-vacio">Sin actividades reales para este día con los datos cargados. Prueba regenerar o cambiar de destino.</p>');
+    }
+    dia.actividades.forEach((actividad, indiceActividad) => {
+      numero += 1;
+      const item = actividad.item;
+      const hora = actividad.horaPublicada
+        ? `${actividad.horaPublicada} h`
+        : `${actividad.horaSugerida} h · hora sugerida`;
+      const img = imgSegura(item.image_url || item.image);
+      const card = document.createElement('article');
+      card.className = 'esc30-actividad';
+      card.dataset.esc30Tarjeta = `${indiceDia}-${indiceActividad}`;
+      card.innerHTML = `
+        <button type="button" class="esc30-actividad-main" aria-label="Ver en el mapa: ${esc(item.name || item.title || '')}">
+          <span class="esc30-numero" style="background:${ESC30_COLORES_DIA[indiceDia % ESC30_COLORES_DIA.length]}">${numero}</span>
+          ${img ? `<img class="esc30-actividad-img" src="${esc(img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}
+          <span class="esc30-actividad-texto">
+            <small>${esc(actividad.franja || '')} · ${esc(hora)}</small>
+            <b>${esc(item.name || item.title || '')}</b>
+            <small>${esc([item.venue_name || item.venue, item.venue_city].filter(Boolean).join(' · '))}</small>
+            ${actividad.motivo ? `<small class="esc30-motivo">${esc(actividad.motivo)}</small>` : ''}
+            <span class="esc30-precio${actividad.precio === 0 ? ' gratis' : ''}">${esc(etiquetaPrecioItinerario(actividad.precio))}</span>
+            ${item.is_sponsored ? '<span class="badge sponsored">Patrocinado</span>' : ''}
+          </span>
+        </button>
+        <div class="esc30-actividad-acciones">
+          <button type="button" data-accion="detalles"><span class="ms">info</span>Detalles</button>
+          <button type="button" data-accion="llegar"><span class="ms">directions</span>Cómo llegar</button>
+          <button type="button" data-accion="cambiar"><span class="ms">swap_horiz</span>Cambiar</button>
+          <button type="button" data-accion="quitar" aria-label="Quitar del plan"><span class="ms">close</span>Quitar</button>
+        </div>`;
+      card.querySelector('.esc30-actividad-main').addEventListener('click', () =>
+        resaltarActividadEsc30(indiceDia, indiceActividad, true));
+      card.querySelector('[data-accion="detalles"]').addEventListener('click', () => {
+        resaltarActividadEsc30(indiceDia, indiceActividad, true);
+        openEventDetail(item);
+      });
+      card.querySelector('[data-accion="llegar"]').addEventListener('click', () => {
+        const coords = actividad.coords || coordsDe(item);
+        if (coords) openRoute(coords.lat, coords.lng, item.name || item.title);
+        else toast('Este lugar no tiene coordenadas publicadas');
+      });
+      card.querySelector('[data-accion="cambiar"]').addEventListener('click', () => {
+        const antes = String(item.id ?? item.name);
+        reemplazarActividadItinerario(datosEsc30(), esc30.itinerario, indiceDia, indiceActividad);
+        const despues = esc30.itinerario.dias[indiceDia]?.actividades?.[indiceActividad];
+        if (!despues || String(despues.item.id ?? despues.item.name) === antes) {
+          toast('No hay otra opción real para ese día con los datos cargados');
+          return;
+        }
+        esc30.sucia = true;
+        renderResultadoEsc30();
+        pintarPinesEsc30(false);
+        resaltarActividadEsc30(indiceDia, indiceActividad, true);
+      });
+      card.querySelector('[data-accion="quitar"]').addEventListener('click', () => {
+        quitarActividadItinerario(esc30.itinerario, indiceDia, indiceActividad);
+        esc30.sucia = true;
+        renderResultadoEsc30();
+        pintarPinesEsc30(false);
+        toast('Actividad quitada de tu plan');
+      });
+      seccion.appendChild(card);
+    });
+    contenido.appendChild(seccion);
+  });
+}
+/* Fin de renderPlanEsc30 */
+/* Inicio de renderGastosEsc30 */
+/* Solo precios publicados: sin publicar se etiqueta y no se suma. */
+function renderGastosEsc30(contenido) {
+  const gastos = resumenGastosItinerario(esc30.itinerario);
+  esc30.itinerario.gastos = gastos;
+  const filas = esc30.itinerario.dias.map((dia, indiceDia) => `
+    <div class="esc30-gasto-dia">
+      <b>Día ${indiceDia + 1} · ${esc(fmtFecha(dia.fecha))}</b>
+      <span>${esc(etiquetaPrecioItinerario(gastos.porDia[indiceDia]?.totalPublicado || 0))}${
+        gastos.porDia[indiceDia]?.sinPublicar
+          ? ` <small>+ ${gastos.porDia[indiceDia].sinPublicar} sin precio publicado</small>` : ''}</span>
+    </div>
+    ${dia.actividades.map((a) => `<div class="esc30-gasto-fila">
+      <span>${esc(a.item.name || a.item.title || '')}</span>
+      <b class="${a.precio === null || a.precio === undefined ? 'sin-publicar' : ''}">${
+        esc(etiquetaPrecioItinerario(a.precio))}</b></div>`).join('')}`).join('');
+  contenido.innerHTML = `
+    <div class="esc30-gastos-total">
+      <small>Total con precios publicados</small>
+      <b>${esc(etiquetaPrecioItinerario(gastos.totalPublicado))}</b>
+      <small>${esc(gastos.nota)}</small>
+      ${gastos.presupuestoPorPersona !== null
+        ? `<small>Tu presupuesto: ${esc(etiquetaPrecioItinerario(gastos.presupuestoPorPersona))} por persona</small>` : ''}
+    </div>
+    ${filas}
+    <p class="esc30-ayuda">Transporte, comida y hospedaje no se estiman: no hay precios publicados de eso en 2DTODAY.</p>`;
+}
+/* Fin de renderGastosEsc30 */
+
+/* Inicio de guardarEscapadaEsc30 */
+function guardarEscapadaEsc30() {
+  if (!esc30.itinerario) return;
+  const lista = guardadasEsc30();
+  const id = esc30.guardadaId || `esc30-${Date.now()}`;
+  const registro = { id, guardadaEn: new Date().toISOString(), itinerario: esc30.itinerario };
+  const indice = lista.findIndex((g) => g.id === id);
+  if (indice >= 0) lista[indice] = registro;
+  else lista.unshift(registro);
+  if (!guardarGuardadasEsc30(lista)) return toast('No se pudo guardar en este dispositivo');
+  esc30.guardadaId = id;
+  esc30.sucia = false;
+  renderResultadoEsc30();
+  renderEscapaditasPanel();
+  toast('Escapada guardada en este dispositivo');
+}
+/* Fin de guardarEscapadaEsc30 */
+/* Inicio de abrirGuardadaEsc30 */
+function abrirGuardadaEsc30(id) {
+  const guardada = guardadasEsc30().find((g) => g.id === id);
+  if (!guardada) return;
+  esc30.itinerario = guardada.itinerario;
+  esc30.destino = guardada.itinerario.destino;
+  esc30.preferencias = guardada.itinerario.preferencias || [];
+  esc30.con = guardada.itinerario.con || '';
+  esc30.presupuesto = guardada.itinerario.presupuesto || '';
+  esc30.guardadaId = id;
+  esc30.sucia = false;
+  esc30.tab = 'plan';
+  mostrarResultadoEsc30(true);
+}
+/* Fin de abrirGuardadaEsc30 */
+/* Inicio de textoEscapadaEsc30 */
+function textoEscapadaEsc30() {
+  const itinerario = esc30.itinerario;
+  if (!itinerario) return '';
+  const lineas = [
+    `Mi escapada a ${itinerario.destino?.nombre || 'Jalisco'} (${rangoFechasEsc30(itinerario)})`,
+    'Armada con 2DTODAY · www.2dtoday.com.mx',
+  ];
+  itinerario.dias.forEach((dia, indiceDia) => {
+    lineas.push('', `Día ${indiceDia + 1} · ${fechaLargaEsc30(dia.fecha)}`);
+    dia.actividades.forEach((a, i) => {
+      const hora = a.horaPublicada || `${a.horaSugerida} (hora sugerida)`;
+      lineas.push(`${i + 1}. ${hora} — ${a.item.name || a.item.title || ''}` +
+        `${a.item.venue_city ? ` (${a.item.venue_city})` : ''} · ${etiquetaPrecioItinerario(a.precio)}`);
+    });
+  });
+  const gastos = resumenGastosItinerario(itinerario);
+  lineas.push('', `Total con precios publicados: ${etiquetaPrecioItinerario(gastos.totalPublicado)}. ${gastos.nota}`);
+  return lineas.join('\n');
+}
+/* Fin de textoEscapadaEsc30 */
+/* Inicio de compartirEscapadaEsc30 */
+async function compartirEscapadaEsc30() {
+  const texto = textoEscapadaEsc30();
+  if (!texto) return;
+  try {
+    if (navigator.share) {
+      await navigator.share({ title: 'Mi escapada · 2DTODAY', text: texto, url: APP_ROOT.href });
+    } else {
+      await navigator.clipboard.writeText(texto);
+      toast('Itinerario copiado para compartir');
+    }
+  } catch (e) {
+    if (e.name !== 'AbortError') toast('No se pudo compartir; inténtalo de nuevo');
+  }
+}
+/* Fin de compartirEscapadaEsc30 */
+
+/* Inicio de abrirEscapadaGoyGo */
+/* Entrada para GoyGo (y cualquier botón futuro): acepta
+   { destino|zona, lat, lng, fecha|inicio, hasta|fin, dias,
+     preferencias:[claves o etiquetas], con, presupuesto, generar }.
+   Con destino real y fecha o días genera directo (con pantalla de
+   carga); si falta algo, abre el wizard prellenado en ese paso.
+   generar:false fuerza el wizard aunque venga completo. */
+function abrirEscapadaGoyGo(params = {}) {
+  const destinoTexto = typeof params.destino === 'string' ? params.destino
+    : (params.destino?.nombre || params.zona || '');
+  let destino = resolverDestinoEsc30(destinoTexto);
+  const lat = Number(params.lat ?? params.destino?.lat);
+  const lng = Number(params.lng ?? params.destino?.lng);
+  if (Number.isFinite(lat) && Number.isFinite(lng) && coordenadasValidas(lat, lng)) {
+    destino = { nombre: destinoTexto || destino?.nombre || 'Tu destino',
+      ciudad: params.destino?.ciudad || destino?.ciudad || '', lat, lng };
+  }
+  if (destino) esc30.destino = destino;
+  const fecha = params.fecha || params.inicio || '';
+  const hasta = params.hasta || params.fin || '';
+  const dias = Number(params.dias) || 0;
+  let cuandoListo = false;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(fecha)) {
+    esc30.modoFecha = 'fechas';
+    esc30.inicio = fecha < hoyGuadalajara() ? hoyGuadalajara() : fecha;
+    esc30.fin = /^\d{4}-\d{2}-\d{2}$/.test(hasta) && hasta >= esc30.inicio ? hasta : '';
+    esc30.mesVisible = esc30.inicio.slice(0, 7);
+    if (dias > 0 && !esc30.fin) esc30.dias = Math.min(14, dias);
+    cuandoListo = true;
+  } else if (dias > 0) {
+    esc30.modoFecha = 'flexible';
+    esc30.dias = Math.min(14, Math.max(1, dias));
+    cuandoListo = true;
+  }
+  if (Array.isArray(params.preferencias)) {
+    esc30.preferencias = params.preferencias.map((p) => {
+      const q = normEsc30(p);
+      return PREFERENCIAS_VIAJE.find((x) => x.clave === q || normEsc30(x.etiqueta) === q)?.clave;
+    }).filter(Boolean).slice(0, 3);
+  }
+  if (params.con) {
+    const q = normEsc30(params.con);
+    esc30.con = /familia|nino|hijo/.test(q) ? 'familia'
+      : /pareja|novia|novio|espos/.test(q) ? 'pareja'
+      : /amigo|grupo/.test(q) ? 'amigos'
+      : /solo/.test(q) ? 'solo' : (ESC30_CON.some((c) => c.clave === q) ? q : esc30.con);
+  }
+  if (params.presupuesto !== undefined && params.presupuesto !== null && params.presupuesto !== '') {
+    const numero = Number(String(params.presupuesto).replace(/[^0-9.]/g, ''));
+    esc30.presupuesto = /gratis/.test(normEsc30(params.presupuesto)) || numero === 0 ? 'gratis'
+      : /sin/.test(normEsc30(params.presupuesto)) || !Number.isFinite(numero) ? 'sin-limite'
+      : numero <= 300 ? '300' : numero <= 700 ? '700' : '1500';
+  }
+  closeEscapaditas();
+  if (destino && cuandoListo && params.generar !== false) {
+    generarEscapadaEsc30();
+    return { generado: true, destino: destino.nombre };
+  }
+  abrirWizardEscapada(!destino ? 1 : (!cuandoListo ? 2 : 4));
+  return { generado: false, destino: destino?.nombre || null };
+}
+/* Fin de abrirEscapadaGoyGo */
+window.abrirEscapadaGoyGo = abrirEscapadaGoyGo;
+
+/* Inicio de ESC de Escapaditas v30 */
+/* ESC cierra el modal, salvo si el detalle/ruta va encima: ese ESC
+   cierra primero lo de arriba (handler general de init). */
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  if (!document.getElementById('escapadaModal')?.classList.contains('open')) return;
+  const encima = document.querySelector(
+    '#eventDetailModal.open,#routePickerModal.open,#mapRouteModal.open');
+  if (!encima) cerrarWizardEscapada();
+});
+/* Fin de ESC de Escapaditas v30 */
+
 /* Inicio de openEscapaditas */
 function openEscapaditas() {
   closeAllPanels('escapaditas');
@@ -2218,8 +3248,8 @@ function updateEscapaditasLocation() {
   if (!navigator.geolocation) return toast('Tu dispositivo no tiene geolocalización');
   navigator.geolocation.getCurrentPosition((p) => {
     if (map) map.flyTo({ center: [p.coords.longitude, p.coords.latitude], zoom: 10 });
-    const label = document.getElementById('escapaditasDateLabel');
-    if (label) label.textContent = 'Escapadas desde tu ubicación · 3 h / 250 km';
+    const label = document.getElementById('escapaditasSubtitle');
+    if (label) label.textContent = 'Escapadas desde tu ubicación';
     renderEscapaditasPanel(); toast('Ubicación actualizada para Escapaditas');
   }, () => toast('No se pudo obtener tu ubicación'));
 }
@@ -2845,6 +3875,8 @@ async function iniciarMapa() {
     cooperativeGestures: false, attributionControl: true,
   });
   map.dragPan?.enable(); map.scrollZoom?.enable();
+  // v30: zoom delicado con rueda (más lento y con easing del gesto).
+  try { map.scrollZoom?.setWheelZoomRate?.(1 / 650); map.scrollZoom?.setZoomRate?.(1 / 140); } catch (e) {}
   map.touchZoomRotate?.enable(); map.doubleClickZoom?.enable();
   map.keyboard?.enable(); map.boxZoom?.enable();
   map.addControl(new maplibregl.NavigationControl(), "bottom-right");
@@ -2868,7 +3900,7 @@ async function iniciarMapa() {
   let temporizadorPinesViewport = null;
   map.on("moveend", () => {
     clearTimeout(temporizadorPinesViewport);
-    temporizadorPinesViewport = setTimeout(() => renderPines(visibles()), 180);
+    temporizadorPinesViewport = setTimeout(() => renderPines(visibles()), 90);
   });
   setInterval(() => {
     if (!map) return;
@@ -2901,9 +3933,6 @@ async function init() {
   });
   renderCategorias(); renderMainCategories(); renderCalendar(); syncChips(); renderChipsAmenidades();
   document.querySelectorAll("[data-fecha]").forEach((b) => b.addEventListener("click", () => setDateFilter(b.dataset.fecha)));
-  document.getElementById('escapaditasLocationInput')?.addEventListener('input', renderEscapaditasPanel);
-  document.getElementById('escapadasDestination')?.addEventListener('change', renderEscapaditasPanel);
-  document.getElementById('escapadasOrigin')?.addEventListener('change', renderEscapaditasPanel);
   const viewMenu = document.getElementById('viewMenu');
   /* Inicio de cerrarViewMenu */
   const cerrarViewMenu = () => { viewMenu?.classList.remove('open'); document.getElementById('btn-view-menu')?.setAttribute('aria-expanded','false'); }
@@ -2941,12 +3970,14 @@ async function init() {
     },
     buscarCercaDeMi: () => searchNearMe(),
     cerrarOtrosPaneles: (excepto) => closeAllPanels(excepto),
+    abrirEscapada: (params) => abrirEscapadaGoyGo(params), // v30: GoyGo -> Escapaditas
+    abrirEscapadaGoyGo: (params) => abrirEscapadaGoyGo(params),
   });
   /* Fin de arranque del asistente sin IA (v24) */
   document.getElementById("modal-backdrop")?.addEventListener("click", (e) => { if (e.target.id === "modal-backdrop") cerrarModal(); });
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape") return;
-    const habiaPanel = document.querySelector('#submenu.open,#helpPanel.open,#eventDetailModal.open,#routePickerModal.open,#mapRouteModal.open,#adsModal.open,#cityModal.open,#languageModal.open,#modal-backdrop.open,#sidebarRight.open,#actividadPanel.open,#asistentePanel.open,#cercaPopout.open') || calendarOpen;
+    const habiaPanel = document.querySelector('#submenu.open,#helpPanel.open,#eventDetailModal.open,#routePickerModal.open,#mapRouteModal.open,#adsModal.open,#cityModal.open,#languageModal.open,#modal-backdrop.open,#sidebarRight.open,#actividadPanel.open,#asistentePanel.open,#cercaPopout.open,#escapadaModal.open') || calendarOpen;
     cerrarModal(); closeEventDetail(); closeRoutePicker(); closeMapRoutePicker(); closeAdsModal(); closeCityModal();
     closeLanguageModal(); if (calendarOpen) cancelDateFilterPanel(); closeSubmenu();
     document.getElementById('helpPanel')?.classList.remove('open');
@@ -2963,7 +3994,7 @@ async function init() {
   document.addEventListener('click', (e) => {
     // Sidebar en móvil: clic fuera la cierra, salvo dentro de un modal/
     // panel abierto (ese clic cierra el modal, no la sidebar de detrás).
-    const enModal = e.target.closest('#eventDetailModal,#routePickerModal,#mapRouteModal,#adsModal,#cityModal,#languageModal,#modal-backdrop,#helpPanel,#submenu,#sidebarRight,#viewMenu,#mapRouteInfo,#actividadPanel,#nearMeBar,#mapaAdsStack,#asistentePanel,#asistenteZona,#cercaPopout,#ubicacionControles');
+    const enModal = e.target.closest('#eventDetailModal,#routePickerModal,#mapRouteModal,#adsModal,#cityModal,#languageModal,#modal-backdrop,#helpPanel,#submenu,#sidebarRight,#viewMenu,#mapRouteInfo,#actividadPanel,#nearMeBar,#mapaAdsStack,#asistentePanel,#asistenteZona,#cercaPopout,#ubicacionControles,#escapadaModal');
     if (!isDesktop() && isSidebarOpen() && !enModal && !e.target.closest('#sidebar') && !e.target.closest('#sidebarHandle') && !e.target.closest('#menuBtn') && !e.target.closest('.header') && !e.target.closest('#dateFilterPanel') && !e.target.closest('.main-categories') && !e.target.closest('#helpFab')) closeSidebar();
   });
   window.addEventListener('beforeinstallprompt', (e) => {
@@ -3037,7 +4068,8 @@ Object.assign(window, {
   updateEscapaditasLocation, showToast, cancelDateFilterPanel, renderEscapaditasPanel, closeAllPanels,
   cerrarTodosLosModales, hayPanelAbierto, eventoPageUrl, eventoCanonicalUrl,
   toggleActividadPanel, quitarCercaDeMi, seleccionarResultadoBusqueda,
-  cerrarPopoutCercaDeMi, abrirPopoutCercaDeMi, centrarEnMi, alternarSeguimientoUbicacion
+  cerrarPopoutCercaDeMi, abrirPopoutCercaDeMi, centrarEnMi, alternarSeguimientoUbicacion,
+  abrirWizardEscapada, cerrarWizardEscapada, atrasWizardEscapada, abrirEscapadaGoyGo
 });
 
 init();

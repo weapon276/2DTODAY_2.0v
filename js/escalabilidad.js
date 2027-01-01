@@ -111,10 +111,20 @@ export function candidatosIndices(indices, filtros = {}) {
 }
 /* Fin de candidatosIndices */
 
+/* Inicio de tamanoCeldaCluster */
+/* Celda continua según zoom (v30): sin saltos bruscos de umbral;
+   al acercar, la celda se achica poco a poco y el cluster se abre
+   gradualmente. A zoom >= 12.3 ya no se agrupa. */
+export function tamanoCeldaCluster(zoom = 12) {
+  if (zoom >= 12.3) return 0;
+  return Math.min(0.6, 0.016 * Math.pow(1.85, 11.5 - zoom));
+}
+/* Fin de tamanoCeldaCluster */
+
 /* Inicio de agruparPines */
 export function agruparPines(entradas, zoom = 12) {
-  if (zoom >= 12) return entradas.map((entrada) => ({ ...entrada, cluster: false, total: 1 }));
-  const celda = zoom < 8 ? 0.55 : zoom < 10 ? 0.22 : 0.09;
+  const celda = tamanoCeldaCluster(zoom);
+  if (!celda) return entradas.map((entrada) => ({ ...entrada, cluster: false, total: 1 }));
   const grupos = new Map();
   for (const entrada of entradas || []) {
     const coords = entrada.coords;
@@ -124,12 +134,14 @@ export function agruparPines(entradas, zoom = 12) {
     grupo.push(entrada);
     grupos.set(clave, grupo);
   }
-  return [...grupos.values()].map((grupo) => {
+  return [...grupos.entries()].map(([claveCelda, grupo]) => {
     if (grupo.length === 1) return { ...grupo[0], cluster: false, total: 1 };
     const lat = grupo.reduce((suma, x) => suma + x.coords.lat, 0) / grupo.length;
     const lng = grupo.reduce((suma, x) => suma + x.coords.lng, 0) / grupo.length;
     const principal = grupo.find((x) => x.item?.is_sponsored) || grupo[0];
-    return { ...principal, coords: { lat, lng }, cluster: true, total: grupo.length, items: grupo.map((x) => x.item) };
+    // claveCelda estable: el mismo cluster se reutiliza y solo cambia
+    // su número/centro al hacer zoom, sin parpadear ni recrearse.
+    return { ...principal, coords: { lat, lng }, cluster: true, total: grupo.length, claveCelda, items: grupo.map((x) => x.item) };
   });
 }
 /* Fin de agruparPines */

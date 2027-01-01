@@ -177,30 +177,52 @@
 <button type="button" class="sidebar-handle" id="sidebarHandle" aria-label="Mostrar panel de eventos" aria-controls="sidebar" aria-expanded="false" title="Mostrar u ocultar el panel"><span class="ms" id="sidebarHandleIcon">chevron_right</span></button>
 <!-- Fin de pestañita de la sidebar -->
 
+<!-- Inicio de panel Escapaditas v30: tours/escapadas disponibles
+     visibles + botón "+" siempre visible para crear la tuya con
+     itinerario personalizado (sin selectores Vengo de/Voy a). -->
 <aside class="sidebar-right" id="sidebarRight" aria-label="Panel de Escapaditas">
   <div class="sidebar-top">
     <div class="brand">
       <div class="brand-logo" style="background: linear-gradient(135deg, var(--tertiary), var(--secondary));"><span class="ms fill">luggage</span></div>
       <div class="brand-text">
-        <h1>Escapadas</h1>
-        <p id="escapaditasSubtitle">Tours</p>
+        <h1>Escapaditas</h1>
+        <p id="escapaditasSubtitle">Tours y tu plan a tu medida</p>
       </div>
       <button class="close-btn" onclick="closeEscapaditas()" aria-label="Cerrar panel"><span class="ms">close</span></button>
     </div>
   </div>
-  <div style="padding:12px 16px;border-bottom:1px solid var(--outline)">
-      <label class="escapadas-field">Vengo de
-        <select id="escapadasOrigin"><option>Ciudad de México</option><option>Monterrey</option><option>Guadalajara</option><option>Otro estado</option></select>
-      </label>
-      <label class="escapadas-field">Quiero escaparme a
-        <select id="escapadasDestination"><option value="Jalisco" selected>Jalisco</option><option value="Guadalajara">Guadalajara</option><option value="Zapopan">Zapopan</option><option value="Tlaquepaque">Tlaquepaque</option><option value="Tlajomulco de Zúñiga">Tlajomulco</option></select>
-      </label>
-      <div class="search-field"><span class="ms">search</span><input type="text" id="escapaditasLocationInput" placeholder="Buscar escapada..." autocomplete="off"></div>
-      <button class="gps-button" onclick="updateEscapaditasLocation()" id="gpsButtonEscapaditas"><span class="ms fill">my_location</span><span>Usar mi ubicación</span></button>
-      <p id="escapaditasDateFilterIndicator" style="font-size:12px;color:var(--text-2);margin:8px 0 0"><span id="escapaditasDateLabel">Escapadas cerca de Guadalajara · 3 h / 250 km</span></p>
-    </div>
-    <div class="events-scroll" id="sidebarEscapaditasEvents" style="padding: 0;"></div>
+  <div class="esc30-panel-acciones">
+    <button type="button" class="esc30-crear" onclick="abrirWizardEscapada()" aria-label="Planear un viaje, crear escapada">
+      <span class="esc30-crear-mas" aria-hidden="true"><span class="ms">add</span></span>
+      <span class="esc30-crear-texto"><b>Planear un viaje</b><small>Crear escapada con itinerario a tu medida</small></span>
+      <span class="ms" aria-hidden="true">arrow_forward</span>
+    </button>
+  </div>
+  <div class="events-scroll esc30-panel-scroll" id="sidebarEscapaditasEvents"></div>
 </aside>
+<!-- Fin de panel Escapaditas v30 -->
+
+<!-- Inicio de modal Escapaditas v30: wizard paso a paso, pantalla de
+     carga y resultado (itinerario) sobre el mapa principal. Se cierra
+     con X, tocando fuera, ESC o tocando el mapa; fuera de la tarjeta
+     el mapa se sigue moviendo y haciendo zoom. -->
+<div class="esc30-modal" id="escapadaModal" role="dialog" aria-modal="true" aria-labelledby="esc30Titulo" aria-hidden="true">
+  <div class="esc30-overlay" onclick="cerrarWizardEscapada()"></div>
+  <div class="esc30-card">
+    <div class="esc30-head">
+      <button type="button" class="esc30-icon-btn" id="esc30Atras" onclick="atrasWizardEscapada()" aria-label="Atrás" hidden><span class="ms">arrow_back</span></button>
+      <div class="esc30-head-texto">
+        <b id="esc30Titulo">Planear un viaje</b>
+        <small id="esc30Subtitulo">Paso 1 de 4</small>
+      </div>
+      <button type="button" class="esc30-icon-btn" onclick="cerrarWizardEscapada()" aria-label="Cerrar"><span class="ms">close</span></button>
+    </div>
+    <div class="esc30-progreso" aria-hidden="true"><span id="esc30ProgresoBarra"></span></div>
+    <div class="esc30-body" id="esc30Body"></div>
+    <div class="esc30-footer" id="esc30Footer"></div>
+  </div>
+</div>
+<!-- Fin de modal Escapaditas v30 -->
 
 <div id="map" role="application" aria-label="Mapa de lugares"></div>
 

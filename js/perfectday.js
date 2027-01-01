@@ -1,21 +1,31 @@
 /* Perfect Day 2DTODAY: planes con datos reales, sin inventar lugares/precios. */
-import { textoAmenidades, tieneAmenidad } from "./amenidades.js"; // v25: qué tiene el lugar
 import { iniciarAsistente, abrirAsistente } from "./asistente.js"; // v26: asistente conectado
 import { CLOUDFLARE_PUSH_URL } from "./push-client.js"; // v26: base del Worker para actividad
-import { esTourActivo, esTourGratis, precioTourValor, tourCaeEnFechas } from "./tours.js"; // v27: tour.json
+import { precioTourValor } from "./tours.js"; // v27: precio de tour (0 = gratis)
 import { fetchLibertyStyle, to2dtodayStyle } from "./map-style.js";
 import { detectFestiveTheme, applyFestiveTheme, getCurrentFestiveTheme } from "./festivos.js"; // v28
 import { iniciarActualizacionApp } from "./actualizacion.js"; // v28
+import { generarItinerario, reemplazarActividadItinerario, moverActividadItinerario, quitarActividadItinerario, resumenGastosItinerario, etiquetaPrecioItinerario, esDemoItinerario, precioPublicadoItem, PREFERENCIAS_VIAJE } from "./itinerario.js"; // v30: motor compartido de itinerarios
 applyFestiveTheme(detectFestiveTheme());
 iniciarActualizacionApp(new URL("../sw.js", import.meta.url).href);
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const imgSegura=u=>(u&&/^https?:\/\//.test(u)&&!/instagram|cdninstagram|fbcdn\.net/.test(u))?u:"";
-const state={step:1,companion:null,people:4,destination:null,duration:null,days:1,activities:4,budgetMode:null,budget:null,walk:null,tastes:new Set(),origen:null,plans:[],featured:0,filter:'todos',userCoords:null,lastPool:[],savedPlanId:null,amenidades:new Set(),idsAsistente:new Set()}; // v26: amenidades/ids que trae el asistente
+const state={step:1,companion:null,people:4,destination:null,duration:null,days:1,activities:4,budgetMode:null,budget:null,walk:null,tastes:new Set(),preferenciasViaje:new Set(),origen:null,plans:[],itinerarios:[],itinerario:null,datosCrudos:null,featured:0,filter:'todos',pestana:'plan',vistaDia:'todos',actividadActiva:null,itinerarioEditado:false,guardadosPorPlanId:new Map(),zonaNombre:'',userCoords:null,lastPool:[],savedPlanId:null,amenidades:new Set(),idsAsistente:new Set()}; // v30: itinerario editable + pestañas Plan/Gastos
 const TASTES=[['musica','Música'],['gastronomia','Gastronomía'],['arte','Arte y cultura'],['teatro','Teatro'],['noche','Vida nocturna'],['deportes','Deportes'],['festivales','Festivales'],['aire','Aire libre'],['historia','Historia'],['cine','Cine'],['familiar','Familiar'],['gratis','Gratis']];
 const tasteBox=$('#tasteOptions');
 tasteBox.innerHTML=TASTES.map(([k,l])=>`<button type="button" data-taste="${k}" aria-pressed="${state.tastes.has(k)}" class="${state.tastes.has(k)?'selected':''}">${l}</button>`).join('');
 tasteBox.addEventListener('click',e=>{const b=e.target.closest('[data-taste]');if(!b)return;conservarScroll(()=>{const k=b.dataset.taste;state.tastes.has(k)?state.tastes.delete(k):state.tastes.add(k);b.classList.toggle('selected',state.tastes.has(k));b.setAttribute('aria-pressed',state.tastes.has(k));actualizarBarraContinuar();});});
+/* Inicio de pintarPreferenciasViajePD */
+/* Estilo de viaje opcional (v30): mismas claves del motor de
+   itinerarios; se suma a los intereses, nunca bloquea Continuar. */
+function pintarPreferenciasViajePD(){
+ const caja=$('#prefViajeOptions');if(!caja)return;
+ caja.innerHTML=PREFERENCIAS_VIAJE.map(pref=>`<button type="button" data-pref-viaje="${pref.clave}" aria-pressed="${state.preferenciasViaje.has(pref.clave)}" class="${state.preferenciasViaje.has(pref.clave)?'selected':''}"><span class="ms" aria-hidden="true">${pref.icono}</span> ${pref.etiqueta}</button>`).join('');
+}
+/* Fin de pintarPreferenciasViajePD */
+pintarPreferenciasViajePD();
+$('#prefViajeOptions')?.addEventListener('click',e=>{const b=e.target.closest('[data-pref-viaje]');if(!b)return;conservarScroll(()=>{const k=b.dataset.prefViaje;state.preferenciasViaje.has(k)?state.preferenciasViaje.delete(k):state.preferenciasViaje.add(k);b.classList.toggle('selected',state.preferenciasViaje.has(k));b.setAttribute('aria-pressed',state.preferenciasViaje.has(k));});});
 $('#selectAllTastes').onclick=()=>conservarScroll(()=>{state.tastes=new Set(TASTES.map(x=>x[0]));$$('#tasteOptions button').forEach(b=>{b.classList.add('selected');b.setAttribute('aria-pressed','true');});actualizarBarraContinuar();});
 /* Inicio de single */
 function single(id,key,parse=v=>v){$(id).addEventListener('click',e=>{const b=e.target.closest('button[data-value]');if(!b)return;
@@ -31,7 +41,7 @@ function single(id,key,parse=v=>v){$(id).addEventListener('click',e=>{const b=e.
 /* Fin de single */
 single('#companionOptions','companion');single('#destinationOptions','destination');single('#durationOptions','duration');
 single('#budgetMode','budgetMode');single('#budgetOptions','budget',v=>v==='sin-limite'?Infinity:+v);single('#walkOptions','walk');single('#origenOptions','origen');
-$$('[data-counter]').forEach(b=>b.onclick=()=>conservarScroll(()=>{const k=b.dataset.counter;const limits={people:[1,30],days:[2,14],activities:[1,8]};state[k]=Math.min(limits[k][1],Math.max(limits[k][0],state[k]+ +b.dataset.delta));$('#'+k+'Out').textContent=state[k];}));
+$$('[data-counter]').forEach(b=>b.onclick=()=>conservarScroll(()=>{const k=b.dataset.counter;const limits={people:[1,30],days:[2,14],activities:[1,6]} /* v30: máximo 6 por día, franjas del itinerario */;state[k]=Math.min(limits[k][1],Math.max(limits[k][0],state[k]+ +b.dataset.delta));$('#'+k+'Out').textContent=state[k];}));
 /* ===== Wizard Perfect Day v24: 7 pasos cortos, barra fija Continuar.
    Solo se toma el flujo por pasos como referencia; diseño, colores y
    textos son de 2DTODAY. Elegir una opción NUNCA mueve el scroll:
@@ -97,7 +107,9 @@ function actualizarBarraContinuar(){
 /* Al avanzar/retroceder sí lleva suave al inicio del paso nuevo (el
    formulario), no al principio de la página. Sin scroll al cargar. */
 function showStep(n,opciones={}){
+ const pasoAnterior=state.step;
  state.step=Math.min(TOTAL_PASOS_PD,Math.max(1,n));
+ const formDir=$('#pdForm');if(formDir)formDir.dataset.direccion=state.step>=pasoAnterior?'adelante':'atras';
  $$('.step').forEach(s=>s.classList.toggle('active',+s.dataset.step===state.step));
  $('#progressBar').style.width=(state.step/TOTAL_PASOS_PD*100)+'%';
  document.body.classList.remove('pd-con-resultados');
@@ -202,6 +214,13 @@ function aplicarPrefillAsistente(paramsOverride=null){
   if(amenidades.includes('juegos_ninos'))state.tastes.add('familiar');
   $$('#tasteOptions button').forEach(b=>{const on=state.tastes.has(b.dataset.taste);b.classList.toggle('selected',on);b.setAttribute('aria-pressed',on);});
  }
+ /* v30: estilo de viaje de GoyGo (?interes=fotografia,pausado o ?estilo=). */
+ const estiloCrudo=[params.get('estilo')||'',params.get('preferencias')||'',interes||''].join(',');
+ estiloCrudo.split(/[,|]/).forEach(crudo=>{
+  const clave=sinAcentos(crudo).replace(/\s+/g,'-');
+  if(PREFERENCIAS_VIAJE.some(pref=>pref.clave===clave))state.preferenciasViaje.add(clave);
+ });
+ pintarPreferenciasViajePD();
  const ids=(params.get('ids')||'').split(/[,|]/).map(x=>x.trim()).filter(Boolean).slice(0,12);
  if(ids.length)state.idsAsistente=new Set(ids);
  if(params.get('cerca')==='1'&&!state.origen){
@@ -224,7 +243,7 @@ function aplicarPrefillAsistente(paramsOverride=null){
   state.origen='mi-ubicacion';
   $$('#origenOptions button').forEach(b=>{const on=b.dataset.value==='mi-ubicacion';b.classList.toggle('selected',on);b.setAttribute('aria-pressed',on);});
   const zona=params.get('zona');
-  if(zona)$('#locationMsg').textContent='📍 Tu plan arranca desde '+zona+'.';
+  if(zona){state.zonaNombre=zona;$('#locationMsg').textContent='📍 Tu plan arranca desde '+zona+'.';}
   if(!state.destination){
    state.destination='Guadalajara';
    $$('#destinationOptions button').forEach(b=>{const on=b.dataset.value==='Guadalajara';b.classList.toggle('selected',on);b.setAttribute('aria-pressed',on);});
@@ -272,8 +291,7 @@ async function loadJson(name){try{const r=await fetch('../'+name,{cache:'no-cach
 /* Inicio de priceOf */
 function priceOf(item){
  if(item._esTour||item.category==='tour')return precioTourValor(item); // v27: 0 = gratis
- if(Number.isFinite(+item.price)&&String(item.price).trim()!=='')return +item.price;
- const m=String(item.summary||'').match(/\$\s?([\d,]+(?:\.\d+)?)\s*(?:MXN|pesos)?/i);return m?+m[1].replace(/,/g,''):null;
+ return precioPublicadoItem(item); // v30: solo precio publicado, nunca estimado
 }
 /* Fin de priceOf */
 /* Inicio de coordenadasValidasPerfectDay */
@@ -291,22 +309,256 @@ function norm(item,source){return {...item,source,...coordenadasValidasPerfectDa
 /* Inicio de hav */
 function hav(a,b){const R=6371,r=x=>x*Math.PI/180;const dLa=r(b.lat-a.lat),dLo=r(b.lng-a.lng);const h=Math.sin(dLa/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(h));}
 /* Fin de hav */
-const tasteRules={musica:['concierto','música','musica','festival'],gastronomia:['comida','restaurante','taquer','birrier','cantina','gastronom','cata','tortas'],arte:['museum','art_gallery','arts_centre','museo','arte','galer'],teatro:['theatre','teatro','ballet','ópera','opera'],noche:['noche','cantina','bar','concierto','stand'],deportes:['stadium','unidad_deportiva','carrera','deporte','estadio','unidad deportiva','canchas','pista para correr'],festivales:['festival','bazar'],aire:['park','parque','zoo','aquarium','aire','tour'],historia:['museum','monument','historia','patrimonio'],cine:['movie_theater','cine'],familiar:['kids','familia','niño','acuario','zoo','parque'],gratis:['gratis','entrada libre','tour']};
-/* Inicio de score */
-function score(item){
- const text=`${item.category} ${item.categoryLabel||''} ${item.name} ${item.summary||''} ${textoAmenidades(item)}`.toLowerCase();let s=0;
- for(const t of state.tastes)if((tasteRules[t]||[]).some(k=>text.includes(k)))s+=3;
- if(state.companion==='familia'&&(item.audience?.kids||/familia|niño|acuario|zoo/.test(text)))s+=2;
- if(state.companion==='pareja'&&/theatre|teatro|museum|museo|arte|cata/.test(text))s+=2;
- if(state.companion==='solo'&&/museum|museo|library|biblioteca|arte/.test(text))s+=2;
- if(item.is_sponsored)s+=0.35; // sugerencia ligera, siempre etiquetada Patrocinado
- if((item._esTour||item.category==='tour')&&esTourGratis(item)&&state.tastes.has('gratis'))s+=3; // v27 tour gratis
- if(item.source==='evento')s+=1;
- if(state.idsAsistente.has(String(item.id)))s+=5; // v26: lo que el asistente te mostró va primero
- for(const clave of state.amenidades)if(tieneAmenidad(item,clave))s+=3; // v26: amenidad pedida verificada
- return s;
+/* ===== Perfect Day interactivo v30: itinerario por días con el motor
+   compartido js/itinerario.js. Sin demos/plantillas en ningún plan,
+   precios solo publicados y horas sugeridas siempre etiquetadas. ===== */
+/* Inicio de esDemoPD */
+/* Demo, ejemplo o plantilla: jamás entra a un plan (también en el
+   pool propio de Perfect Day y al cambiar desde Mi día). */
+function esDemoPD(item){
+ return !item||esDemoItinerario(item)||!!item._plantilla||
+  /^plantilla/i.test(String(item.id||''))||/^plantilla/i.test(String(item.name||item.title||''));
 }
-/* Fin de score */
+/* Fin de esDemoPD */
+/* Inicio de preferenciasDesdeGustosPD */
+/* Intereses del cuestionario + estilo de viaje -> claves del motor. */
+function preferenciasDesdeGustosPD(){
+ const mapa={musica:['musica'],gastronomia:['comida'],arte:['cultura'],teatro:['cultura','noche'],
+  noche:['noche'],deportes:['aventura'],festivales:['popular','musica'],aire:['aventura','pausado'],
+  historia:['cultura'],cine:['noche'],familiar:['familia'],gratis:['gratis']};
+ const claves=new Set(state.preferenciasViaje);
+ for(const gusto of state.tastes)for(const clave of mapa[gusto]||[])claves.add(clave);
+ if(state.companion==='familia')claves.add('familia');
+ if(state.budgetMode==='gratis')claves.add('gratis');
+ return [...claves];
+}
+/* Fin de preferenciasDesdeGustosPD */
+/* Inicio de presupuestoElegidoPD */
+/* Presupuesto por persona elegido en el cuestionario; null = sin
+   límite o sin definir. Nunca se confunde con el total publicado. */
+function presupuestoElegidoPD(){
+ if(state.budgetMode==='gratis')return 0;
+ if(state.budgetMode==='exacto'){const v=+$('#exactBudget')?.value;return Number.isFinite(v)&&v>0?v:null;}
+ if(state.budgetMode==='rango')return Number.isFinite(state.budget)?state.budget:null;
+ return null;
+}
+/* Fin de presupuestoElegidoPD */
+/* Inicio de presupuestoMotorPD */
+/* Clave que entiende el motor para puntuar; el exacto se acerca al
+   rango menor y la comparación de Gastos usa el valor exacto. */
+function presupuestoMotorPD(){
+ const elegido=presupuestoElegidoPD();
+ if(elegido===null)return null;
+ if(elegido===0)return 'gratis';
+ if(elegido<=300)return '300';
+ if(elegido<=700)return '700';
+ return '1500';
+}
+/* Fin de presupuestoMotorPD */
+/* Inicio de destinoItinerarioPD */
+/* Punto desde el que el motor mide cercanía: zona de GoyGo o GPS si
+   lo hay; si no, el centro de Guadalajara. */
+function destinoItinerarioPD(){
+ if(state.userCoords)return{nombre:state.zonaNombre||'Tu ubicación',ciudad:'Guadalajara',lat:state.userCoords[1],lng:state.userCoords[0]};
+ return{nombre:'Centro de Guadalajara',ciudad:'Guadalajara',lat:20.6767,lng:-103.3475};
+}
+/* Fin de destinoItinerarioPD */
+/* Inicio de datosParaItinerarioPD */
+/* Datos limpios para el motor: fuera demos/plantillas y fuera lo que
+   publica un precio mayor que el presupuesto por persona (lo sin
+   precio se queda, etiquetado, porque no se puede inventar).
+   Gastronomía entra por negocio de la ruta, como antes. */
+function datosParaItinerarioPD(datos){
+ const limite=presupuestoElegidoPD();
+ const limpio=lista=>(Array.isArray(lista)?lista:[]).filter(item=>
+  item&&!esDemoPD(item)&&(limite===null||precioPublicadoItem(item)===null||precioPublicadoItem(item)<=limite));
+ const rutasComida=limpio(datos?.rutasComida).flatMap(ruta=>
+  (ruta.stops||[]).filter(parada=>!esDemoPD(parada)).map(parada=>({
+   ...parada,id:parada.id||`${ruta.id}-${parada.name}`,category:'rutas_comida',
+   categoryLabel:'Gastronomía',venue_city:parada.venue_city||ruta.venue_city||'Guadalajara',
+   is_sponsored:true})));
+ return{
+  eventos:limpio(datos?.eventos),lugares:limpio(datos?.lugares),
+  carreras:limpio(datos?.carreras),bazares:limpio(datos?.bazares),
+  escapadas:limpio(datos?.escapadas),tours:limpio(datos?.tours),rutasComida,
+ };
+}
+/* Fin de datosParaItinerarioPD */
+/* Inicio de datosActualesPD */
+/* Datos para cambiar/regenerar: los del último plan o, si entraste
+   directo a Mi día, los que ya cargó GoyGo en esta página. */
+function datosActualesPD(){return state.datosCrudos||datosAsistentePD||{};}
+/* Fin de datosActualesPD */
+/* Inicio de poolLimpioPD */
+/* Pool plano sin demos para cambiar actividades desde Mi día. */
+function poolLimpioPD(datos){
+ const limpios=datosParaItinerarioPD(datos);
+ return[
+  ...limpios.eventos.map(x=>norm(x,'evento')),...limpios.lugares.map(x=>norm(x,'lugar')),
+  ...limpios.carreras.map(x=>norm(x,'carrera')),...limpios.bazares.map(x=>norm(x,'bazar')),
+  ...limpios.tours.map(x=>norm({...x,_esTour:true,category:'tour',categoryLabel:x.categoryLabel||'Tour'},'tour')),
+  ...limpios.rutasComida.map(x=>norm(x,'ruta-comida')),
+ ].filter(x=>Number.isFinite(x.lat)&&Number.isFinite(x.lng)&&x.name&&!esDemoPD(x));
+}
+/* Fin de poolLimpioPD */
+/* Inicio de opcionesItinerarioPD */
+function opcionesItinerarioPD(extra={}){
+ const rango=rangoFechas();
+ return{
+  destino:destinoItinerarioPD(),inicio:rango.inicio,fin:rango.fin,
+  preferencias:preferenciasDesdeGustosPD(),con:state.companion,
+  presupuesto:presupuestoMotorPD(),
+  actividadesPorDia:Math.min(6,Math.max(1,state.activities)),
+  idsPreferidos:[...state.idsAsistente],...extra,
+ };
+}
+/* Fin de opcionesItinerarioPD */
+/* Inicio de idsItinerarioPD */
+function idsItinerarioPD(itinerario){
+ return(itinerario?.dias||[]).flatMap(dia=>(dia.actividades||[]).map(a=>String(a.item?.id??a.item?.name)));
+}
+/* Fin de idsItinerarioPD */
+/* Inicio de generarVariantesPD */
+/* Plan principal + hasta 2 combinaciones distintas (excluyendo lo ya
+   usado) para comparar sin perder el itinerario editable. */
+function generarVariantesPD(){
+ const datos=datosParaItinerarioPD(datosActualesPD());
+ const base=preferenciasDesdeGustosPD();
+ const variantesPreferencias=[base,
+  [...new Set([...base,'popular','pausado'])],
+  [...new Set([...base,'fotografia','cultura'])]];
+ const itinerarios=[];const excluidos=[];const clavesVistas=new Set();
+ for(const preferencias of variantesPreferencias){
+  const itinerario=generarItinerario(datos,opcionesItinerarioPD({preferencias,excluirIds:[...excluidos]}));
+  const ids=idsItinerarioPD(itinerario);
+  if(!ids.length)continue;
+  const clave=ids.join('|');
+  if(clavesVistas.has(clave))continue;
+  clavesVistas.add(clave);
+  itinerario._pdId='pd-'+Date.now()+'-'+itinerarios.length+'-'+Math.random().toString(36).slice(2,6);
+  itinerarios.push(itinerario);
+  excluidos.push(...ids);
+  if(itinerarios.length>=3)break;
+ }
+ return itinerarios;
+}
+/* Fin de generarVariantesPD */
+/* Inicio de minutosDeHoraPD */
+function minutosDeHoraPD(hora){
+ const[h,m]=String(hora||'').split(':').map(Number);
+ return Number.isFinite(h)?h*60+(Number.isFinite(m)?m:0):720;
+}
+/* Fin de minutosDeHoraPD */
+/* Inicio de planDesdeItinerarioPD */
+/* Vista plana del itinerario para compartir, .ics, Mi día y tarjetas:
+   una sola fuente de verdad, el itinerario editado. */
+function planDesdeItinerarioPD(itinerario){
+ const stops=[];
+ (itinerario?.dias||[]).forEach((dia,indiceDia)=>{
+  (dia.actividades||[]).forEach((actividad,indiceActividad)=>{
+   const item=actividad.item||{};
+   const hora=actividad.horaPublicada||actividad.horaSugerida||'12:00';
+   const inicio=minutosDeHoraPD(hora);
+   const duracion=durationOf(item);
+   const anterior=stops.length&&stops.at(-1).planDate===dia.fecha?stops.at(-1):null;
+   const coords=actividad.coords||coordenadasValidasPerfectDay(item.latitude??item.lat,item.longitude??item.lng);
+   const travelKm=anterior&&Number.isFinite(coords.lat)?hav(anterior,coords):0;
+   stops.push({...item,
+    id:item.id,name:item.name||item.title||'Actividad',
+    lat:coords.lat,lng:coords.lng,latitude:coords.lat,longitude:coords.lng,
+    image:imgSegura(item.image_url||item.image),priceValue:actividad.precio??precioPublicadoItem(item),
+    planDate:dia.fecha,indiceDia,indiceActividad,franja:actividad.franja||'',
+    horaPublicada:actividad.horaPublicada||'',horaSugerida:actividad.horaSugerida||'',
+    motivo:actividad.motivo||'',distanciaKm:actividad.distanciaKm??null,
+    start:inicio,end:inicio+duracion,duration:duracion,travelKm,
+    travelMin:anterior?Math.max(5,Math.round(travelKm/(state.walk==='poco'?28:5)*60)):0});
+  });
+ });
+ const gastos=resumenGastosItinerario(itinerario);
+ return{id:itinerario?._pdId||'pd-sin-id',itinerario,stops,gastos,
+  start:stops[0]?.start??660,end:stops.at(-1)?.end??720,slot:slotOf(stops[0]?.start??660),
+  priceKnown:gastos.conPrecio,priceTotal:gastos.totalPublicado,
+  priceLabel:gastos.sinPublicar===0?(gastos.totalPublicado===0?'Gratis':`$${gastos.totalPublicado.toLocaleString('es-MX')} p/p publicado`)
+   :gastos.conPrecio?`$${gastos.totalPublicado.toLocaleString('es-MX')} p/p publicado + ${gastos.sinPublicar} sin precio`
+   :'Precio sin publicar'};
+}
+/* Fin de planDesdeItinerarioPD */
+/* Inicio de sincronizarPlanesPD */
+function sincronizarPlanesPD(){
+ state.plans=state.itinerarios.map(planDesdeItinerarioPD);
+ state.itinerario=state.itinerarios[state.featured]||null;
+ state.savedPlanId=state.itinerario?state.guardadosPorPlanId.get(state.itinerario._pdId)||null:null;
+}
+/* Fin de sincronizarPlanesPD */
+/* Inicio de fechaBonitaPD */
+function fechaBonitaPD(iso){
+ if(!iso)return'';
+ const texto=new Intl.DateTimeFormat('es-MX',{weekday:'long',day:'numeric',month:'long'})
+  .format(new Date(iso+'T12:00:00'));
+ return texto.charAt(0).toUpperCase()+texto.slice(1);
+}
+/* Fin de fechaBonitaPD */
+/* Inicio de etiquetaHoraPD */
+/* Hora publicada tal cual; la del plan siempre dice «sugerida». */
+function etiquetaHoraPD(actividad){
+ if(actividad.horaPublicada)return`${actividad.horaPublicada} · hora publicada`;
+ if(actividad.horaSugerida)return`${actividad.horaSugerida} · hora sugerida`;
+ return'Hora sin publicar';
+}
+/* Fin de etiquetaHoraPD */
+const FRANJAS_PD=[['Mañana','10:00'],['Mediodía','13:00'],['Tarde','16:30'],['Noche','19:30']];
+/* Inicio de reasignarFranjasDiaPD */
+/* Tras reordenar, lo sin hora publicada toma la franja de su nueva
+   posición; un evento conserva su hora y franja publicadas. */
+function reasignarFranjasDiaPD(dia){
+ let posicionSugerida=0;
+ for(const actividad of dia?.actividades||[]){
+  if(actividad.horaPublicada)continue;
+  const[franja,hora]=FRANJAS_PD[Math.min(FRANJAS_PD.length-1,posicionSugerida)];
+  actividad.franja=franja;actividad.horaSugerida=hora;posicionSugerida++;
+ }
+}
+/* Fin de reasignarFranjasDiaPD */
+/* Inicio de leerFavoritosPD */
+function leerFavoritosPD(){
+ try{const v=JSON.parse(localStorage.getItem('2dtoday_favorites_v1')||'[]');return Array.isArray(v)?v:[];}
+ catch{return[];}
+}
+/* Fin de leerFavoritosPD */
+/* Inicio de esFavoritoPD */
+function esFavoritoPD(id){return leerFavoritosPD().some(f=>String(f.id)===String(id));}
+/* Fin de esFavoritoPD */
+/* Inicio de alternarFavoritoPD */
+/* Corazón por actividad, mismo formato que el mapa
+   (2dtoday_favorites_v1: id, title, dateISO, venue, lat, lng, url,
+   eventData). Un lugar permanente va sin fecha para que no se
+   oculte como «ya pasó»; un evento lleva su fecha publicada. */
+function alternarFavoritoPD(actividad,fechaDia){
+ const item=actividad.item||{};
+ const id=String(item.id??item.name??'');
+ if(!id)return false;
+ const favoritos=leerFavoritosPD();
+ const indice=favoritos.findIndex(f=>String(f.id)===id);
+ if(indice>=0){
+  favoritos.splice(indice,1);
+  try{localStorage.setItem('2dtoday_favorites_v1',JSON.stringify(favoritos));}catch{}
+  toast('Quitado de favoritos');
+  return false;
+ }
+ const esLugar=item._esLugar||item._tipo==='lugar';
+ const fechaEvento=!esLugar&&item.start_date?item.start_date:null;
+ const hora=actividad.horaPublicada||actividad.horaSugerida||'12:00';
+ const limpio={...item};delete limpio._tipo;delete limpio._esLugar;
+ favoritos.push({id,title:item.name||item.title||'Actividad',
+  dateISO:fechaEvento?`${fechaEvento}T${hora}:00-06:00`:null,
+  venue:item.venue_name||'',lat:actividad.coords?.lat??item.latitude??item.lat??null,
+  lng:actividad.coords?.lng??item.longitude??item.lng??null,
+  url:item.url||'',eventData:limpio});
+ try{localStorage.setItem('2dtoday_favorites_v1',JSON.stringify(favoritos));}catch{}
+ toast('❤️ Guardado en favoritos');
+ return true;
+}
+/* Fin de alternarFavoritoPD */
 /* Inicio de durationOf */
 function durationOf(item){const c=item.category;if(c==='tour'){const m=String(item.duration||'').match(/(\d+(?:\.\d+)?)\s*h/);return m?Math.round(+m[1]*60):120;}if(c==='museum'||c==='art_gallery'||c==='arts_centre')return 90;if(c==='theatre'||c==='movie_theater')return 120;if(c==='rutas_comida')return 75;if(c==='park'||c==='unidad_deportiva')return 60;if(item.source==='carrera')return 90;return 75;}
 /* Fin de durationOf */
@@ -319,43 +571,147 @@ function slotOf(min){return min<12*60?'manana':min<17*60?'mediodia':min<20*60?'t
 /* Inicio de slotLabel */
 function slotLabel(s){return {manana:'Mañana',mediodia:'Mediodía','tarde-noche':'Tarde-noche',noche:'Noche'}[s]||s}
 /* Fin de slotLabel */
-/* Inicio de buildPlans */
-function buildPlans(pool){
- const sorted=[...pool].sort((a,b)=>score(b)-score(a));const plans=[];const seen=new Set();
- const starts=[11*60,9.5*60,13*60,17*60,19*60,10.5*60,12*60,15*60,18*60];
- for(let v=0;v<starts.length&&plans.length<9;v++){
-  const candidates=[...sorted.slice(v%Math.max(1,Math.min(8,sorted.length))),...sorted.slice(0,v%Math.max(1,Math.min(8,sorted.length)))];
-  const stops=[];let current=state.userCoords?{lat:state.userCoords[1],lng:state.userCoords[0]}:null;
-  while(stops.length<state.activities&&candidates.length){
-   let bestI=0,best=-1e9;
-   candidates.forEach((c,i)=>{const dist=current?hav(current,c):0;const penalty=state.walk==='mucho'?dist*.8:state.walk==='normal'?dist*.35:dist*.08;const val=score(c)-penalty+(stops.some(x=>x.category===c.category)?-1.2:0);if(val>best){best=val;bestI=i}});
-   const [picked]=candidates.splice(bestI,1);if(stops.some(x=>x.id===picked.id&&x.source===picked.source))continue;
-   stops.push(picked);current=picked;
-  }
-  if(stops.length<Math.min(2,state.activities))continue;
-  const key=stops.map(x=>x.source+':'+x.id).join('|');if(seen.has(key))continue;seen.add(key);
-  let t=starts[v];const{inicio:fechaInicio,dias:totalDias}=rangoFechas();const timeline=stops.map((stop,i)=>{const dur=durationOf(stop);const travel=i?hav(stops[i-1],stop):0;const travelMin=i?Math.max(5,Math.round(travel/(state.walk==='poco'?28:5)*60)):0;if(i)t+=travelMin;const fechaParada=(stop.start_date&&stop.start_date>=fechaInicio&&stop.start_date<=sumarDias(fechaInicio,totalDias-1))?stop.start_date:sumarDias(fechaInicio,totalDias>1?i%totalDias:0);const row={...stop,start:t,end:t+dur,duration:dur,travelKm:travel,travelMin,planDate:fechaParada};t+=dur;return row;});
-  const known=timeline.filter(x=>x.priceValue!==null);const total=known.reduce((a,x)=>a+x.priceValue,0);
-  plans.push({id:'pd-'+Date.now()+'-'+v,stops:timeline,start:timeline[0].start,end:timeline.at(-1).end,slot:slotOf(timeline[0].start),priceKnown:known.length,priceTotal:total,priceLabel:known.length===timeline.length?(total===0?'Gratis':`$${total.toLocaleString('es-MX')} p/p`):known.length?`Desde $${total.toLocaleString('es-MX')} p/p + paradas sin precio`:'Precio sin publicar'});
+let map=null,markers=[],mapPopup=null,mapCreando=null,mapContenedor=null;
+/* Inicio de paradasVisiblesMapaPD */
+/* Paradas que pinta el mapa según la vista: completo o un solo día.
+   El número del pin es el orden en esa vista. */
+function paradasVisiblesMapaPD(){
+ const itinerario=state.itinerario;if(!itinerario)return[];
+ const paradas=[];let numero=0;
+ (itinerario.dias||[]).forEach((dia,indiceDia)=>{
+  if(state.vistaDia!=='todos'&&state.vistaDia!==indiceDia)return;
+  (dia.actividades||[]).forEach((actividad,indiceActividad)=>{
+   if(!actividad.coords)return;
+   numero++;
+   paradas.push({dia,indiceDia,actividad,indiceActividad,numero});
+  });
+ });
+ return paradas;
+}
+/* Fin de paradasVisiblesMapaPD */
+/* Inicio de asegurarMapaPD */
+/* Crea el mapa una sola vez por contenedor; si el contenedor cambió
+   (nuevo resultado), el mapa viejo se retira y se crea otro. */
+async function asegurarMapaPD(centro){
+ const el=$('#pdMap');if(!el||!window.maplibregl)return null;
+ if(map&&mapContenedor!==el){try{map.remove();}catch{}map=null;markers=[];mapPopup=null;}
+ if(map)return map;
+ if(mapCreando)return mapCreando;
+ mapContenedor=el;
+ mapCreando=(async()=>{
+  const base=await fetchLibertyStyle();
+  if(mapContenedor!==el||!document.body.contains(el))return null;
+  map=new maplibregl.Map({container:el,style:to2dtodayStyle(base,getCurrentFestiveTheme()),
+   center:centro,zoom:13,attributionControl:true});
+  map.addControl(new maplibregl.NavigationControl(),'top-left');
+  await new Promise(resolver=>map.once('load',resolver));
+  return map;
+ })();
+ try{return await mapCreando;}finally{mapCreando=null;}
+}
+/* Fin de asegurarMapaPD */
+/* Inicio de pintarMapaItinerarioPD */
+/* Mapa en vivo: pines numerados + ruta del día o del plan completo.
+   Al tocar una actividad vuela a su pin y lo resalta; al tocar un
+   pin resalta su tarjeta. Sin recrear el mapa en cada edición. */
+async function pintarMapaItinerarioPD(opciones={}){
+ const el=$('#pdMap');if(!el)return;
+ const paradas=paradasVisiblesMapaPD();
+ const nota=$('#pdMapNote');
+ if(nota)nota.textContent=paradas.length
+  ?`${state.vistaDia==='todos'?'Plan completo':'Día '+(state.vistaDia+1)} · ${paradas.length} parada(s) · toca una actividad o un pin`
+  :'Sin paradas con ubicación en esta vista';
+ if(!window.maplibregl){
+  el.innerHTML='<p style="padding:20px">No se pudo cargar el mapa ahora; tu itinerario sigue disponible en la lista.</p>';
+  return;
  }
- return plans;
-}
-/* Fin de buildPlans */
-let map=null,markers=[];
-/* Inicio de drawMap */
-async function drawMap(plan){
- const el=$('#pdMap');if(!el||!window.maplibregl)return;
- const coords=plan.stops.map(s=>[Number(s.lng),Number(s.lat)]).filter(c=>Number.isFinite(c[0])&&Number.isFinite(c[1])&&c[0]>=-119&&c[0]<=-86&&c[1]>=14&&c[1]<=33);if(coords.length<1)return;
- if(!map){const base=await fetchLibertyStyle();map=new maplibregl.Map({container:'pdMap',style:to2dtodayStyle(base, getCurrentFestiveTheme()),center:coords[0],zoom:13,attributionControl:true});map.addControl(new maplibregl.NavigationControl(),'top-left');await new Promise(r=>map.once('load',r));}
+ if(!paradas.length)return;
+ const coords=paradas.map(p=>[p.actividad.coords.lng,p.actividad.coords.lat]);
+ const mapa=await asegurarMapaPD(coords[0]);
+ if(!mapa||mapContenedor!==el)return;
  markers.forEach(m=>m.remove());markers=[];
-if(coords.length>=2){const data={type:'Feature',geometry:{type:'LineString',coordinates:coords},properties:{}};if(map.getSource('pd-route'))map.getSource('pd-route').setData(data);else map.addSource('pd-route',{type:'geojson',data});if(!map.getLayer('pd-route-line'))map.addLayer({id:'pd-route-line',type:'line',source:'pd-route',paint:{'line-color':'#E91E63','line-width':4,'line-dasharray':[2,1.6]}});}
- plan.stops.forEach((s,i)=>{if(!Number.isFinite(Number(s.lng))||!Number.isFinite(Number(s.lat)))return;const d=document.createElement('div');d.className='pd-pin'+(s.is_sponsored?' sponsored-pin':'');d.textContent=i+1;d.title=s.name;markers.push(new maplibregl.Marker({element:d}).setLngLat([Number(s.lng),Number(s.lat)]).addTo(map));});
- const b=coords.reduce((bb,c)=>bb.extend(c),new maplibregl.LngLatBounds(coords[0],coords[0]));map.fitBounds(b,{padding:55,maxZoom:15});
- setTimeout(()=>map.resize(),80);
+ const ruta={type:'FeatureCollection',features:coords.length>=2
+  ?[{type:'Feature',geometry:{type:'LineString',coordinates:coords},properties:{}}]:[]};
+ if(mapa.getSource('pd-route'))mapa.getSource('pd-route').setData(ruta);
+ else mapa.addSource('pd-route',{type:'geojson',data:ruta});
+ if(!mapa.getLayer('pd-route-line'))mapa.addLayer({id:'pd-route-line',type:'line',source:'pd-route',
+  paint:{'line-color':'#E91E63','line-width':4,'line-dasharray':[2,1.6]}});
+ paradas.forEach(parada=>{
+  const item=parada.actividad.item||{};
+  const pin=document.createElement('button');
+  pin.type='button';
+  pin.className='pd-pin'+(item.is_sponsored?' sponsored-pin':'');
+  pin.dataset.dia=parada.indiceDia;pin.dataset.actividad=parada.indiceActividad;
+  pin.textContent=parada.numero;
+  pin.title=item.name||'Actividad';
+  pin.setAttribute('aria-label',`Parada ${parada.numero}: ${item.name||'Actividad'}`);
+  pin.addEventListener('click',evento=>{
+   evento.stopPropagation();
+   marcarActividadActivaPD(parada.indiceDia,parada.indiceActividad,{enfocarMapa:true,scrollTarjeta:true});
+  });
+  markers.push(new maplibregl.Marker({element:pin})
+   .setLngLat([parada.actividad.coords.lng,parada.actividad.coords.lat]).addTo(mapa));
+ });
+ const activa=state.actividadActiva;
+ const paradaActiva=activa?paradas.find(p=>p.indiceDia===activa.dia&&p.indiceActividad===activa.actividad):null;
+ if(opciones.enfocarActiva&&paradaActiva){
+  mapa.flyTo({center:[paradaActiva.actividad.coords.lng,paradaActiva.actividad.coords.lat],
+   zoom:Math.max(mapa.getZoom(),15),essential:true});
+  mostrarPopupActividadPD(paradaActiva);
+ }else if(opciones.ajustar!==false){
+  const limites=coords.reduce((b,c)=>b.extend(c),new maplibregl.LngLatBounds(coords[0],coords[0]));
+  mapa.fitBounds(limites,{padding:55,maxZoom:15});
+ }
+ resaltarPinActivoPD();
+ setTimeout(()=>{try{mapa.resize();}catch{}},80);
 }
-/* Fin de drawMap */
+/* Fin de pintarMapaItinerarioPD */
+/* Inicio de mostrarPopupActividadPD */
+function mostrarPopupActividadPD(parada){
+ if(!map||!window.maplibregl)return;
+ const item=parada.actividad.item||{};
+ if(!mapPopup)mapPopup=new maplibregl.Popup({offset:24,closeButton:true});
+ mapPopup.setLngLat([parada.actividad.coords.lng,parada.actividad.coords.lat])
+  .setHTML(`<b>${parada.numero}. ${esc(item.name||'Actividad')}</b><br>${esc(etiquetaHoraPD(parada.actividad))}<br>${esc(etiquetaPrecioItinerario(parada.actividad.precio))}${item.is_sponsored?'<br><span class="sponsored">Patrocinado</span>':''}`)
+  .addTo(map);
+}
+/* Fin de mostrarPopupActividadPD */
+/* Inicio de resaltarPinActivoPD */
+function resaltarPinActivoPD(){
+ const activa=state.actividadActiva;
+ $$('#pdMap .pd-pin').forEach(pin=>{
+  pin.classList.toggle('activa',!!activa&&+pin.dataset.dia===activa.dia&&+pin.dataset.actividad===activa.actividad);
+ });
+}
+/* Fin de resaltarPinActivoPD */
+/* Inicio de marcarActividadActivaPD */
+/* Resalta tarjeta + pin sin repintar todo: no se pierde el scroll
+   ni el foco al seleccionar. */
+function marcarActividadActivaPD(indiceDia,indiceActividad,opciones={}){
+ state.actividadActiva={dia:indiceDia,actividad:indiceActividad};
+ $$('#results .pd-actividad').forEach(tarjeta=>{
+  const esActiva=+tarjeta.dataset.dia===indiceDia&&+tarjeta.dataset.actividad===indiceActividad;
+  tarjeta.classList.toggle('activa',esActiva);
+  if(esActiva&&opciones.scrollTarjeta)tarjeta.scrollIntoView({behavior:'smooth',block:'center'});
+ });
+ resaltarPinActivoPD();
+ if(opciones.enfocarMapa){
+  const parada=paradasVisiblesMapaPD().find(p=>p.indiceDia===indiceDia&&p.indiceActividad===indiceActividad);
+  if(parada&&map){
+   map.flyTo({center:[parada.actividad.coords.lng,parada.actividad.coords.lat],
+    zoom:Math.max(map.getZoom(),15),essential:true});
+   mostrarPopupActividadPD(parada);
+  }else if(parada){
+   pintarMapaItinerarioPD({enfocarActiva:true,ajustar:false}).catch(()=>{});
+  }
+ }
+}
+/* Fin de marcarActividadActivaPD */
 /* Inicio de planTitle */
-function planTitle(plan){return plan.stops.map(s=>s.name).join(' + ')}
+function planTitle(plan){
+ const nombres=(plan.stops||[]).map(s=>s.name);
+ return nombres.length>4?nombres.slice(0,4).join(' + ')+` + ${nombres.length-4} más`:nombres.join(' + ');
+}
 /* Fin de planTitle */
 const MI_DIA_KEY='2dtoday_mi_dia_v1';
 /* Inicio de leerMiDia */
@@ -365,85 +721,459 @@ function leerMiDia(){try{return JSON.parse(localStorage.getItem(MI_DIA_KEY)||'[]
 function guardarMiDia(planes){localStorage.setItem(MI_DIA_KEY,JSON.stringify(planes.slice(0,30)));pintarBarraMiDia();}
 /* Fin de guardarMiDia */
 /* Inicio de respuestasActuales */
-function respuestasActuales(){const r=rangoFechas();return{companion:state.companion,people:state.people,destination:state.destination,duration:state.duration,days:r.dias,activities:state.activities,budgetMode:state.budgetMode,budget:state.budget===Infinity?'sin-limite':state.budget,walk:state.walk,origen:state.origen,tastes:[...state.tastes],date:r.inicio,endDate:r.fin};}
+function respuestasActuales(){const r=rangoFechas();return{companion:state.companion,people:state.people,destination:state.destination,duration:state.duration,days:r.dias,activities:state.activities,budgetMode:state.budgetMode,budget:state.budget===Infinity?'sin-limite':state.budget,walk:state.walk,origen:state.origen,tastes:[...state.tastes],preferenciasViaje:[...state.preferenciasViaje],date:r.inicio,endDate:r.fin};}
 /* Fin de respuestasActuales */
 /* Inicio de toast */
 function toast(msg){const t=document.createElement('div');t.className='toast';t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),3600);}
 /* Fin de toast */
+/* Inicio de paradasGuardablesPD */
+/* Paradas serializables del itinerario editado para Mi día. */
+function paradasGuardablesPD(plan){
+ return(plan.stops||[]).map(x=>({id:x.id,name:x.name,venue_name:x.venue_name||'',venue_city:x.venue_city||'',
+  lat:x.lat,lng:x.lng,latitude:x.lat,longitude:x.lng,category:x.category||'',categoryLabel:x.categoryLabel||'',
+  image:x.image||'',image_url:x.image||'',url:x.url||'',is_sponsored:!!x.is_sponsored,
+  priceValue:x.priceValue??null,start:x.start??null,end:x.end??null,duration:x.duration||75,
+  planDate:x.planDate||x.start_date||rangoFechas().inicio,start_date:x.start_date||'',start_time:x.start_time||'',
+  franja:x.franja||'',horaPublicada:x.horaPublicada||'',horaSugerida:x.horaSugerida||'',
+  motivo:x.motivo||'',summary:x.summary||''}));
+}
+/* Fin de paradasGuardablesPD */
+/* Inicio de itinerarioGuardablePD */
+function itinerarioGuardablePD(itinerario){
+ if(!itinerario)return null;
+ return{destino:itinerario.destino||null,inicio:itinerario.inicio,fin:itinerario.fin,
+  preferencias:itinerario.preferencias||[],con:itinerario.con||null,presupuesto:itinerario.presupuesto||null,
+  dias:(itinerario.dias||[]).map(dia=>({fecha:dia.fecha,actividades:(dia.actividades||[]).map(a=>({
+   id:a.item?.id,name:a.item?.name||a.item?.title||'',franja:a.franja||'',
+   horaPublicada:a.horaPublicada||'',horaSugerida:a.horaSugerida||'',precio:a.precio??null}))}))};
+}
+/* Fin de itinerarioGuardablePD */
 /* Inicio de savePlan */
+/* Guarda en Mi día el itinerario tal como quedó editado (orden,
+   franjas y horas). Los favoritos por actividad son aparte, con su
+   corazón; guardar el plan ya no marca todo como favorito. */
 async function savePlan(plan,origen='perfectday',respuestas=null){
- const guardado={id:'md-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),title:planTitle(plan),createdAt:new Date().toISOString(),source:origen,answers:respuestas||respuestasActuales(),feedback:null,
-  stops:plan.stops.map(x=>({id:x.id,name:x.name,venue_name:x.venue_name||'',venue_city:x.venue_city||'',lat:x.lat,lng:x.lng,latitude:x.lat,longitude:x.lng,category:x.category||'',categoryLabel:x.categoryLabel||'',image:x.image||'',image_url:x.image||'',url:x.url||'',is_sponsored:!!x.is_sponsored,priceValue:x.priceValue??null,start:x.start??null,end:x.end??null,duration:x.duration||75,planDate:x.planDate||x.start_date||rangoFechas().inicio,start_date:x.start_date||'',start_time:x.start_time||''}))};
- const planes=leerMiDia();planes.unshift(guardado);guardarMiDia(planes);state.savedPlanId=guardado.id;
- let favs=[];try{favs=JSON.parse(localStorage.getItem('2dtoday_favorites_v1')||'[]')}catch{}
- for(const x of guardado.stops)if(!favs.some(f=>String(f.id)===String(x.id)))favs.push({id:x.id,title:x.name,dateISO:x.planDate?`${x.planDate}T${fmtTime(x.start??720)}:00-06:00`:null,venue:x.venue_name,lat:x.lat,lng:x.lng,url:x.url,eventData:x});
- localStorage.setItem('2dtoday_favorites_v1',JSON.stringify(favs));
+ const guardado={id:'md-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),title:planTitle(plan),
+  createdAt:new Date().toISOString(),source:origen,answers:respuestas||respuestasActuales(),feedback:null,
+  stops:paradasGuardablesPD(plan),itinerario:itinerarioGuardablePD(plan.itinerario||state.itinerario)};
+ const planes=leerMiDia();planes.unshift(guardado);guardarMiDia(planes);
+ state.savedPlanId=guardado.id;
+ if(plan.id)state.guardadosPorPlanId.set(plan.id,guardado.id);
  toast('💛 Plan guardado en Mi día');
  pintarMiDia();return guardado;
 }
 /* Fin de savePlan */
-/* Inicio de renderResults */
-function renderResults(){
- const box=$('#results');box.hidden=false;document.body.classList.add('pd-con-resultados');
- const companionLabel={solo:'Solo yo',pareja:'En pareja',familia:'En familia'}[state.companion]||'En compañía';
- if(!state.plans.length){box.innerHTML=`<div class="empty"><h2>Todavía no tenemos planes reales para ${esc(state.destination)}</h2><p>2DTODAY tiene datos completos de Guadalajara y Jalisco. No inventamos lugares, horarios ni precios para otras ciudades.</p><button class="want" style="max-width:360px" onclick="document.querySelector('[data-value=Guadalajara]').click();document.getElementById('pdForm').requestSubmit()">Ver planes en Guadalajara</button></div>`;box.scrollIntoView({behavior:'smooth'});return;}
+/* Inicio de actualizarMiDiaGuardadoPD */
+/* Si este plan ya estaba en Mi día y lo sigues editando, Mi día se
+   actualiza con el itinerario editado, sin duplicar el plan. */
+function actualizarMiDiaGuardadoPD(){
+ if(!state.savedPlanId||!state.itinerario)return;
+ const plan=state.plans[state.featured];if(!plan)return;
+ const planes=leerMiDia();
+ const guardado=planes.find(x=>x.id===state.savedPlanId);if(!guardado)return;
+ guardado.title=planTitle(plan);
+ guardado.stops=paradasGuardablesPD(plan);
+ guardado.itinerario=itinerarioGuardablePD(state.itinerario);
+ guardado.updatedAt=new Date().toISOString();
+ guardarMiDia(planes);pintarMiDia();
+}
+/* Fin de actualizarMiDiaGuardadoPD */
+/* Inicio de htmlActividadPD */
+/* Tarjeta grande tocable de una actividad: número, franja, hora
+   (publicada o sugerida), precio publicado o sin publicar, corazón
+   y botones subir/bajar/cambiar/quitar + asa para arrastrar. */
+function htmlActividadPD(dia,indiceDia,actividad,indiceActividad,numero,totalDia){
+ const item=actividad.item||{};
+ const imagen=imgSegura(item.image_url||item.image);
+ const favorito=esFavoritoPD(item.id);
+ const activa=state.actividadActiva&&state.actividadActiva.dia===indiceDia&&state.actividadActiva.actividad===indiceActividad;
  const plan=state.plans[state.featured];
- const filtered=state.plans.map((p,i)=>({...p,index:i})).filter(p=>state.filter==='todos'||p.slot===state.filter||(state.filter==='tarde-noche'&&(p.slot==='tarde-noche'||p.slot==='noche')));
- box.innerHTML=`
- <div class="results-head"><h2>Tus planes en ${esc(state.destination)}</h2><p>${state.plans.length} planes con horarios, paradas y precio por persona. Elige uno y guárdalo en tu día.</p>
- <div class="chips"><span class="chip">${companionLabel} · ${state.people}</span><span class="chip">${state.activities} actividades</span><span class="chip">${state.budgetMode==='gratis'?'Gratis':state.budget===Infinity?'Sin límite':'Hasta $'+state.budget}</span><span class="chip">${esc(rangoFechas().inicio)}${state.duration!=='1'?' → '+esc(rangoFechas().fin)+' ('+rangoFechas().dias+' días)':''}</span><button class="chip" id="changeAnswers">Cambiar respuestas</button></div></div>
- <article class="featured"><div class="featured-body"><span class="tag">Hecho a tu medida</span><h3>${esc(planTitle(plan))}</h3>
- <p class="meta">◷ ${fmtTime(plan.start)}–${fmtTime(plan.end)} · ${plan.stops.length} paradas · ${esc(plan.priceLabel)}</p>
- <p>Empiezas a las ${fmtTime(plan.start)} en ${esc(plan.stops[0].name)}${plan.stops.length>1?' y sigues con '+esc(plan.stops.slice(1).map(s=>s.name).join(', '))+'.':'.'}</p>
- <div class="timeline">${plan.stops.map((s,i)=>`${i?`<div class="travel">🚶 ${s.travelMin} min ${state.walk==='poco'?'en transporte':'a pie'} · ${s.travelKm.toFixed(1).replace('.',',')} km</div>`:''}<div class="stop"><div class="num">${i+1}</div><div><b>${esc(s.planDate||'')} · ${fmtTime(s.start)}</b><h4>${esc(s.name)} ${s.is_sponsored?'<span class="sponsored">Patrocinado</span>':''}</h4><p>${esc(s.categoryLabel||s.category||'Parada')} · ~${s.duration} min${s.venue_name?' · '+esc(s.venue_name):''}</p><p>${s.priceValue===null?'Precio sin publicar':'$'+s.priceValue.toLocaleString('es-MX')+' p/p'}</p></div>${s.image?`<img src="${esc(s.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:'<span></span>'}</div>`).join('')}</div>
- <button class="want" id="wantPlan">Quiero este Perfect Day →</button>
+ const parada=plan?.stops.find(s=>s.indiceDia===indiceDia&&s.indiceActividad===indiceActividad);
+ const traslado=parada&&indiceActividad>0&&parada.travelKm>0
+  ?`<p class="pd-traslado">${state.walk==='poco'?'🚗':'🚶'} ~${parada.travelMin} min ${state.walk==='poco'?'en transporte':'a pie'} · ${parada.travelKm.toFixed(1).replace('.',',')} km desde la parada anterior</p>`:'';
+ const detalle=item.url?`<a class="pd-detalle" href="${esc(item.url)}" target="_blank" rel="noopener">Detalles ↗</a>`:'';
+ const comoLlegar=actividad.coords
+  ?`<a class="pd-detalle" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${actividad.coords.lat},${actividad.coords.lng}">Cómo llegar</a>`:'';
+ return`<article class="pd-actividad${activa?' activa':''}" data-dia="${indiceDia}" data-actividad="${indiceActividad}" tabindex="0" aria-label="Actividad ${numero}: ${esc(item.name||'')}">
+  <div class="num">${numero}</div>
+  <div class="pd-actividad-cuerpo">
+   <p class="pd-hora"><span class="ms" aria-hidden="true">schedule</span> ${esc(etiquetaHoraPD(actividad))}</p>
+   <h4>${esc(item.name||item.title||'Actividad')} ${item.is_sponsored?'<span class="sponsored">Patrocinado</span>':''}</h4>
+   <p>${esc(item.categoryLabel||item.category||'Parada')}${item.venue_name?' · '+esc(item.venue_name):''}${item.venue_city?' · '+esc(item.venue_city):''}</p>
+   ${actividad.motivo?`<p class="pd-motivo">${esc(actividad.motivo)}</p>`:''}
+   ${traslado}
+   <p class="pd-precio">${esc(etiquetaPrecioItinerario(actividad.precio))}${actividad.precio!==null&&actividad.precio!==undefined?' por persona':''}</p>
+   <div class="pd-actividad-enlaces">${detalle}${comoLlegar}</div>
+   <div class="pd-actividad-tools" role="group" aria-label="Editar ${esc(item.name||'actividad')}">
+    <button type="button" class="pd-asa" data-arrastrar aria-label="Arrastrar para reordenar" title="Arrastrar para reordenar"><span class="ms" aria-hidden="true">drag_indicator</span></button>
+    <button type="button" data-pd-act="subir" ${indiceActividad===0?'disabled':''} aria-label="Subir actividad"><span class="ms" aria-hidden="true">arrow_upward</span></button>
+    <button type="button" data-pd-act="bajar" ${indiceActividad===totalDia-1?'disabled':''} aria-label="Bajar actividad"><span class="ms" aria-hidden="true">arrow_downward</span></button>
+    <button type="button" data-pd-act="cambiar"><span class="ms" aria-hidden="true">refresh</span> Cambiar</button>
+    <button type="button" data-pd-act="quitar"><span class="ms" aria-hidden="true">close</span> Quitar</button>
+    <button type="button" class="pd-fav${favorito?' on':''}" data-pd-act="favorito" aria-pressed="${favorito}" aria-label="${favorito?'Quitar de favoritos':'Guardar en favoritos'}"><span class="ms" aria-hidden="true">${favorito?'favorite':'favorite_border'}</span></button>
+   </div>
+  </div>
+  ${imagen?`<img src="${esc(imagen)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:'<span class="pd-sin-foto" aria-hidden="true"><span class="ms">photo_camera</span></span>'}
+ </article>`;
+}
+/* Fin de htmlActividadPD */
+/* Inicio de htmlDiaPD */
+/* Un día del itinerario agrupado por franja mañana/mediodía/tarde/
+   noche, con su botón de regenerar solo ese día. */
+function htmlDiaPD(dia,indiceDia){
+ let numero=0;
+ (state.itinerario.dias||[]).slice(0,state.vistaDia==='todos'?indiceDia:indiceDia).forEach(d=>{numero+=(d.actividades||[]).length;});
+ if(state.vistaDia!=='todos')numero=0;
+ let franjaActual='';
+ const tarjetas=(dia.actividades||[]).map((actividad,indiceActividad)=>{
+  numero++;
+  const encabezado=actividad.franja&&actividad.franja!==franjaActual
+   ?`<h5 class="pd-franja"><span class="ms" aria-hidden="true">${{Mañana:'wb_sunny',Mediodía:'light_mode',Tarde:'wb_twilight',Noche:'nightlife'}[actividad.franja]||'schedule'}</span> ${esc(actividad.franja)}</h5>`:'';
+  franjaActual=actividad.franja||franjaActual;
+  return encabezado+htmlActividadPD(dia,indiceDia,actividad,indiceActividad,numero,(dia.actividades||[]).length);
+ }).join('');
+ return`<section class="pd-dia" data-dia="${indiceDia}">
+  <div class="pd-dia-cabeza">
+   <h4>Día ${indiceDia+1} · ${esc(fechaBonitaPD(dia.fecha))}</h4>
+   <button type="button" class="pd-btn-chico" data-pd-act="regenerar-dia" data-dia="${indiceDia}"><span class="ms" aria-hidden="true">refresh</span> Regenerar día</button>
+  </div>
+  ${tarjetas||'<p class="note">Este día quedó sin actividades. Regenera el día o el plan completo.</p>'}
+ </section>`;
+}
+/* Fin de htmlDiaPD */
+/* Inicio de htmlPanelPlanPD */
+function htmlPanelPlanPD(){
+ const itinerario=state.itinerario,plan=state.plans[state.featured];
+ if(!itinerario||!plan)return'';
+ const dias=itinerario.dias||[];
+ const selectorDias=dias.length>1?`<div class="pd-dia-selector" role="group" aria-label="Ver itinerario completo o por día">
+   <button type="button" data-pd-act="vista-dia" data-vista="todos" class="${state.vistaDia==='todos'?'active':''}" aria-pressed="${state.vistaDia==='todos'}">Completo</button>
+   ${dias.map((dia,i)=>`<button type="button" data-pd-act="vista-dia" data-vista="${i}" class="${state.vistaDia===i?'active':''}" aria-pressed="${state.vistaDia===i}">Día ${i+1}</button>`).join('')}
+  </div>`:'';
+ const cuerpo=dias.map((dia,i)=>state.vistaDia==='todos'||state.vistaDia===i?htmlDiaPD(dia,i):'').join('');
+ const guardado=!!state.savedPlanId;
+ return`<span class="tag">Hecho a tu medida</span>
+ <h3>${esc(planTitle(plan))}</h3>
+ <p class="meta">${dias.length} día(s) · ${plan.stops.length} actividades · ${esc(plan.priceLabel)}</p>
+ <p class="note">Toca una actividad para verla en el mapa. Puedes reordenarla con las flechas o arrastrándola, cambiar solo esa, quitarla o guardarla con el corazón.</p>
+ ${selectorDias}
+ <div class="pd-dias">${cuerpo}</div>
+ <button type="button" class="want" data-pd-act="guardar">${guardado?'💛 Guardado en Mi día · Ver mi día':'Quiero este Perfect Day →'}</button>
  <div class="plan-actions">
-  <button type="button" class="btn-sec" id="btnIcs"><span class="ms" aria-hidden="true">calendar_month</span> Calendario (.ics)</button>
-  <button type="button" class="btn-sec" id="btnEnviar"><span class="ms" aria-hidden="true">send</span> Enviar</button>
-  <a class="btn-sec" id="btnRuta" target="_blank" rel="noopener" href="${rutaExterna(plan)}"><span class="ms" aria-hidden="true">directions</span> Cómo llegar</a>
-  <button type="button" class="btn-sec" id="btnOtro"><span class="ms" aria-hidden="true">refresh</span> Armar otro plan</button>
+  <button type="button" class="btn-sec" data-pd-act="regenerar-plan"><span class="ms" aria-hidden="true">refresh</span> Regenerar plan</button>
+  <button type="button" class="btn-sec" data-pd-act="compartir"><span class="ms" aria-hidden="true">send</span> Compartir plan</button>
+  <button type="button" class="btn-sec" data-pd-act="ics"><span class="ms" aria-hidden="true">calendar_month</span> Calendario (.ics)</button>
+  <a class="btn-sec" target="_blank" rel="noopener" href="${rutaExterna(plan)}"><span class="ms" aria-hidden="true">directions</span> Cómo llegar</a>
  </div>
- <div class="feedback" id="feedbackBox"><span>¿Te sirvió este plan?</span><button type="button" data-feedback="si">Sí</button><button type="button" data-feedback="no">No</button><span class="note" id="feedbackMsg"></span></div>
+ <div class="feedback" id="feedbackBox"><span>¿Te sirvió este plan?</span><button type="button" data-pd-act="feedback" data-valor="si">Sí</button><button type="button" data-pd-act="feedback" data-valor="no">No</button><span class="note" id="feedbackMsg"></span></div>`;
+}
+/* Fin de htmlPanelPlanPD */
+/* Inicio de htmlPanelGastosPD */
+/* Gastos solo con precios publicados: total por día y total,
+   presupuesto elegido contra publicado y nota de sin precio. */
+function htmlPanelGastosPD(){
+ const itinerario=state.itinerario;if(!itinerario)return'';
+ const gastos=resumenGastosItinerario(itinerario);
+ const elegido=presupuestoElegidoPD();
+ const personas=Math.max(1,state.people||1);
+ const dinero=v=>'$'+Number(v||0).toLocaleString('es-MX')+' MXN';
+ const diferencia=elegido===null?null:gastos.totalPublicado-elegido;
+ const porcentaje=elegido&&elegido>0?Math.min(100,Math.round(gastos.totalPublicado/elegido*100)):null;
+ const filasDia=gastos.porDia.map((dia,i)=>`<div class="pd-gasto-dia">
+   <div><b>Día ${i+1} · ${esc(fechaBonitaPD(dia.fecha))}</b>
+   <small>${dia.actividades} actividad(es) · ${dia.conPrecio} con precio publicado · ${dia.sinPublicar} sin publicar</small></div>
+   <strong>${dinero(dia.totalPublicado)}<small> por persona</small></strong>
+  </div>`).join('');
+ const filasActividades=(itinerario.dias||[]).flatMap((dia,indiceDia)=>
+  (dia.actividades||[]).map(actividad=>`<div class="pd-gasto-actividad">
+    <span><small>Día ${indiceDia+1} · ${esc(actividad.franja||'')}</small>${esc(actividad.item?.name||'Actividad')}${actividad.item?.is_sponsored?' <span class="sponsored">Patrocinado</span>':''}</span>
+    <b class="${actividad.precio===null||actividad.precio===undefined?'sin-precio':''}">${esc(etiquetaPrecioItinerario(actividad.precio))}</b>
+   </div>`)).join('');
+ return`<h3><span class="ms" aria-hidden="true">payments</span> Gastos del plan</h3>
+ <p class="note">Solo sumamos precios publicados en 2DTODAY. Lo que no publica precio dice «Precio sin publicar» y no se suma: nunca inventamos un costo.</p>
+ <div class="pd-gastos-resumen">
+  <div><small>Total publicado por persona</small><strong>${dinero(gastos.totalPublicado)}</strong></div>
+  <div><small>Total publicado · ${personas} persona(s)</small><strong>${dinero(gastos.totalPublicado*personas)}</strong></div>
+  <div><small>Tu presupuesto por persona</small><strong>${elegido===null?'Sin límite':dinero(elegido)}</strong></div>
+  <div><small>Publicado contra tu presupuesto</small><strong>${diferencia===null?'—':diferencia<=0?`Te quedan ${dinero(Math.abs(diferencia))}`:`Te pasas por ${dinero(diferencia)}`}</strong></div>
  </div>
- <div class="map-wrap"><div id="pdMap"></div><span class="map-note">Ruta · ${plan.stops.length} paradas</span></div></article>
- <div class="more-head"><h2>Más planes para ese día</h2><div class="filters">${[['todos','Todos'],['manana','Mañana'],['tarde-noche','Tarde-noche'],['noche','Noche'],['mediodia','Mediodía']].map(([k,l])=>`<button data-filter="${k}" class="${state.filter===k?'active':''}">${l}</button>`).join('')}</div></div>
- <div class="cards">${filtered.map(p=>`<article class="plan-card"><div class="photo">${p.stops[0].image?`<img src="${esc(p.stops[0].image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}<span class="slot">◷ ${slotLabel(p.slot)} · ${fmtTime(p.start)}–${fmtTime(p.end)}</span></div><div class="plan-body"><h3>${esc(planTitle(p))}</h3>${p.stops.map((s,i)=>`<div class="mini-stop"><b>${i+1}</b><div>${esc(s.name)} ${s.is_sponsored?'<span class="sponsored">Patrocinado</span>':''} <span>${esc(s.categoryLabel||s.category||'')}</span></div></div>`).join('')}<div class="card-foot"><span>${esc(p.priceLabel)}</span><button data-plan="${p.index}">Ver plan →</button></div></div></article>`).join('')||'<p>No hay planes en ese horario con tus respuestas.</p>'}</div>`;
- $('#changeAnswers').onclick=()=>showStep(1);
- $('#wantPlan').onclick=async()=>{await savePlan(plan);$('#wantPlan').textContent='💛 Guardado en Mi día · Ver mi día';$('#wantPlan').onclick=()=>abrirMiDia();};
- $('#btnIcs').onclick=()=>descargarIcs(plan);
- $('#btnEnviar').onclick=()=>compartirPlan(plan);
- $('#btnOtro').onclick=()=>showStep(1);
- $$('#feedbackBox [data-feedback]').forEach(b=>b.onclick=()=>{guardarFeedback(plan,b.dataset.feedback);$$('#feedbackBox [data-feedback]').forEach(x=>x.classList.toggle('on',x===b));$('#feedbackMsg').textContent='Gracias, quedó guardado en este dispositivo.';});
- $$('[data-filter]').forEach(b=>b.onclick=()=>{state.filter=b.dataset.filter;renderResults();});
- $$('[data-plan]').forEach(b=>b.onclick=()=>{state.featured=+b.dataset.plan;renderResults();box.scrollIntoView({behavior:'smooth'});});
- drawMap(plan).catch(()=>{const m=$('#pdMap');if(m)m.innerHTML='<p style="padding:20px">No se pudo cargar el mapa ahora; tu plan sigue disponible en la lista.</p>';});
- box.scrollIntoView({behavior:'smooth'});
+ ${porcentaje!==null?`<div class="pd-gastos-barra" role="img" aria-label="El total publicado es el ${porcentaje}% de tu presupuesto"><span style="width:${porcentaje}%" class="${porcentaje>=100?'llena':porcentaje>=75?'cerca':''}"></span></div><p class="note">${porcentaje}% de tu presupuesto por persona, solo con precios publicados.</p>`:''}
+ <p class="aviso ${gastos.sinPublicar?'':'ok'}">${esc(gastos.nota)} Transporte y comida solo cuentan si su precio está publicado en la actividad.</p>
+ <h4>Por día</h4>${filasDia}
+ <h4>Por actividad</h4>${filasActividades||'<p class="note">Sin actividades en el plan.</p>'}`;
+}
+/* Fin de htmlPanelGastosPD */
+/* Inicio de htmlAlternativasPD */
+function htmlAlternativasPD(){
+ if(state.itinerarios.length<2)return'<p class="note">Con tus respuestas armamos esta combinación; regenera el plan para ver otra.</p>';
+ return state.itinerarios.map((itinerario,indice)=>{
+  const plan=state.plans[indice];if(!plan)return'';
+  const primera=plan.stops.find(s=>s.image);
+  return`<article class="plan-card${indice===state.featured?' pd-card-activa':''}">
+   <div class="photo">${primera?`<img src="${esc(primera.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}
+   <span class="slot">${(itinerario.dias||[]).length} día(s) · ${plan.stops.length} actividades</span></div>
+   <div class="plan-body"><h3>${esc(planTitle(plan))}</h3>
+   ${plan.stops.slice(0,4).map((s,i)=>`<div class="mini-stop"><b>${i+1}</b><div>${esc(s.name)} ${s.is_sponsored?'<span class="sponsored">Patrocinado</span>':''} <span>${esc(s.franja||'')} · ${esc(etiquetaPrecioItinerario(s.priceValue))}</span></div></div>`).join('')}
+   <div class="card-foot"><span>${esc(plan.priceLabel)}</span>
+   <button type="button" data-pd-act="ver-alternativa" data-indice="${indice}" ${indice===state.featured?'disabled':''}>${indice===state.featured?'En pantalla':'Ver este plan →'}</button></div>
+   </div></article>`;
+ }).join('');
+}
+/* Fin de htmlAlternativasPD */
+/* Inicio de actualizarResultadosUI */
+/* Repinta Plan/Gastos/alternativas sin recrear el mapa ni regresar
+   arriba: el scroll se conserva en cada edición. */
+function actualizarResultadosUI(opciones={}){
+ const y=window.scrollY;
+ const panelPlan=$('#pdPanelPlan'),panelGastos=$('#pdPanelGastos'),alternativas=$('#pdAlternativas');
+ if(panelPlan)panelPlan.innerHTML=htmlPanelPlanPD();
+ if(panelGastos)panelGastos.innerHTML=htmlPanelGastosPD();
+ if(alternativas)alternativas.innerHTML=htmlAlternativasPD();
+ $$('#results [data-pd-tab]').forEach(boton=>{
+  const activa=boton.dataset.pdTab===state.pestana;
+  boton.classList.toggle('active',activa);
+  boton.setAttribute('aria-selected',activa);
+ });
+ if(panelPlan)panelPlan.hidden=state.pestana!=='plan';
+ if(panelGastos)panelGastos.hidden=state.pestana!=='gastos';
+ if(opciones.conservarScroll!==false&&Math.abs(window.scrollY-y)>1)window.scrollTo(0,y);
+}
+/* Fin de actualizarResultadosUI */
+/* Inicio de trasEdicionItinerarioPD */
+/* Después de mover/quitar/cambiar/regenerar: gastos, tarjetas,
+   mapa en vivo y Mi día quedan con el itinerario editado. */
+function trasEdicionItinerarioPD(opciones={}){
+ if(state.itinerario)state.itinerario.gastos=resumenGastosItinerario(state.itinerario);
+ state.itinerarioEditado=true;
+ sincronizarPlanesPD();
+ actualizarResultadosUI();
+ actualizarMiDiaGuardadoPD();
+ pintarMapaItinerarioPD({ajustar:!!opciones.ajustarMapa,enfocarActiva:!!opciones.enfocarActiva})
+  .catch(()=>{});
+ if(opciones.mensaje)toast(opciones.mensaje);
+}
+/* Fin de trasEdicionItinerarioPD */
+/* Inicio de regenerarDiaPD */
+function regenerarDiaPD(indiceDia){
+ const itinerario=state.itinerario,dia=itinerario?.dias?.[indiceDia];
+ if(!dia)return;
+ const otrosIds=(itinerario.dias||[]).flatMap((d,i)=>i===indiceDia?[]:(d.actividades||[]).map(a=>String(a.item?.id??a.item?.name)));
+ const actualIds=(dia.actividades||[]).map(a=>String(a.item?.id??a.item?.name));
+ const nuevo=generarItinerario(datosParaItinerarioPD(datosActualesPD()),
+  opcionesItinerarioPD({inicio:dia.fecha,fin:dia.fecha,dias:1,excluirIds:[...otrosIds,...actualIds]}));
+ const actividades=nuevo.dias[0]?.actividades||[];
+ if(!actividades.length){toast('No hay otra combinación real para ese día con tus respuestas.');return;}
+ dia.actividades=actividades;
+ state.actividadActiva=null;
+ trasEdicionItinerarioPD({ajustarMapa:true,mensaje:`Día ${indiceDia+1} regenerado 💛`});
+}
+/* Fin de regenerarDiaPD */
+/* Inicio de regenerarPlanPD */
+function regenerarPlanPD(){
+ const excluidos=idsItinerarioPD(state.itinerario);
+ const nuevo=generarItinerario(datosParaItinerarioPD(datosActualesPD()),
+  opcionesItinerarioPD({excluirIds:excluidos}));
+ if(!idsItinerarioPD(nuevo).length){toast('No hay otra combinación real con tus respuestas. Cambia intereses o fechas.');return;}
+ nuevo._pdId='pd-'+Date.now()+'-'+Math.random().toString(36).slice(2,6);
+ state.itinerarios[state.featured]=nuevo;
+ state.actividadActiva=null;state.vistaDia='todos';
+ trasEdicionItinerarioPD({ajustarMapa:true,mensaje:'Plan regenerado 💛'});
+}
+/* Fin de regenerarPlanPD */
+/* Inicio de cambiarActividadPD */
+/* Cambia SOLO una actividad; las demás quedan como están. */
+function cambiarActividadPD(indiceDia,indiceActividad){
+ const itinerario=state.itinerario;
+ const anterior=itinerario?.dias?.[indiceDia]?.actividades?.[indiceActividad];
+ if(!anterior)return;
+ const idAnterior=String(anterior.item?.id??anterior.item?.name);
+ reemplazarActividadItinerario(datosParaItinerarioPD(datosActualesPD()),itinerario,indiceDia,indiceActividad,{
+  preferencias:preferenciasDesdeGustosPD(),con:state.companion,presupuesto:presupuestoMotorPD()});
+ const nueva=itinerario.dias[indiceDia].actividades[indiceActividad];
+ if(!nueva||String(nueva.item?.id??nueva.item?.name)===idAnterior){
+  toast('No hay otra propuesta real para cambiar esta actividad con tus respuestas.');
+  return;
+ }
+ state.actividadActiva={dia:indiceDia,actividad:indiceActividad};
+ trasEdicionItinerarioPD({enfocarActiva:true,mensaje:'Actividad cambiada 💛'});
+}
+/* Fin de cambiarActividadPD */
+/* Inicio de moverActividadPD */
+function moverActividadPD(indiceDia,desde,hasta){
+ const dia=state.itinerario?.dias?.[indiceDia];
+ if(!dia||desde===hasta)return;
+ moverActividadItinerario(state.itinerario,indiceDia,desde,hasta);
+ reasignarFranjasDiaPD(dia);
+ state.actividadActiva={dia:indiceDia,actividad:hasta};
+ trasEdicionItinerarioPD({enfocarActiva:true});
+}
+/* Fin de moverActividadPD */
+/* Inicio de bindingsResultadosPD */
+/* Delegación de eventos de resultados: pestañas, días, edición,
+   favoritos, compartir y arrastre con pointer (celular y compu). */
+function bindingsResultadosPD(){
+ const caja=$('#results');
+ if(!caja||caja.dataset.pdBind)return;
+ caja.dataset.pdBind='1';
+ caja.addEventListener('click',async evento=>{
+  const boton=evento.target.closest('[data-pd-act],[data-pd-tab]');
+  const tarjeta=evento.target.closest('.pd-actividad');
+  if(!boton){
+   if(tarjeta&&!evento.target.closest('a'))marcarActividadActivaPD(+tarjeta.dataset.dia,+tarjeta.dataset.actividad,{enfocarMapa:true});
+   return;
+  }
+  if(boton.dataset.pdTab){
+   state.pestana=boton.dataset.pdTab;
+   actualizarResultadosUI();
+   return;
+  }
+  const accion=boton.dataset.pdAct;
+  const indiceDia=tarjeta?+tarjeta.dataset.dia:+(boton.dataset.dia??-1);
+  const indiceActividad=tarjeta?+tarjeta.dataset.actividad:-1;
+  const plan=state.plans[state.featured];
+  if(accion==='vista-dia'){
+   state.vistaDia=boton.dataset.vista==='todos'?'todos':+boton.dataset.vista;
+   actualizarResultadosUI();
+   pintarMapaItinerarioPD({ajustar:true}).catch(()=>{});
+  }
+  else if(accion==='subir')moverActividadPD(indiceDia,indiceActividad,indiceActividad-1);
+  else if(accion==='bajar')moverActividadPD(indiceDia,indiceActividad,indiceActividad+1);
+  else if(accion==='quitar'){
+   quitarActividadItinerario(state.itinerario,indiceDia,indiceActividad);
+   reasignarFranjasDiaPD(state.itinerario.dias[indiceDia]);
+   state.actividadActiva=null;
+   trasEdicionItinerarioPD({ajustarMapa:true,mensaje:'Actividad quitada del plan'});
+  }
+  else if(accion==='cambiar')cambiarActividadPD(indiceDia,indiceActividad);
+  else if(accion==='favorito'){
+   const dia=state.itinerario.dias[indiceDia];
+   alternarFavoritoPD(dia.actividades[indiceActividad],dia.fecha);
+   actualizarResultadosUI();
+  }
+  else if(accion==='regenerar-dia')regenerarDiaPD(indiceDia);
+  else if(accion==='regenerar-plan')regenerarPlanPD();
+  else if(accion==='guardar'){
+   if(state.savedPlanId)abrirMiDia();
+   else{await savePlan(plan);actualizarResultadosUI();}
+  }
+  else if(accion==='compartir')compartirPlan(plan);
+  else if(accion==='ics')descargarIcs(plan);
+  else if(accion==='feedback'){
+   guardarFeedback(plan,boton.dataset.valor);
+   $$('#feedbackBox [data-pd-act=feedback]').forEach(x=>x.classList.toggle('on',x===boton));
+   const msg=$('#feedbackMsg');if(msg)msg.textContent='Gracias, quedó guardado en este dispositivo.';
+  }
+  else if(accion==='ver-alternativa'){
+   state.featured=+boton.dataset.indice;
+   state.actividadActiva=null;state.vistaDia='todos';state.pestana='plan';
+   sincronizarPlanesPD();
+   actualizarResultadosUI();
+   pintarMapaItinerarioPD({ajustar:true}).catch(()=>{});
+   $('#results').scrollIntoView({behavior:'smooth'});
+  }
+  else if(accion==='cambiar-respuestas')showStep(1);
+  else if(accion==='ver-guadalajara'){
+   document.querySelector('[data-value=Guadalajara]')?.click();
+   $('#pdForm').requestSubmit();
+  }
+ });
+ caja.addEventListener('keydown',evento=>{
+  const tarjeta=evento.target.closest?.('.pd-actividad');
+  if(tarjeta&&evento.target===tarjeta&&(evento.key==='Enter'||evento.key===' ')){
+   evento.preventDefault();
+   marcarActividadActivaPD(+tarjeta.dataset.dia,+tarjeta.dataset.actividad,{enfocarMapa:true});
+  }
+ });
+ /* Arrastre con pointer desde el asa: funciona con dedo y mouse.
+    Al soltar sobre otra tarjeta del mismo día se reordena. */
+ let arrastre=null;
+ caja.addEventListener('pointerdown',evento=>{
+  const asa=evento.target.closest('[data-arrastrar]');
+  if(!asa)return;
+  const tarjeta=asa.closest('.pd-actividad');if(!tarjeta)return;
+  evento.preventDefault();
+  arrastre={dia:+tarjeta.dataset.dia,desde:+tarjeta.dataset.actividad,hasta:+tarjeta.dataset.actividad,tarjeta};
+  tarjeta.classList.add('arrastrando');
+  asa.setPointerCapture?.(evento.pointerId);
+ });
+ caja.addEventListener('pointermove',evento=>{
+  if(!arrastre)return;
+  const bajo=document.elementFromPoint(evento.clientX,evento.clientY)?.closest?.('.pd-actividad');
+  $$('#results .pd-actividad.destino-arrastre').forEach(t=>t.classList.remove('destino-arrastre'));
+  if(bajo&&+bajo.dataset.dia===arrastre.dia){
+   arrastre.hasta=+bajo.dataset.actividad;
+   if(bajo!==arrastre.tarjeta)bajo.classList.add('destino-arrastre');
+  }
+ });
+ const soltarArrastre=()=>{
+  if(!arrastre)return;
+  const{dia,desde,hasta,tarjeta}=arrastre;arrastre=null;
+  tarjeta.classList.remove('arrastrando');
+  $$('#results .pd-actividad.destino-arrastre').forEach(t=>t.classList.remove('destino-arrastre'));
+  if(desde!==hasta)moverActividadPD(dia,desde,hasta);
+ };
+ caja.addEventListener('pointerup',soltarArrastre);
+ caja.addEventListener('pointercancel',soltarArrastre);
+}
+/* Fin de bindingsResultadosPD */
+/* Inicio de renderResults */
+function renderResults(opciones={}){
+ const box=$('#results');box.hidden=false;document.body.classList.add('pd-con-resultados');
+ bindingsResultadosPD();
+ const companionLabel={solo:'Solo yo',pareja:'En pareja',familia:'En familia'}[state.companion]||'En compañía';
+ if(!state.itinerarios.length||!state.plans.length){
+  box.innerHTML=`<div class="empty"><h2>Todavía no tenemos planes reales para ${esc(state.destination||'ese destino')}</h2><p>2DTODAY tiene datos completos de Guadalajara y Jalisco. No inventamos lugares, horarios ni precios para otras ciudades.</p><button type="button" class="want" style="max-width:360px" data-pd-act="ver-guadalajara">Ver planes en Guadalajara</button></div>`;
+  if(opciones.scroll!==false)box.scrollIntoView({behavior:'smooth'});
+  return;
+ }
+ sincronizarPlanesPD();
+ const rango=rangoFechas();
+ const gustos=[...state.tastes].map(g=>(TASTES.find(t=>t[0]===g)||[])[1]||g);
+ const estilos=[...state.preferenciasViaje].map(clave=>(PREFERENCIAS_VIAJE.find(p=>p.clave===clave)||{}).etiqueta||clave);
+ box.innerHTML=`
+ <div class="results-head"><h2>Tu itinerario en ${esc(state.destination)}</h2>
+ <p>Plan por día con mapa en vivo: toca, reordena, cambia o quita actividades y revisa los gastos con precios publicados.</p>
+ <div class="chips"><span class="chip">${companionLabel} · ${state.people} persona(s)</span>
+ <span class="chip">${state.activities} actividades por día</span>
+ <span class="chip">${state.budgetMode==='gratis'?'Gratis':presupuestoElegidoPD()===null?'Sin límite':'Hasta $'+presupuestoElegidoPD().toLocaleString('es-MX')+' p/p'}</span>
+ <span class="chip">${esc(fechaBonitaPD(rango.inicio))}${rango.dias>1?' → '+esc(fechaBonitaPD(rango.fin))+' ('+rango.dias+' días)':''}</span>
+ ${gustos.length?`<span class="chip">${esc(gustos.join(' · '))}</span>`:''}
+ ${estilos.length?`<span class="chip">${esc(estilos.join(' · '))}</span>`:''}
+ <button type="button" class="chip" data-pd-act="cambiar-respuestas">Cambiar respuestas</button></div></div>
+ <div class="pd-tabs" role="tablist" aria-label="Plan y gastos">
+  <button type="button" role="tab" data-pd-tab="plan"><span class="ms" aria-hidden="true">route</span> Plan</button>
+  <button type="button" role="tab" data-pd-tab="gastos"><span class="ms" aria-hidden="true">payments</span> Gastos</button>
+ </div>
+ <div class="pd-layout">
+  <div class="pd-col">
+   <article class="featured pd-featured" id="pdPanelPlan" role="tabpanel"></article>
+   <article class="featured pd-featured" id="pdPanelGastos" role="tabpanel" hidden></article>
+  </div>
+  <div class="map-wrap pd-map-wrap"><div id="pdMap"></div><span class="map-note" id="pdMapNote">Ruta del plan</span></div>
+ </div>
+ <div class="more-head"><h2>Otras combinaciones para tus fechas</h2></div>
+ <div class="cards" id="pdAlternativas"></div>`;
+ actualizarResultadosUI({conservarScroll:false});
+ pintarMapaItinerarioPD({ajustar:true}).catch(()=>{
+  const m=$('#pdMap');if(m)m.innerHTML='<p style="padding:20px">No se pudo cargar el mapa ahora; tu itinerario sigue disponible en la lista.</p>';
+ });
+ if(opciones.scroll!==false)box.scrollIntoView({behavior:'smooth'});
 }
 /* Fin de renderResults */
 $('#pdForm').addEventListener('submit',async e=>{
  e.preventDefault();
  for(let n=1;n<=TOTAL_PASOS_PD;n++)if(faltaEnPaso(n)){showStep(n);return;}
  const rango=validarRango();if(!rango){showStep(1);return;}
- const date=rango.inicio;const enRango=x=>x.start_date>=rango.inicio&&x.start_date<=rango.fin;
- const [eventos,lugares,carreras,publicidad,escapadas,tours,rutas]=await Promise.all(['eventos.json','lugares.json','carreras.json','publicidad.json','escapadas.json','tour.json','rutas-de-comida.json'].map(loadJson));
- let pool=[];
- if(state.destination==='Guadalajara'){
-  pool=[
-   ...eventos.filter(enRango).map(x=>norm(x,'evento')),
-   ...lugares.map(x=>norm(x,'lugar')),
-   ...carreras.filter(enRango).map(x=>norm(x,'carrera')),
-   ...publicidad.filter(x=>x.active!==false&&x.is_sponsored).map(x=>norm(x,'patrocinado')),
-   ...escapadas.filter(x=>x.active!==false&&x.is_sponsored&&/jalisco|guadalajara/i.test(`${x.destination_state||''} ${x.destination_city||''} ${x.venue_city||''}`)).map(x=>norm(x,'escapada')),
-   // v27: tours gratis/pagados que salen en algún día del rango elegido.
-   ...tours.filter(esTourActivo).filter(x=>{const fechas=[];const cur=new Date(rango.inicio+'T12:00:00');const fin=new Date(rango.fin+'T12:00:00');while(cur<=fin&&fechas.length<62){fechas.push(new Date(cur));cur.setDate(cur.getDate()+1);}return tourCaeEnFechas(x,fechas);}).map(x=>norm({...x,_esTour:true,category:'tour',categoryLabel:x.categoryLabel||'Tour'},'tour')),
-   ...rutas.filter(x=>x.active!==false).flatMap(r=>(r.stops||[]).map(s=>norm({...s,category:'rutas_comida',categoryLabel:'Gastronomía'},'ruta-comida')))
-  ].filter(x=>Number.isFinite(x.lat)&&Number.isFinite(x.lng)&&x.name);
-  const limit=state.budgetMode==='gratis'?0:state.budgetMode==='exacto'?(+$('#exactBudget').value||Infinity):state.budget;
-  pool=pool.filter(x=>x.priceValue===null||x.priceValue<=limit);
-  // Patrocinados: máximo una sugerencia ligera por plan se logra por score bajo;
-  // si el único patrocinado no encaja con gustos, no domina el ranking.
- }
- state.lastPool=pool;state.plans=buildPlans(pool);state.featured=0;state.filter='todos';renderResults();
+ const[eventosDatos,lugaresDatos,carrerasDatos,bazaresDatos,escapadasDatos,toursDatos,rutasDatos]=await Promise.all(
+  ['eventos.json','lugares.json','carreras.json','bazares.json','escapadas.json','tour.json','rutas-de-comida.json'].map(loadJson));
+ state.datosCrudos={eventos:eventosDatos,lugares:lugaresDatos,carreras:carrerasDatos,bazares:bazaresDatos,
+  escapadas:escapadasDatos,tours:toursDatos,rutasComida:rutasDatos};
+ state.lastPool=poolLimpioPD(state.datosCrudos);
+ state.itinerarios=state.destination==='Guadalajara'?generarVariantesPD():[];
+ state.featured=0;state.filter='todos';state.pestana='plan';state.vistaDia='todos';
+ state.actividadActiva=null;state.itinerarioEditado=false;
+ sincronizarPlanesPD();
+ renderResults();
 });
 
 /* ---------- Compartir, calendario .ics, feedback ---------- */
@@ -457,9 +1187,19 @@ function rutaExterna(plan){
 }
 /* Fin de rutaExterna */
 /* Inicio de textoPlan */
+/* Texto para compartir: itinerario por día y franja, con hora
+   publicada o sugerida y precio publicado o sin publicar. */
 function textoPlan(plan){
- const lineas=(plan.stops||[]).map((x,i)=>`${i+1}. ${x.planDate||''} ${x.start!=null?fmtTime(x.start):''} ${x.name}${x.is_sponsored?' (Patrocinado)':''}${x.venue_name?' — '+x.venue_name:''}`);
- return `Mi Perfect Day en 2DTODAY 💛\n${lineas.join('\n')}\nArma el tuyo: ${new URL('../perfectday/',location.href).href}`;
+ const lineas=[];
+ let fechaActual='';
+ for(const x of plan.stops||[]){
+  if(x.planDate&&x.planDate!==fechaActual){fechaActual=x.planDate;lineas.push('',fechaBonitaPD(fechaActual));}
+  const hora=x.horaPublicada?x.horaPublicada+' (hora publicada)':x.horaSugerida?x.horaSugerida+' (hora sugerida)':(x.start!=null?fmtTime(x.start):'');
+  lineas.push(`${x.franja?x.franja+' · ':''}${hora} ${x.name}${x.is_sponsored?' (Patrocinado)':''}${x.venue_name?' — '+x.venue_name:''} · ${etiquetaPrecioItinerario(x.priceValue??null)}`);
+ }
+ const gastos=plan.gastos||(plan.itinerario?resumenGastosItinerario(plan.itinerario):null);
+ if(gastos)lineas.push('',`Total publicado: $${gastos.totalPublicado.toLocaleString('es-MX')} MXN por persona. ${gastos.nota}`);
+ return `Mi Perfect Day en 2DTODAY 💛\n${lineas.join('\n').trim()}\nArma el tuyo: ${new URL('../perfectday/',location.href).href}`;
 }
 /* Fin de textoPlan */
 /* Inicio de compartirPlan */
@@ -528,7 +1268,7 @@ function pintarMiDia(){
    <div class="edit-stop" data-stop="${i}">
     <input type="time" data-edit="hora-parada" value="${fmtTime(x.start??660)}" aria-label="Hora de ${esc(x.name)}">
     <div><b>${i+1}. ${esc(x.name)}</b> ${x.is_sponsored?'<span class="sponsored">Patrocinado</span>':''}
-     <small style="display:block;color:#71717A">${esc(x.planDate||'')} · ${esc(x.categoryLabel||x.category||'')} · ${x.priceValue==null?'Precio sin publicar':'$'+x.priceValue+' p/p'}${x.venue_name?' · '+esc(x.venue_name):''}</small></div>
+     <small style="display:block;color:#71717A">${esc(x.planDate||'')} · ${esc(x.franja||'')} · ${esc(x.horaPublicada?x.horaPublicada+' hora publicada':x.horaSugerida?x.horaSugerida+' hora sugerida':'')} · ${esc(x.categoryLabel||x.category||'')} · ${esc(etiquetaPrecioItinerario(x.priceValue??null))}${x.venue_name?' · '+esc(x.venue_name):''}</small></div>
     <div class="tools">
      <button type="button" data-act="subir" ${i===0?'disabled':''} aria-label="Subir">↑</button>
      <button type="button" data-act="bajar" ${i===pl.stops.length-1?'disabled':''} aria-label="Bajar">↓</button>
@@ -556,7 +1296,7 @@ function pintarMiDia(){
     if(b.dataset.act==='bajar'&&si<pl.stops.length-1)[pl.stops[si+1],pl.stops[si]]=[pl.stops[si],pl.stops[si+1]];
     if(b.dataset.act==='quitar')pl.stops.splice(si,1);
     if(b.dataset.act==='cambiar'){
-     const alt=state.lastPool.find(x=>!pl.stops.some(y=>String(y.id)===String(x.id)));
+     const alt=state.lastPool.find(x=>!esDemoPD(x)&&!pl.stops.some(y=>String(y.id)===String(x.id)));
      if(alt)pl.stops[si]={...pl.stops[si],id:alt.id,name:alt.name,venue_name:alt.venue_name||'',venue_city:alt.venue_city||'',lat:alt.lat,lng:alt.lng,latitude:alt.lat,longitude:alt.lng,category:alt.category||'',categoryLabel:alt.categoryLabel||'',image:alt.image||'',image_url:alt.image||'',url:alt.url||'',is_sponsored:!!alt.is_sponsored,priceValue:alt.priceValue??null};
      else toast('Arma un plan nuevo para tener otras propuestas con qué cambiar.');
     }
@@ -570,10 +1310,29 @@ function pintarMiDia(){
    if(b.dataset.act==='borrar'){const ps=leerMiDia();ps.splice(pi,1);guardarMiDia(ps);pintarMiDia();toast('Plan borrado de Mi día');}
    if(b.dataset.act==='terminado')abrirModalAsistencia(pl);
    if(b.dataset.act==='ver'){
-    const stops=pl.stops.map(x=>({...x,image:x.image||x.image_url||'',travelKm:0,travelMin:0}));
-    state.plans=[{id:pl.id,stops,start:stops[0]?.start??660,end:stops.at(-1)?.end??720,slot:slotOf(stops[0]?.start??660),
-     priceLabel:stops.every(x=>x.priceValue!=null)?'$'+stops.reduce((a,x)=>a+x.priceValue,0).toLocaleString('es-MX')+' p/p':'Precio sin publicar en alguna parada'}];
-    state.featured=0;state.filter='todos';renderResults();
+    /* v30: el plan guardado vuelve como itinerario editable por
+       días; editarlo actualiza ese mismo plan en Mi día. */
+    const diasMap=new Map();
+    for(const x of pl.stops||[]){
+     const fecha=x.planDate||pl.answers?.date||hoyISO();
+     if(!diasMap.has(fecha))diasMap.set(fecha,{fecha,actividades:[]});
+     diasMap.get(fecha).actividades.push({
+      item:{...x,name:x.name,image_url:x.image_url||x.image||''},
+      coords:coordenadasValidasPerfectDay(x.lat??x.latitude,x.lng??x.longitude),
+      distanciaKm:null,precio:x.priceValue??precioPublicadoItem(x),
+      horaPublicada:x.horaPublicada||'',horaSugerida:x.horaSugerida||(x.horaPublicada?'':fmtTime(x.start??660)),
+      franja:x.franja||slotLabel(slotOf(x.start??660)),motivo:x.motivo||''});
+    }
+    const itinerario={_pdId:pl.id,destino:destinoItinerarioPD(),
+     inicio:[...diasMap.keys()][0]||hoyISO(),fin:[...diasMap.keys()].at(-1)||hoyISO(),
+     dias:[...diasMap.values()],preferencias:pl.answers?.preferenciasViaje||[],
+     con:pl.answers?.companion||null,presupuesto:null};
+    itinerario.gastos=resumenGastosItinerario(itinerario);
+    state.itinerarios=[itinerario];state.featured=0;state.filter='todos';
+    state.pestana='plan';state.vistaDia='todos';state.actividadActiva=null;
+    state.itinerarioEditado=true;
+    state.guardadosPorPlanId.set(pl.id,pl.id);
+    sincronizarPlanesPD();renderResults();
    }
   });
  });
@@ -601,6 +1360,8 @@ function aplicarConsultaAsistente(consulta,resultados){
  if(consulta?.rango?.[1]&&consulta.rango[1]!==consulta.rango[0])params.set('hasta',consulta.rango[1]);
  if(consulta?.zona){params.set('zona',consulta.zona.etiqueta);params.set('lat',String(consulta.zona.lat));params.set('lng',String(consulta.zona.lng));}
  if(consulta?.categoria)params.set('interes',consulta.categoria);
+ const estiloConsulta=consulta?.preferencias||consulta?.estilo||consulta?.preferenciasViaje;
+ if(Array.isArray(estiloConsulta)&&estiloConsulta.length)params.set('estilo',estiloConsulta.join(','));
  if(consulta?.con)params.set('con',consulta.con);
  else if(consulta?.familia)params.set('con','familia');
  if(consulta?.presupuesto)params.set('presupuesto',consulta.presupuesto);
@@ -719,7 +1480,7 @@ async function pintarSlotPublicitarioPD(){
 /* Inicio de autoActualizarPerfectDay */
 /* Re-fetch no-store cada 60 s y al volver a la pestaña de los JSON que usa
    esta página; si cambiaron y hay planes en pantalla, se repintan sin recargar. */
-const JSON_PERFECTDAY=['eventos.json','lugares.json','carreras.json','publicidad.json','escapadas.json','tour.json','rutas-de-comida.json'];
+const JSON_PERFECTDAY=['eventos.json','lugares.json','carreras.json','bazares.json','escapadas.json','tour.json','rutas-de-comida.json'];
 let huellaPerfectDay='';
 async function revisarCambiosPD(){
   pintarSlotPublicitarioPD();
@@ -729,8 +1490,13 @@ async function revisarCambiosPD(){
   if(!huellaPerfectDay){huellaPerfectDay=huella;return;}
   if(huella===huellaPerfectDay)return;
   huellaPerfectDay=huella;
+  /* v30: datos frescos para cambiar/regenerar, pero un itinerario
+     ya editado por la persona nunca se pisa solo. */
+  const[ev,lu,ca,ba,es,to,ru]=datos;
+  state.datosCrudos={eventos:ev,lugares:lu,carreras:ca,bazares:ba,escapadas:es,tours:to,rutasComida:ru};
+  state.lastPool=poolLimpioPD(state.datosCrudos);
   const resultadosVisibles=!$('#results').hidden&&state.plans.length;
-  if(resultadosVisibles)$('#pdForm').requestSubmit();
+  if(resultadosVisibles&&!state.itinerarioEditado)$('#pdForm').requestSubmit();
 }
 function autoActualizarPerfectDay(){
   revisarCambiosPD();

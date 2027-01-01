@@ -1,4 +1,4 @@
-// sw.js — Service Worker de 2DTODAY (v29).
+// sw.js — Service Worker de 2DTODAY (v30).
 //
 // Estrategias de caché:
 //  - JSON de datos (eventos, lugares, carreras, bazares, publicidad,
@@ -25,7 +25,7 @@
 //    postMessage { type: 'OPEN_EVENT', eventId } en vez de recargar.
 
 /* Inicio de constantes del Service Worker */
-const CACHE_VERSION = "v29";
+const CACHE_VERSION = "v30";
 const CACHE_NAME = `2dtoday-${CACHE_VERSION}`;
 
 // Shell de la app: lo mínimo para abrir 2DTODAY sin conexión.
@@ -56,6 +56,7 @@ const SHELL = [
   "js/tours.js", // v27: tours gratis/pagados de tour.json
   "js/escalabilidad.js", // v28: índices/clusters/paginación
   "js/actualizacion.js", // v28: modal de nueva versión
+  "js/itinerario.js", // v30: motor de itinerarios Perfect Day/Escapaditas/GoyGo
   "js/detalle.js", // v20: plantilla única de ficha, sin carpetas por evento
   "logo.png",
   "icon-192.png",

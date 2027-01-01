@@ -1,4 +1,4 @@
-/* asistente.js — 2DTODAY v29 (GoyGo conversacional)
+/* asistente.js — 2DTODAY v30 (GoyGo conversacional + creador de viajes)
    GoyGo SIN IA externa: motor conversacional por reglas sobre los
    datos YA cargados por la app (eventos, lugares, bazares, carreras,
    Gastronomía, escapadas, tours y publicidad). Entiende frases
@@ -14,6 +14,7 @@
 import { detectarAmenidadesTexto, tieneAmenidad, textoAmenidades, amenidadesVerificadas } from "./amenidades.js";
 import { catOf, iconoPinCategoriaHTML } from "./categorias.js";
 import { esTourActivo, esTourGratis, etiquetaPrecioTour, tourCaeEnFechas } from "./tours.js";
+import { esDemoItinerario, generarItinerario, PREFERENCIAS_VIAJE } from "./itinerario.js";
 
 /* Inicio de normalizarTextoAsistente */
 export function normalizarTextoAsistente(valor) {
@@ -94,6 +95,22 @@ export const ZONAS_GOYGO = [
     alias: ['plaza del sol', 'ciudad del sol'] },
   { clave: 'iteso', etiqueta: 'el sur, por el ITESO', ciudad: 'Guadalajara', lat: 20.6070, lng: -103.4170,
     alias: ['iteso', 'periferico sur'] },
+  /* Destinos de viaje/escapada v30: centros de referencia, igual que
+     las zonas de arriba (no son eventos ni lugares inventados). */
+  { clave: 'guadalajara', etiqueta: 'Guadalajara', ciudad: 'Guadalajara', lat: 20.6767, lng: -103.3475,
+    alias: ['guadalajara', 'gdl'] },
+  { clave: 'tequila', etiqueta: 'Tequila', ciudad: 'Guadalajara', lat: 20.8820, lng: -103.8380,
+    alias: ['tequila'] },
+  { clave: 'chapala', etiqueta: 'Chapala', ciudad: 'Guadalajara', lat: 20.2970, lng: -103.1930,
+    alias: ['chapala'] },
+  { clave: 'ajijic', etiqueta: 'Ajijic', ciudad: 'Guadalajara', lat: 20.2990, lng: -103.2590,
+    alias: ['ajijic'] },
+  { clave: 'mazamitla', etiqueta: 'Mazamitla', ciudad: 'Guadalajara', lat: 19.9150, lng: -103.0180,
+    alias: ['mazamitla'] },
+  { clave: 'tapalpa', etiqueta: 'Tapalpa', ciudad: 'Guadalajara', lat: 19.9430, lng: -103.7580,
+    alias: ['tapalpa'] },
+  { clave: 'puerto-vallarta', etiqueta: 'Puerto Vallarta', ciudad: 'Guadalajara', lat: 20.6530, lng: -105.2250,
+    alias: ['puerto vallarta', 'vallarta'] },
 ];
 /* Fin de zonas conocidas de GoyGo (v29) */
 
@@ -439,20 +456,21 @@ function coincideCategoriaAsistente(item, categoria) {
 }
 /* Fin de coincideCategoriaAsistente */
 
-/* Inicio de esDemoAsistente */
+/* Inicio de esDemoAsistente (v30) */
+/* Un solo criterio con el motor de itinerarios: demo/ejemplo/
+   plantilla se ve en el mapa marcado, pero JAMÁS se recomienda ni
+   entra a un plan (antes solo perdía puntos y salía primero). */
 export function esDemoAsistente(item) {
-  if (item?.demo === true) return true;
-  const texto = `${item?.route_status || ''} ${item?.id || ''} ${item?.name || ''}`.toLowerCase();
-  return /ejemplo|demo/.test(texto);
+  return esDemoItinerario(item);
 }
-/* Fin de esDemoAsistente */
+/* Fin de esDemoAsistente (v30) */
 
 /* Inicio de poolAsistente */
 /* Todas las colecciones cargadas, marcadas por tipo. */
 function poolAsistente(datos) {
   return [
     ...(datos.eventos || []),
-    ...(datos.lugares || []).map((l) => ({ ...l, _esLugar: true })),
+    ...(datos.lugares || []).map((l) => ({ ...l, _esLugar: true, start_date: '', end_date: '' })),
     ...(datos.bazares || []).map((b) => ({ ...b, _esBazar: true, category: 'bazar' })),
     ...(datos.carreras || []).map((c) => ({ ...c, _esCarrera: true })),
     ...(datos.rutasComida || []).filter((r) => r.active !== false)
@@ -475,9 +493,10 @@ const CATEGORIAS_AIRE_GOYGO = ['park', 'unidad_deportiva', 'monument', 'stadium'
 
 /* Inicio de caeEnRangoGoyGo */
 /* ¿El registro fechado cae en el rango? Lugares permanentes: siempre.
-   Tours/bazares recurrentes: por sus días. Demo: siempre (marcado). */
+   Tours/bazares recurrentes: por sus días. Demo: nunca (v30). */
 function caeEnRangoGoyGo(item, rango, hoy) {
-  if (item._esLugar || esDemoAsistente(item)) return true;
+  if (esDemoAsistente(item)) return false;
+  if (item._esLugar) return true;
   const [desde, hasta] = rango;
   const finReal = hasta === '9999-12-31' ? claveFechaAsistente(sumarDiasGoyGo(hoy, 30)) : hasta;
   if (item._esTour) {
@@ -548,9 +567,10 @@ export function recomendarGoyGo(datos, consulta, opciones = {}) {
       if (excluidos.has(id)) continue;
       const claveNombre = `${normalizarTextoAsistente(item.name || item.title)}|${item._esLugar ? 'lugar' : item.start_date || ''}`;
       if (vistos.has(claveNombre)) continue;
-      const esDemo = esDemoAsistente(item);
-      // Pasados fuera (salvo demo marcado).
-      if (!item._esLugar && !esDemo && item.start_date && item.start_date < hoyClave) continue;
+      // Demos y pasados fuera SIEMPRE (v30): excluir, no penalizar.
+      if (esDemoAsistente(item)) continue;
+      if (!item._esLugar && item.start_date && item.start_date < hoyClave) continue;
+      if (!item._esLugar && item.end_date && item.end_date < hoyClave) continue;
       const enRango = caeEnRangoGoyGo(item, rango, hoy);
       if (!enRango && relajar < 3) continue;
       if (!enRango && item.start_date && item.start_date > claveFechaAsistente(sumarDiasGoyGo(fechaDesdeClaveGoyGo(rango[1] === '9999-12-31' ? hoyClave : rango[1]), 14))) continue;
@@ -602,7 +622,6 @@ export function recomendarGoyGo(datos, consulta, opciones = {}) {
       puntos += Math.min(10, amenidadesVerificadas(item).length * 2);
       if (item.is_sponsored) puntos += 6;
       if (item.image_url) puntos += 3;
-      if (esDemo) puntos -= 15;
       vistos.add(claveNombre);
       candidatos.push({ item, distanciaKm, puntuacion: puntos, enRango });
     }
@@ -656,7 +675,7 @@ export function buscarResultadosAsistente(datos, consulta, opciones = {}) {
 
 /* Inicio de memoria de conversación de GoyGo (v29) */
 export function crearMemoriaGoyGo() {
-  return { consulta: null, mostrados: [], excluidos: [], ultimaRespuesta: null };
+  return { consulta: null, mostrados: [], excluidos: [], ultimaRespuesta: null, viaje: null };
 }
 /* Fin de memoria de conversación de GoyGo (v29) */
 
@@ -668,6 +687,9 @@ function fusionarConsultaGoyGo(anterior, nueva, hoy) {
   if (!anterior) return nueva;
   const q = normalizarTextoAsistente(nueva.textoOriginal);
   const fusion = { ...anterior, textoOriginal: nueva.textoOriginal };
+  // El viaje vive en memoria.viaje; la consulta normal no lo hereda.
+  delete fusion.viaje; delete fusion.dias; delete fusion.preferencias;
+  delete fusion.destino; delete fusion.flexible;
   const campos = ['intencion', 'fecha', 'rango', 'etiquetaFecha', 'categoria', 'zona',
     'con', 'presupuesto', 'ciudad', 'caminar'];
   for (const campo of campos) if (nueva[campo]) fusion[campo] = nueva[campo];
@@ -700,6 +722,671 @@ function fusionarConsultaGoyGo(anterior, nueva, hoy) {
 }
 /* Fin de fusionarConsultaGoyGo */
 
+/* ================= GoyGo creador de viajes (v30) =================
+   Conversación guiada dentro del chat: destino -> cuándo (fechas o
+   flexible de N días) -> preferencias (hasta 3) -> compañía ->
+   presupuesto -> resumen editable -> itinerario real por días con
+   el motor compartido js/itinerario.js (sin demos ni pasados).
+   Todo puro y probable en scripts/probar-goygo.mjs; la interfaz solo
+   pinta chips grandes, el resumen tocable y los días generados. */
+export const PREFERENCIAS_VIAJE_GOYGO = PREFERENCIAS_VIAJE;
+const PASOS_VIAJE_GOYGO = ['destino', 'cuando', 'preferencias', 'con', 'presupuesto'];
+const ETIQUETAS_PASO_VIAJE = { destino: 'Destino', cuando: 'Cuándo', preferencias: 'Preferencias',
+  con: 'Compañía', presupuesto: 'Presupuesto', resumen: 'Resumen', generado: 'Tu itinerario' };
+
+/* Inicio de destinoDesdeZonaGoyGo */
+/* Zona conocida -> destino de viaje con su ciudad real para el
+   motor (Zapopan no es "Guadalajara" al puntuar cercanía/ciudad). */
+function destinoDesdeZonaGoyGo(zona) {
+  if (!zona) return null;
+  const ciudades = { 'zapopan-centro': 'Zapopan', 'tlaquepaque-centro': 'Tlaquepaque',
+    'tonala-centro': 'Tonalá', 'tlajomulco-centro': 'Tlajomulco de Zúñiga',
+    tequila: 'Tequila', chapala: 'Chapala', ajijic: 'Chapala', mazamitla: 'Mazamitla',
+    tapalpa: 'Tapalpa', 'puerto-vallarta': 'Puerto Vallarta' };
+  return { clave: zona.clave, etiqueta: zona.etiqueta, ciudad: ciudades[zona.clave] || 'Guadalajara',
+    lat: zona.lat, lng: zona.lng };
+}
+/* Fin de destinoDesdeZonaGoyGo */
+
+/* Inicio de crearViajeGoyGo */
+/* preferencias null = aún no se pregunta; [] = "de todo un poco". */
+export function crearViajeGoyGo() {
+  return { paso: 'destino', destino: null, inicio: null, fin: null, dias: null,
+    flexible: false, etiquetaFecha: null, preferencias: null, categoriasExtra: [],
+    con: null, presupuesto: null, itinerario: null, editando: null,
+    editandoDesdeGenerado: false };
+}
+/* Fin de crearViajeGoyGo */
+
+/* Inicio de detectarDiasViajeGoyGo */
+/* "escapada de 2 días", "mejor tres días", "una semana", "2 días"
+   como respuesta suelta. No confunde "en 15 días voy" (fecha). */
+function detectarDiasViajeGoyGo(q, permitirSuelto = false) {
+  if (contieneGoyGo(q, ['una semana', '1 semana'])) return 7;
+  const patron = permitirSuelto
+    ? /\b(\d{1,2}|un|una|dos|tres|cuatro|cinco|seis|siete) dias?\b/
+    : /\b(?:de|por|durante|mejor|que sean|seran|a) (\d{1,2}|un|una|dos|tres|cuatro|cinco|seis|siete) dias?\b/;
+  const m = q.match(patron);
+  if (!m || /\ben \d+ dias\b/.test(q.slice(Math.max(0, m.index - 3), m.index + m[0].length))) return null;
+  const n = /^\d+$/.test(m[1]) ? Number(m[1]) : NUMEROS_GOYGO[m[1]];
+  return n >= 1 && n <= 14 ? n : null;
+}
+/* Fin de detectarDiasViajeGoyGo */
+
+/* Inicio de detectarPreferenciasViajeGoyGo */
+/* Palabras coloquiales -> claves de PREFERENCIAS_VIAJE (máx. 3). */
+function detectarPreferenciasViajeGoyGo(q, clavesExactas = false) {
+  const mapa = [
+    ['fotografia', ['fotografia', 'fotos', 'foto']],
+    ['pausado', ['pausado', 'tranquilo', 'relajado', 'sin prisas', 'viaje pausado']],
+    ['comida', ['comida', 'gastronomia', 'comer', 'restaurante', 'tacos', 'birria', 'antojo']],
+    ['aventura', ['aventura', 'naturaleza', 'senderismo', 'aire libre', 'parques', 'parque']],
+    ['popular', ['popular', 'imperdible', 'lo mas visitado', 'famoso']],
+    ['cultura', ['cultura', 'museo', 'museos', 'historia', 'historico', 'monumento', 'galeria', 'arte', 'teatro']],
+    ['gratis', ['gratis', 'gratuito', 'entrada libre']],
+    ['familia', ['familia y ninos', 'con ninos', 'para ninos', 'infantil']],
+    ['musica', ['musica', 'concierto', 'conciertos']],
+    ['noche', ['vida nocturna', 'de noche', 'antro', 'bares']],
+  ];
+  const encontradas = [];
+  for (const [clave, palabras] of mapa) {
+    const busqueda = clavesExactas || q === clave ? [clave, ...palabras] : palabras;
+    if (!contieneGoyGo(q, busqueda)) continue;
+    const posiciones = busqueda.map((p) => q.indexOf(normalizarTextoAsistente(p)))
+      .filter((pos) => pos >= 0);
+    encontradas.push({ clave, posicion: posiciones.length ? Math.min(...posiciones) : 999 });
+  }
+  // En el orden en que la persona las dijo: "cultura y comida".
+  return encontradas.sort((a, b) => a.posicion - b.posicion).map((e) => e.clave).slice(0, 3);
+}
+/* Fin de detectarPreferenciasViajeGoyGo */
+
+/* Inicio de interpretarViajeGoyGo (v30) */
+/* Frase -> intención de viaje y/o ajuste. Ejemplos que entiende:
+   "quiero planear un viaje a Zapopan el próximo fin",
+   "ármame una escapada de 2 días",
+   "crea un viaje a Tlaquepaque con mi familia barato",
+   y ya con viaje: "cambia el día 2", "más barato",
+   "agrega un museo", "mejor 3 días", "en pareja mejor". */
+export function interpretarViajeGoyGo(texto, hoy = new Date()) {
+  const q = normalizarTextoAsistente(texto);
+  const tiene = (...frases) => contieneGoyGo(q, frases);
+  const consulta = interpretarConsulta(texto, hoy);
+  const zona = detectarZonaGoyGo(q);
+  const ordinales = { primer: 1, primero: 1, segundo: 2, tercer: 3, tercero: 3, cuarto: 4, quinto: 5 };
+  const diaMatch = q.match(/\bdia (\d{1,2})\b/) ||
+    q.match(/\b(primer|primero|segundo|tercer|tercero|cuarto|quinto) dia\b/);
+  const diaAjuste = diaMatch
+    ? (/^\d+$/.test(diaMatch[1]) ? Number(diaMatch[1]) : ordinales[diaMatch[1]]) : null;
+  const agrega = tiene('agrega', 'anade', 'suma', 'mete', 'incluye');
+  const preferencias = detectarPreferenciasViajeGoyGo(q, q.startsWith('preferencias') || agrega);
+  let ajuste = null;
+  if (diaAjuste && tiene('cambia', 'regenera', 'otro plan', 'otra cosa', 'reemplaza', 'mueve')) ajuste = 'cambiar-dia';
+  else if (agrega && preferencias.length) ajuste = 'agregar-preferencia';
+  else if (tiene('quita', 'sin museo', 'sin comida') && preferencias.length) ajuste = 'quitar-preferencia';
+  else if (tiene('mas barato', 'algo mas barato', 'mas economico', 'gratis mejor', 'mejor gratis')) ajuste = 'mas-barato';
+  else if (detectarDiasViajeGoyGo(q) && tiene('mejor', 'que sean', 'cambia', 'seran', 'agrega un dia')) ajuste = 'dias';
+  else if (tiene('en pareja mejor', 'mejor en pareja', 'con mi familia mejor', 'mejor en familia',
+    'mejor solo', 'mejor sola', 'con amigos mejor', 'mejor con amigos')) ajuste = 'con';
+  else if (zona && tiene('cambia el destino', 'cambiar destino', 'mejor a', 'mejor en')) ajuste = 'destino';
+  else if (/^(otros|otras|dame otros|otros planes)\b/.test(q)) ajuste = 'otros';
+
+  const esViaje = !!(
+    (tiene('viaje') && tiene('quiero', 'planear', 'crear', 'crea', 'armar', 'arma', 'armame',
+      'hacer', 'organizar', 'flexible', 'viaje a', 'viaje de', 'viaje para', 'viaje en', 'otro viaje')) ||
+    (tiene('escapada', 'escapadita') && tiene('quiero', 'planear', 'crear', 'crea', 'armar',
+      'arma', 'armame', 'flexible', 'escapada a', 'escapada de')) ||
+    (tiene('itinerario') && tiene('quiero', 'crear', 'crea', 'armar', 'arma', 'armame')) ||
+    tiene('quiero viajar', 'planear mi dia', 'crear mi perfect day', 'armar mi perfect day'));
+  const cambiarPaso = tiene('cambiar destino', 'cambia el destino', 'cambiar el destino') ? 'destino'
+    : tiene('cambiar fechas', 'cambiar fecha', 'cambiar cuando', 'cambia la fecha') ? 'cuando'
+    : tiene('cambiar preferencias', 'cambia las preferencias') ? 'preferencias'
+    : tiene('cambiar compania', 'cambia la compania', 'con quien') && tiene('cambiar', 'cambia') ? 'con'
+    : tiene('cambiar presupuesto', 'cambia el presupuesto') ? 'presupuesto' : null;
+  // Rango explícito "del 15 al 17 de enero".
+  let inicio = consulta.rango?.[0] || null;
+  let fin = consulta.rango?.[1] || null;
+  const rangoExplicito = q.match(/\bdel (\d{1,2}) al (\d{1,2}) de (enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)\b/);
+  if (rangoExplicito) {
+    const base = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate());
+    let desde = new Date(base.getFullYear(), MESES_GOYGO.indexOf(rangoExplicito[3]), Number(rangoExplicito[1]));
+    if (desde < base) desde = new Date(base.getFullYear() + 1, desde.getMonth(), desde.getDate());
+    inicio = claveFechaAsistente(desde);
+    fin = claveFechaAsistente(new Date(desde.getFullYear(), desde.getMonth(), Number(rangoExplicito[2])));
+    if (fin < inicio) fin = claveFechaAsistente(sumarDiasGoyGo(fechaDesdeClaveGoyGo(inicio), 1));
+  }
+  return {
+    textoOriginal: String(texto ?? '').trim(), esViaje, ajuste, diaAjuste, cambiarPaso,
+    generar: tiene('generar itinerario', 'genera el itinerario', 'generar', 'armalo', 'armame el plan', 'dale genera'),
+    abrir: tiene('abrir itinerario completo', 'abrir completo', 'ver itinerario completo', 'abrir el itinerario'),
+    cancelar: tiene('cancela el viaje', 'cancelar viaje', 'olvida el viaje', 'ya no quiero el viaje'),
+    destino: destinoDesdeZonaGoyGo(zona),
+    inicio, fin, etiquetaFecha: consulta.etiquetaFecha,
+    dias: detectarDiasViajeGoyGo(q),
+    flexible: tiene('flexible', 'tu elige', 'tu decides', 'cuando sea', 'sin fecha fija'),
+    preferencias, con: tiene('con amigos', 'con mis amigos', 'en grupo') ? 'amigos' : consulta.con,
+    presupuesto: consulta.presupuesto, familia: consulta.familia, gratis: consulta.gratis,
+    categoria: consulta.categoria,
+  };
+}
+/* Fin de interpretarViajeGoyGo (v30) */
+
+/* Inicio de completarFechasViajeGoyGo */
+/* Inicio/fin/días se completan entre sí; flexible sin fecha se
+   propone para el próximo fin de semana (editable en el resumen). */
+function completarFechasViajeGoyGo(viaje, hoy) {
+  const hoyClave = claveFechaAsistente(hoy);
+  if (viaje.inicio && viaje.inicio < hoyClave) {
+    // "Este fin" en domingo no empieza ayer: empieza hoy.
+    if (!viaje.dias && viaje.fin) {
+      viaje.dias = Math.round((fechaDesdeClaveGoyGo(viaje.fin) - fechaDesdeClaveGoyGo(viaje.inicio)) / 86400000) + 1;
+    }
+    viaje.inicio = hoyClave;
+  }
+  if (viaje.inicio && viaje.fin && !viaje.dias) {
+    viaje.dias = Math.round((fechaDesdeClaveGoyGo(viaje.fin) - fechaDesdeClaveGoyGo(viaje.inicio)) / 86400000) + 1;
+  }
+  if (viaje.inicio && viaje.dias) {
+    viaje.fin = claveFechaAsistente(sumarDiasGoyGo(fechaDesdeClaveGoyGo(viaje.inicio), viaje.dias - 1));
+  }
+  if (!viaje.inicio && viaje.flexible) {
+    const base = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate());
+    let sab = sumarDiasGoyGo(base, (6 - base.getDay() + 7) % 7);
+    if (base.getDay() === 0 || base.getDay() === 6) sab = sumarDiasGoyGo(sab, base.getDay() === 0 ? 6 : 7);
+    viaje.inicio = claveFechaAsistente(sab);
+    viaje.dias = viaje.dias || 2;
+    viaje.fin = claveFechaAsistente(sumarDiasGoyGo(sab, viaje.dias - 1));
+    viaje.etiquetaFecha = viaje.etiquetaFecha || 'flexible, desde el próximo fin de semana';
+  }
+  return viaje;
+}
+/* Fin de completarFechasViajeGoyGo */
+
+/* Inicio de aplicarInterpretacionViajeGoyGo */
+function aplicarInterpretacionViajeGoyGo(viaje, interp, hoy) {
+  if (interp.destino) viaje.destino = interp.destino;
+  if (interp.inicio) { viaje.inicio = interp.inicio; viaje.fin = interp.fin || viaje.fin; viaje.etiquetaFecha = interp.etiquetaFecha || viaje.etiquetaFecha; }
+  if (interp.dias) viaje.dias = interp.dias;
+  if (interp.flexible) viaje.flexible = true;
+  if (interp.preferencias?.length && viaje.preferencias === null) viaje.preferencias = interp.preferencias.slice(0, 3);
+  if (interp.con) viaje.con = interp.con;
+  if (interp.presupuesto) viaje.presupuesto = interp.presupuesto;
+  return completarFechasViajeGoyGo(viaje, hoy);
+}
+/* Fin de aplicarInterpretacionViajeGoyGo */
+
+/* Inicio de siguientePasoViajeGoyGo */
+export function siguientePasoViajeGoyGo(viaje) {
+  if (!viaje.destino) return 'destino';
+  if (!viaje.inicio || !viaje.dias) return 'cuando';
+  if (viaje.preferencias === null) return 'preferencias';
+  if (!viaje.con) return 'con';
+  if (!viaje.presupuesto) return 'presupuesto';
+  return 'resumen';
+}
+/* Fin de siguientePasoViajeGoyGo */
+
+/* Inicio de etiquetasViajeGoyGo */
+function etiquetaCuandoViajeGoyGo(viaje) {
+  if (!viaje.inicio) return viaje.dias ? `Flexible · ${viaje.dias} días` : 'Por definir';
+  const dias = viaje.dias || 1;
+  return `${viaje.flexible ? 'Flexible · ' : ''}${etiquetaDiaGoyGo(viaje.inicio)}${dias > 1 ? ` al ${etiquetaDiaGoyGo(viaje.fin)}` : ''} · ${dias} día${dias > 1 ? 's' : ''}`;
+}
+function etiquetaPreferenciasViajeGoyGo(viaje) {
+  if (!viaje.preferencias?.length) return 'De todo un poco';
+  return viaje.preferencias.map((clave) =>
+    PREFERENCIAS_VIAJE.find((p) => p.clave === clave)?.etiqueta || clave).join(', ');
+}
+function etiquetaConViajeGoyGo(con) {
+  return { solo: 'Solo yo', pareja: 'En pareja', familia: 'En familia', amigos: 'Con amigos' }[con] || 'Por definir';
+}
+function etiquetaPresupuestoViajeGoyGo(presupuesto) {
+  return { gratis: 'Gratis', 300: 'Hasta $300 por persona', 700: 'Hasta $700 por persona',
+    1500: 'Hasta $1,500 por persona', 'sin-limite': 'Sin límite' }[presupuesto] || 'Por definir';
+}
+/* Fin de etiquetasViajeGoyGo */
+
+/* Inicio de resumenViajeGoyGo */
+/* Resumen editable: cada línea se toca para cambiar ese dato. */
+export function resumenViajeGoyGo(viaje) {
+  const lineas = [
+    { clave: 'destino', etiqueta: 'Destino', valor: viaje.destino?.etiqueta || 'Por definir' },
+    { clave: 'cuando', etiqueta: 'Cuándo', valor: etiquetaCuandoViajeGoyGo(viaje) },
+    { clave: 'preferencias', etiqueta: 'Preferencias', valor: etiquetaPreferenciasViajeGoyGo(viaje) },
+    { clave: 'con', etiqueta: 'Compañía', valor: etiquetaConViajeGoyGo(viaje.con) },
+    { clave: 'presupuesto', etiqueta: 'Presupuesto', valor: etiquetaPresupuestoViajeGoyGo(viaje.presupuesto) },
+  ];
+  return { lineas, texto: lineas.map((l) => `${l.etiqueta}: ${l.valor}`).join('\n') };
+}
+/* Fin de resumenViajeGoyGo */
+
+/* Inicio de preguntaViajeGoyGo */
+/* Una pregunta a la vez, chips grandes (máx. 6) y texto libre. */
+function preguntaViajeGoyGo(viaje, mensajeExtra = '') {
+  const paso = viaje.paso;
+  const progreso = { actual: Math.min(5, PASOS_VIAJE_GOYGO.indexOf(paso) + 1 || 5), total: 5,
+    etiqueta: ETIQUETAS_PASO_VIAJE[paso] || 'Tu viaje' };
+  const chip = (etiqueta, texto) => ({ etiqueta, texto: texto || etiqueta });
+  let mensaje = ''; let chips = [];
+  if (paso === 'destino') {
+    mensaje = '¡Va, armamos tu viaje! ¿A dónde quieres ir? Toca una zona o escríbeme el lugar.';
+    chips = [chip('Guadalajara', 'a Guadalajara'), chip('Zapopan', 'a Zapopan'),
+      chip('Tlaquepaque', 'a Tlaquepaque'), chip('Chapultepec', 'a Chapultepec'),
+      chip('Tequila', 'a Tequila'), chip('Chapala', 'a Chapala')];
+  } else if (paso === 'cuando' && viaje.dias && !viaje.inicio) {
+    mensaje = `¡Va! ${viaje.dias} días en ${viaje.destino.etiqueta}. ¿Cuándo salimos? Toca una opción o escríbeme la fecha.`;
+    chips = [chip('Este fin de semana'), chip('El próximo fin'), chip('Mañana'),
+      chip('Flexible, tú elige'), chip('En 15 días')];
+  } else if (paso === 'cuando' && viaje.inicio && !viaje.dias) {
+    mensaje = `¡Va! ${viaje.destino.etiqueta} desde el ${etiquetaDiaGoyGo(viaje.inicio)}. ¿Cuántos días te quedas?`;
+    chips = [chip('1 día'), chip('2 días'), chip('3 días'), chip('4 días'), chip('Una semana')];
+  } else if (paso === 'cuando') {
+    mensaje = `¡Va! ${viaje.destino.etiqueta}. ¿Cuándo y cuántos días? Toca una opción o escríbelo como quieras.`;
+    chips = [chip('Este fin de semana'), chip('El próximo fin'), chip('Mañana'),
+      chip('Flexible 2 días'), chip('Flexible 3 días'), chip('Hoy')];
+  } else if (paso === 'preferencias') {
+    mensaje = `¡Va! ${viaje.destino.etiqueta}, ${etiquetaCuandoViajeGoyGo(viaje).toLowerCase()}. ¿Qué te late más? Elige hasta 3.`;
+    chips = [chip('Cultura e historia'), chip('Comida y gastronomía'), chip('Familia y niños'),
+      chip('Música y conciertos'), chip('Aventura'), chip('De todo un poco')];
+  } else if (paso === 'con') {
+    mensaje = '¿Con quién vas?';
+    chips = [chip('Solo yo'), chip('En pareja'), chip('En familia'), chip('Con amigos')];
+  } else if (paso === 'presupuesto') {
+    mensaje = '¿Cuál es tu presupuesto por persona?';
+    chips = [chip('Gratis'), chip('Hasta $300', 'hasta 300 pesos'), chip('Hasta $700', 'hasta 700 pesos'),
+      chip('Hasta $1,500', 'hasta 1500 pesos'), chip('Sin límite')];
+  }
+  return { mensaje: mensajeExtra || mensaje, chips: chips.slice(0, 6), progreso };
+}
+/* Fin de preguntaViajeGoyGo */
+
+/* Inicio de chipsResumenViajeGoyGo */
+function chipsResumenViajeGoyGo() {
+  return [
+    { etiqueta: 'Generar itinerario', texto: 'generar itinerario' },
+    { etiqueta: 'Cambiar destino', texto: 'cambiar destino' },
+    { etiqueta: 'Cambiar fechas', texto: 'cambiar fechas' },
+    { etiqueta: 'Cambiar preferencias', texto: 'cambiar preferencias' },
+    { etiqueta: 'Cambiar compañía', texto: 'cambiar compañía' },
+    { etiqueta: 'Cambiar presupuesto', texto: 'cambiar presupuesto' },
+  ];
+}
+/* Fin de chipsResumenViajeGoyGo */
+
+/* Inicio de chipsGeneradoViajeGoyGo */
+function chipsGeneradoViajeGoyGo(viaje) {
+  const chips = [{ etiqueta: 'Abrir itinerario completo', texto: 'abrir itinerario completo' }];
+  if ((viaje.dias || 1) >= 2) chips.push({ etiqueta: 'Cambia el día 2', texto: 'cambia el día 2' });
+  if (viaje.presupuesto !== 'gratis') chips.push({ etiqueta: 'Más barato', texto: 'más barato' });
+  if (!(viaje.preferencias || []).includes('cultura')) chips.push({ etiqueta: 'Agrega un museo', texto: 'agrega un museo' });
+  if (viaje.dias !== 3) chips.push({ etiqueta: 'Mejor 3 días', texto: 'mejor 3 días' });
+  if (viaje.con !== 'pareja') chips.push({ etiqueta: 'En pareja mejor', texto: 'en pareja mejor' });
+  return chips.slice(0, 6);
+}
+/* Fin de chipsGeneradoViajeGoyGo */
+
+/* Inicio de consultaDesdeViajeGoyGo */
+/* El viaje también alimenta Perfect Day (fecha/zona/compañía/...). */
+function consultaDesdeViajeGoyGo(viaje, base = {}) {
+  const categoriaPorPreferencia = { cultura: 'museum', comida: 'comer', musica: 'conciertos',
+    aventura: 'park', familia: 'park', noche: 'theatre' };
+  return { ...base, intencion: 'planear', fecha: 'rango',
+    rango: viaje.inicio ? [viaje.inicio, viaje.fin || viaje.inicio] : base.rango || null,
+    etiquetaFecha: viaje.etiquetaFecha || (viaje.inicio ? `el ${etiquetaDiaGoyGo(viaje.inicio)}` : base.etiquetaFecha),
+    zona: viaje.destino ? { clave: viaje.destino.clave, etiqueta: viaje.destino.etiqueta,
+      ciudad: viaje.destino.ciudad, lat: viaje.destino.lat, lng: viaje.destino.lng } : base.zona || null,
+    ciudad: viaje.destino?.ciudad || base.ciudad || null,
+    con: viaje.con || base.con || null, familia: viaje.con === 'familia' || !!base.familia,
+    presupuesto: viaje.presupuesto || base.presupuesto || null,
+    gratis: viaje.presupuesto === 'gratis',
+    categoria: categoriaPorPreferencia[viaje.preferencias?.[0]] || base.categoria || null,
+    dias: viaje.dias, preferencias: viaje.preferencias || [], destino: viaje.destino,
+    flexible: viaje.flexible, viaje };
+}
+/* Fin de consultaDesdeViajeGoyGo */
+
+/* Inicio de paramsEscapadaGoyGo */
+/* Parámetros para contextoAsistente.abrirEscapadaGoyGo(params):
+   destino {clave,nombre,etiqueta,ciudad,lat,lng}, inicio/fin ISO,
+   dias, flexible, preferencias[], con, presupuesto,
+   actividadesPorDia, ids del itinerario e itinerario completo. */
+export function paramsEscapadaGoyGo(viaje) {
+  const ids = (viaje.itinerario?.dias || []).flatMap((dia) =>
+    (dia.actividades || []).map((a) => a.item?.id).filter(Boolean));
+  return { origen: 'goygo',
+    destino: viaje.destino ? { clave: viaje.destino.clave, nombre: viaje.destino.etiqueta,
+      etiqueta: viaje.destino.etiqueta, ciudad: viaje.destino.ciudad,
+      lat: viaje.destino.lat, lng: viaje.destino.lng } : null,
+    inicio: viaje.inicio, fin: viaje.fin, dias: viaje.dias, flexible: !!viaje.flexible,
+    preferencias: [...(viaje.preferencias || [])], con: viaje.con,
+    presupuesto: viaje.presupuesto, actividadesPorDia: 3, ids,
+    itinerario: viaje.itinerario || null };
+}
+/* Fin de paramsEscapadaGoyGo */
+
+/* Inicio de generarItinerarioGoyGo */
+/* Itinerario real 2-3 actividades por día, sin demos ni pasados.
+   "Agrega un museo" además prefiere museos cercanos reales. */
+export function generarItinerarioGoyGo(datosCrudos, viaje, hoy = new Date(), excluirIds = []) {
+  const datos = { ...datosCrudos,
+    lugares: (datosCrudos.lugares || []).map((l) => ({ ...l, start_date: '', end_date: '' })) };
+  const destino = viaje.destino || { etiqueta: 'Guadalajara', ciudad: 'Guadalajara', lat: 20.6767, lng: -103.3475 };
+  const hoyClave = claveFechaAsistente(hoy);
+  const idsPreferidos = [];
+  for (const categoria of viaje.categoriasExtra || []) {
+    const cercanos = [...(datos.lugares || []), ...(datos.eventos || [])]
+      .filter((item) => item.category === categoria && !esDemoAsistente(item) &&
+        (!item.start_date || item.start_date >= hoyClave) && coordsAsistente(item))
+      .sort((a, b) => distanciaKmAsistente(destino, coordsAsistente(a)) -
+        distanciaKmAsistente(destino, coordsAsistente(b)));
+    idsPreferidos.push(...cercanos.slice(0, 8).map((item) => String(item.id ?? item.name)));
+  }
+  const itinerario = generarItinerario(datos, {
+    destino: { nombre: destino.etiqueta, clave: destino.clave, ciudad: destino.ciudad,
+      lat: destino.lat, lng: destino.lng },
+    inicio: viaje.inicio, fin: viaje.fin, dias: viaje.dias,
+    preferencias: viaje.preferencias || [], con: viaje.con,
+    presupuesto: viaje.presupuesto, actividadesPorDia: 3, hoy,
+    excluirIds, idsPreferidos,
+  });
+  return deduplicarItinerarioGoyGo(datos, viaje, itinerario, hoy);
+}
+/* Fin de generarItinerarioGoyGo */
+
+/* Inicio de idsPorNombreGoyGo */
+function idsPorNombreGoyGo(datos) {
+  const mapa = new Map();
+  for (const coleccion of [datos.eventos, datos.lugares, datos.bazares, datos.carreras,
+    datos.rutasComida, datos.escapadas, datos.tours, datos.tour]) {
+    for (const item of coleccion || []) {
+      const nombre = normalizarTextoAsistente(item.name || item.title || '');
+      if (!nombre) continue;
+      if (!mapa.has(nombre)) mapa.set(nombre, []);
+      mapa.get(nombre).push(String(item.id ?? item.name));
+    }
+  }
+  return mapa;
+}
+/* Fin de idsPorNombreGoyGo */
+
+/* Inicio de deduplicarItinerarioGoyGo */
+/* La misma exposición en dos fechas no se repite en dos días del
+   viaje: ese día se regenera sin los nombres ya usados. */
+function deduplicarItinerarioGoyGo(datos, viaje, itinerario, hoy) {
+  const idsPorNombre = idsPorNombreGoyGo(datos);
+  const vistos = new Set();
+  itinerario.dias.forEach((dia, indice) => {
+    const nombresDia = dia.actividades.map((a) => normalizarTextoAsistente(a.item.name || a.item.title || ''));
+    if (indice > 0 && nombresDia.some((nombre) => vistos.has(nombre))) {
+      const usados = itinerario.dias.flatMap((d) => d.actividades.map((a) => String(a.item.id ?? a.item.name)));
+      const excluir = [...usados, ...[...vistos].flatMap((nombre) => idsPorNombre.get(nombre) || [])];
+      const nuevo = generarItinerario(datos, {
+        destino: paramsEscapadaGoyGo({ ...viaje, itinerario }).destino, inicio: dia.fecha, dias: 1,
+        preferencias: viaje.preferencias || [], con: viaje.con, presupuesto: viaje.presupuesto,
+        actividadesPorDia: 3, hoy, excluirIds: excluir });
+      const actividades = (nuevo.dias[0]?.actividades || [])
+        .filter((a) => !vistos.has(normalizarTextoAsistente(a.item.name || a.item.title || '')));
+      if (actividades.length >= 2) dia.actividades = actividades;
+      else dia.actividades = dia.actividades.filter((a) =>
+        !vistos.has(normalizarTextoAsistente(a.item.name || a.item.title || '')));
+    }
+    for (const actividad of dia.actividades) {
+      vistos.add(normalizarTextoAsistente(actividad.item.name || actividad.item.title || ''));
+    }
+  });
+  return itinerario;
+}
+/* Fin de deduplicarItinerarioGoyGo */
+
+/* Inicio de mensajeItinerarioGoyGo */
+function mensajeItinerarioGoyGo(viaje, prefijo = '') {
+  const aDestino = viaje.destino.etiqueta.startsWith('el ')
+    ? `al ${viaje.destino.etiqueta.slice(3)}` : `a ${viaje.destino.etiqueta}`;
+  const lineas = [`¡Listo! Tu viaje ${aDestino}: ${viaje.dias} día${viaje.dias > 1 ? 's' : ''}, ${etiquetaConViajeGoyGo(viaje.con).toLowerCase()}, ${etiquetaPresupuestoViajeGoyGo(viaje.presupuesto).toLowerCase()}.`];
+  (viaje.itinerario?.dias || []).forEach((dia, indice) => {
+    lineas.push(`Día ${indice + 1} · ${etiquetaDiaGoyGo(dia.fecha)}`);
+    for (const actividad of dia.actividades || []) {
+      const hora = actividad.horaPublicada || actividad.horaSugerida;
+      lineas.push(`• ${hora ? `${hora} ` : ''}${actividad.item.name || actividad.item.title}${actividad.motivo ? ` — ${actividad.motivo}` : ''}`);
+    }
+  });
+  lineas.push('¿Te late así o lo ajustamos? Puedes decirme «cambia el día 2», «más barato» o «agrega un museo».');
+  return [prefijo, ...lineas].filter(Boolean).join('\n');
+}
+/* Fin de mensajeItinerarioGoyGo */
+
+/* Inicio de respuestaViajeGoyGo (v30) */
+/* Una vuelta del creador de viajes. Devuelve null si la frase no es
+   de viaje (la conversación normal de la v29 sigue intacta). */
+function respuestaViajeGoyGo(datos, texto, memoria, opciones = {}) {
+  const hoy = opciones.hoy || new Date();
+  const interp = interpretarViajeGoyGo(texto, hoy);
+  const q = normalizarTextoAsistente(texto);
+  let viaje = memoria.viaje ? JSON.parse(JSON.stringify(memoria.viaje)) : null;
+  const enCurso = viaje && PASOS_VIAJE_GOYGO.includes(viaje.paso);
+  const esAjuste = !!(interp.ajuste || interp.cambiarPaso || interp.cancelar ||
+    (viaje && (interp.generar || interp.abrir)));
+  if (!interp.esViaje && !enCurso && !(viaje && esAjuste)) return null;
+  // Con itinerario generado, una pregunta normal sigue normal.
+  if (viaje?.paso === 'generado' && !interp.esViaje && !esAjuste) return null;
+
+  const armar = (tipo, mensaje, chips, resultados = []) => {
+    memoria.viaje = viaje;
+    const consulta = consultaDesdeViajeGoyGo(viaje, memoria.consulta || {});
+    memoria.consulta = consulta;
+    return { tipo, mensaje, chips: (chips || []).slice(0, 6), resultados, consulta,
+      viaje, paso: viaje.paso, itinerario: viaje.itinerario || null,
+      progreso: { actual: viaje.paso === 'resumen' || viaje.paso === 'generado' ? 5
+        : Math.min(5, PASOS_VIAJE_GOYGO.indexOf(viaje.paso) + 1 || 5), total: 5,
+        etiqueta: ETIQUETAS_PASO_VIAJE[viaje.paso] || 'Tu viaje' },
+      paramsEscapada: paramsEscapadaGoyGo(viaje),
+      urlPerfectDay: urlPerfectDayAsistente(consulta, resultados) };
+  };
+  const preguntar = (mensajeExtra = '') => {
+    const pregunta = preguntaViajeGoyGo(viaje, mensajeExtra);
+    return armar('viaje-pregunta', pregunta.mensaje, pregunta.chips);
+  };
+  const mostrarResumen = (prefijo = '') => {
+    viaje.paso = 'resumen';
+    return armar('viaje-resumen',
+      `${prefijo ? `${prefijo}\n` : ''}Así va tu viaje. Toca un dato si quieres cambiarlo:\n${resumenViajeGoyGo(viaje).texto}`,
+      chipsResumenViajeGoyGo());
+  };
+  const generar = (prefijo = '', excluirIds = []) => {
+    completarFechasViajeGoyGo(viaje, hoy);
+    viaje.itinerario = generarItinerarioGoyGo(datos, viaje, hoy, excluirIds);
+    viaje.paso = 'generado'; viaje.editando = null; viaje.editandoDesdeGenerado = false;
+    const resultados = viaje.itinerario.dias.flatMap((dia) => dia.actividades.map((a) => ({
+      item: a.item, motivo: a.motivo, distanciaKm: a.distanciaKm, enRango: true })));
+    memoria.mostrados = resultados.map((r) => String(r.item.id ?? r.item.name));
+    return armar('viaje-itinerario', mensajeItinerarioGoyGo(viaje, prefijo),
+      chipsGeneradoViajeGoyGo(viaje), resultados);
+  };
+  const trasEditar = () => {
+    viaje.editando = null;
+    if (siguientePasoViajeGoyGo(viaje) !== 'resumen') {
+      viaje.paso = siguientePasoViajeGoyGo(viaje);
+      viaje.editandoDesdeGenerado = false;
+      return preguntar();
+    }
+    if (viaje.editandoDesdeGenerado) return generar('¡Va! Con ese cambio te lo regenero:');
+    return mostrarResumen('¡Va, actualizado!');
+  };
+
+  if (interp.cancelar && viaje) {
+    memoria.viaje = null;
+    return { tipo: 'viaje-cancelado', mensaje: 'Va, cancelamos ese viaje. Cuéntame qué otro plan traes.',
+      chips: [{ etiqueta: 'Qué hay hoy', texto: 'qué hay hoy' },
+        { etiqueta: 'Crear un viaje', texto: 'quiero planear un viaje' }],
+      resultados: [], consulta: memoria.consulta, viaje: null, paso: null,
+      itinerario: null, paramsEscapada: null, urlPerfectDay: null };
+  }
+
+  // Viaje nuevo (u otro viaje): se crea con lo que la frase ya trae.
+  if (interp.esViaje && (!viaje || tieneOtroViajeGoyGo(q) || viaje.paso === 'generado' || viaje.paso === 'resumen')) {
+    viaje = crearViajeGoyGo();
+    if (tienePlanDiaGoyGo(q)) { viaje.dias = 1; viaje.inicio = claveFechaAsistente(hoy); viaje.fin = viaje.inicio; }
+    aplicarInterpretacionViajeGoyGo(viaje, interp, hoy);
+    viaje.paso = siguientePasoViajeGoyGo(viaje);
+    return viaje.paso === 'resumen' ? mostrarResumen('¡Va! Ya traes casi todo:') : preguntar();
+  }
+  if (!viaje) return null;
+
+  // Tocar un dato del resumen: se pregunta solo ese paso.
+  if (interp.cambiarPaso) {
+    viaje.editando = interp.cambiarPaso;
+    viaje.editandoDesdeGenerado = viaje.paso === 'generado';
+    viaje.paso = interp.cambiarPaso;
+    if (interp.cambiarPaso === 'preferencias') viaje.preferencias = null;
+    if (interp.cambiarPaso === 'cuando') { viaje.inicio = null; viaje.fin = null; viaje.flexible = false; }
+    return preguntar();
+  }
+  if (interp.abrir && viaje.paso !== 'generado' && siguientePasoViajeGoyGo(viaje) === 'resumen') {
+    const generado = generar();
+    return { ...generado, tipo: 'viaje-abrir' };
+  }
+  if (interp.abrir && viaje.paso === 'generado') {
+    const resultados = viaje.itinerario.dias.flatMap((dia) => dia.actividades.map((a) => ({
+      item: a.item, motivo: a.motivo, distanciaKm: a.distanciaKm, enRango: true })));
+    return armar('viaje-abrir', '¡Va! Te abro tu itinerario completo.',
+      chipsGeneradoViajeGoyGo(viaje), resultados);
+  }
+  if (interp.generar && !enCurso) {
+    if (siguientePasoViajeGoyGo(viaje) !== 'resumen') { viaje.paso = siguientePasoViajeGoyGo(viaje); return preguntar(); }
+    return generar();
+  }
+
+  // Ajustes en conversación, con o sin itinerario ya generado.
+  if (interp.ajuste && !enCurso) {
+    const estabaGenerado = viaje.paso === 'generado' && viaje.itinerario;
+    let prefijo = '¡Va! Ajustado.';
+    if (interp.ajuste === 'cambiar-dia') {
+      if (!estabaGenerado && siguientePasoViajeGoyGo(viaje) === 'resumen') generarEnSilencioViajeGoyGo(datos, viaje, hoy);
+      const indice = interp.diaAjuste - 1;
+      if (!viaje.itinerario?.dias?.[indice]) {
+        return armar('viaje-resumen',
+          `Tu viaje es de ${viaje.dias} día${viaje.dias > 1 ? 's' : ''}. ¿Quieres que lo haga de ${interp.diaAjuste} días o generamos así?`,
+          [{ etiqueta: `Mejor ${interp.diaAjuste} días`, texto: `mejor ${interp.diaAjuste} días` },
+           { etiqueta: 'Generar itinerario', texto: 'generar itinerario' }]);
+      }
+      const usados = viaje.itinerario.dias.flatMap((dia) =>
+        dia.actividades.map((a) => String(a.item.id ?? a.item.name)));
+      const nombresOtros = viaje.itinerario.dias.filter((_, i) => i !== indice)
+        .flatMap((dia) => dia.actividades.map((a) => normalizarTextoAsistente(a.item.name || a.item.title || '')));
+      const mapaNombres = idsPorNombreGoyGo(datos);
+      usados.push(...nombresOtros.flatMap((nombre) => mapaNombres.get(nombre) || []));
+      const nuevoDia = generarItinerarioGoyGo(datos,
+        { ...viaje, inicio: viaje.itinerario.dias[indice].fecha,
+          fin: viaje.itinerario.dias[indice].fecha, dias: 1 }, hoy, usados);
+      if (nuevoDia.dias[0]?.actividades?.length) {
+        viaje.itinerario.dias[indice].actividades = nuevoDia.dias[0].actividades;
+      }
+      viaje.paso = 'generado';
+      const resultados = viaje.itinerario.dias.flatMap((dia) => dia.actividades.map((a) => ({
+        item: a.item, motivo: a.motivo, distanciaKm: a.distanciaKm, enRango: true })));
+      return armar('viaje-itinerario',
+        mensajeItinerarioGoyGo(viaje, `¡Va! Día ${interp.diaAjuste} nuevo, los demás quedan igual:`),
+        chipsGeneradoViajeGoyGo(viaje), resultados);
+    }
+    if (interp.ajuste === 'mas-barato') {
+      const orden = ['sin-limite', '1500', '700', '300', 'gratis'];
+      const actual = orden.indexOf(viaje.presupuesto);
+      viaje.presupuesto = orden[Math.min(orden.length - 1, actual < 0 ? 3 : actual + 1)];
+      prefijo = `¡Va! Más barato: ${etiquetaPresupuestoViajeGoyGo(viaje.presupuesto).toLowerCase()}.`;
+    } else if (interp.ajuste === 'agregar-preferencia') {
+      const nuevas = interp.preferencias.filter((p) => !(viaje.preferencias || []).includes(p));
+      viaje.preferencias = [...(viaje.preferencias || []), ...nuevas].slice(-3);
+      if (interp.categoria) viaje.categoriasExtra = [...new Set([...(viaje.categoriasExtra || []), interp.categoria])];
+      prefijo = nuevas.length
+        ? `¡Va! Agrego ${nuevas.map((p) => PREFERENCIAS_VIAJE.find((x) => x.clave === p)?.etiqueta.toLowerCase() || p).join(' y ')} a tus preferencias.`
+        : `¡Va! Agrego ${interp.categoria === 'museum' ? 'un museo' : 'eso'} a tu plan.`;
+    } else if (interp.ajuste === 'quitar-preferencia') {
+      viaje.preferencias = (viaje.preferencias || []).filter((p) => !interp.preferencias.includes(p));
+      prefijo = '¡Va! Lo quito de tus preferencias.';
+    } else if (interp.ajuste === 'dias') {
+      viaje.dias = interp.dias;
+      completarFechasViajeGoyGo(viaje, hoy);
+      prefijo = `¡Va! Lo dejamos en ${viaje.dias} días.`;
+    } else if (interp.ajuste === 'con') {
+      viaje.con = interp.con || viaje.con;
+      prefijo = `¡Va! ${etiquetaConViajeGoyGo(viaje.con)} entonces.`;
+    } else if (interp.ajuste === 'destino') {
+      viaje.destino = interp.destino;
+      prefijo = `¡Va! Mejor ${viaje.destino.etiqueta}.`;
+    } else if (interp.ajuste === 'otros' && estabaGenerado) {
+      const usados = viaje.itinerario.dias.flatMap((dia) =>
+        dia.actividades.map((a) => String(a.item.id ?? a.item.name)));
+      return generar('¡Va! Otras opciones para el mismo viaje:', usados);
+    }
+    return estabaGenerado ? generar(prefijo) : mostrarResumen(prefijo);
+  }
+
+  // Respuesta al paso en curso (chips o texto libre).
+  if (enCurso) {
+    const paso = viaje.paso;
+    const loQueSea = contieneGoyGo(q, ['lo que sea', 'tu elige', 'tu decides', 'de todo un poco', 'sorprendeme']);
+    if (paso === 'destino') {
+      if (!interp.destino) {
+        return preguntar('Vamos con una zona de estas para armarlo bien: toca una o escríbeme otra cercana a Guadalajara, Zapopan o Tlaquepaque.');
+      }
+      viaje.destino = interp.destino;
+      aplicarInterpretacionViajeGoyGo(viaje, { ...interp, destino: null, preferencias: [] }, hoy);
+    } else if (paso === 'cuando') {
+      const diasSueltos = detectarDiasViajeGoyGo(q, true);
+      if (interp.inicio) { viaje.inicio = interp.inicio; viaje.fin = interp.fin; viaje.etiquetaFecha = interp.etiquetaFecha; viaje.flexible = false; }
+      if (diasSueltos) viaje.dias = diasSueltos;
+      if (interp.flexible || loQueSea) { viaje.flexible = true; viaje.dias = viaje.dias || 2; }
+      if (contieneGoyGo(q, ['otra fecha'])) {
+        return preguntar('Escríbeme la fecha como quieras: «el 15 de enero», «del 15 al 17 de enero» o «en 15 días».');
+      }
+      completarFechasViajeGoyGo(viaje, hoy);
+      if (!viaje.inicio || !viaje.dias) return preguntar();
+    } else if (paso === 'preferencias') {
+      if (loQueSea || contieneGoyGo(q, ['seguir', 'ya', 'ninguna'])) viaje.preferencias = [];
+      else if (interp.preferencias.length) viaje.preferencias = interp.preferencias.slice(0, 3);
+      else return preguntar('Elige hasta 3 de estas, o dime «de todo un poco» y seguimos.');
+      if (interp.categoria) viaje.categoriasExtra = [...new Set([...(viaje.categoriasExtra || []), interp.categoria])];
+    } else if (paso === 'con') {
+      viaje.con = interp.con || (loQueSea ? 'solo' : null);
+      if (!viaje.con) return preguntar('¿Solo, en pareja, en familia o con amigos?');
+    } else if (paso === 'presupuesto') {
+      viaje.presupuesto = interp.presupuesto || (loQueSea ? 'sin-limite' : null);
+      if (!viaje.presupuesto) return preguntar('¿Gratis, hasta $300, $700, $1,500 o sin límite por persona?');
+    }
+    if (viaje.editando) return trasEditar();
+    viaje.paso = siguientePasoViajeGoyGo(viaje);
+    return viaje.paso === 'resumen' ? mostrarResumen() : preguntar();
+  }
+
+  // En resumen, cualquier dato suelto actualiza y se queda en resumen.
+  if (viaje.paso === 'resumen') {
+    aplicarInterpretacionViajeGoyGo(viaje, interp, hoy);
+    return mostrarResumen();
+  }
+  return null;
+}
+/* Fin de respuestaViajeGoyGo (v30) */
+
+/* Inicio de tieneOtroViajeGoyGo */
+function tieneOtroViajeGoyGo(q) {
+  return contieneGoyGo(q, ['otro viaje', 'nueva escapada', 'otro plan de viaje']);
+}
+/* Fin de tieneOtroViajeGoyGo */
+
+/* Inicio de tienePlanDiaGoyGo */
+function tienePlanDiaGoyGo(q) {
+  return contieneGoyGo(q, ['planear mi dia', 'perfect day']);
+}
+/* Fin de tienePlanDiaGoyGo */
+
+/* Inicio de generarEnSilencioViajeGoyGo */
+function generarEnSilencioViajeGoyGo(datos, viaje, hoy) {
+  completarFechasViajeGoyGo(viaje, hoy);
+  viaje.itinerario = generarItinerarioGoyGo(datos, viaje, hoy);
+  viaje.paso = 'generado';
+}
+/* Fin de generarEnSilencioViajeGoyGo */
+
 /* Inicio de chipsContextualesGoyGo */
 /* 3-4 chips según el contexto, nunca el muro genérico. */
 function chipsContextualesGoyGo(consulta, hoy) {
@@ -715,7 +1402,7 @@ function chipsContextualesGoyGo(consulta, hoy) {
   if (consulta.zona || consulta.cerca) agregar('Más cerca', 'más cerca');
   if (!consulta.familia) agregar('Con niños', 'con niños mejor');
   agregar('Otros planes', 'otros');
-  agregar('Armar mi Perfect Day', 'ármame el plan');
+  agregar('Crear un viaje', 'quiero planear un viaje');
   return chips.slice(0, 4);
 }
 /* Fin de chipsContextualesGoyGo */
@@ -748,17 +1435,22 @@ export function responderGoyGo(datos, texto, memoria = crearMemoriaGoyGo(), opci
     mostrados: [...(memoria?.mostrados || [])],
     excluidos: [...(memoria?.excluidos || [])],
     ultimaRespuesta: memoria?.ultimaRespuesta || null,
+    viaje: memoria?.viaje ? JSON.parse(JSON.stringify(memoria.viaje)) : null,
   };
-  const responder = (tipo, mensaje, resultados = [], chips = [], consulta = memoriaNueva.consulta) => {
+  const responder = (tipo, mensaje, resultados = [], chips = [], consulta = memoriaNueva.consulta, extra = {}) => {
     memoriaNueva.ultimaRespuesta = { tipo, mensaje, resultados };
-    return { tipo, mensaje, resultados, chips, consulta, memoria: memoriaNueva };
+    return { tipo, mensaje, resultados, chips, consulta, memoria: memoriaNueva,
+      viaje: memoriaNueva.viaje, paso: memoriaNueva.viaje?.paso || null,
+      itinerario: memoriaNueva.viaje?.itinerario || null,
+      paramsEscapada: memoriaNueva.viaje ? paramsEscapadaGoyGo(memoriaNueva.viaje) : null,
+      urlPerfectDay: consulta ? urlPerfectDayAsistente(consulta, resultados) : null, ...extra };
   };
   if (nueva.social === 'saludo') {
     return responder('saludo', '¡Hola! Soy GoyGo 👋 Cuéntame qué plan traes: ¿cuándo sales, por dónde te quedas y con quién vas?',
       [], [{ etiqueta: 'Qué hay hoy', texto: 'qué hay hoy' },
            { etiqueta: 'Este fin de semana', texto: 'este fin de semana qué me recomiendas' },
            { etiqueta: 'Cerca de mí', texto: 'qué hay cerca de mí' },
-           { etiqueta: 'Planear mi Perfect Day', texto: 'quiero planear mi día' }]);
+           { etiqueta: 'Crear un viaje', texto: 'quiero planear un viaje' }]);
   }
   if (nueva.social === 'gracias') {
     return responder('gracias', '¡De nada! Si quieres, te armo el plan completo con lo que te latió.',
@@ -774,10 +1466,24 @@ export function responderGoyGo(datos, texto, memoria = crearMemoriaGoyGo(), opci
            { etiqueta: 'Este fin de semana', texto: 'este fin de semana qué me recomiendas' }]);
   }
   if (nueva.social === 'ayuda') {
-    return responder('ayuda', 'Cuéntame como a un amigo: «el sábado voy con mi pareja por Chapultepec», «algo gratis con niños mañana» o «me quedo en el centro de Zapopan el próximo fin». Yo te dejo opciones cercanas y, si quieres, te armo tu Perfect Day.',
+    return responder('ayuda', 'Cuéntame como a un amigo: «el sábado voy con mi pareja por Chapultepec», «algo gratis con niños mañana», «me quedo en el centro de Zapopan el próximo fin» o «quiero planear un viaje a Zapopan». Te dejo opciones cercanas, te armo tu Perfect Day o te creo el viaje paso a paso.',
       [], [{ etiqueta: 'Qué hay hoy', texto: 'qué hay hoy' },
            { etiqueta: 'Algo gratis', texto: 'algo gratis hoy' },
-           { etiqueta: 'Con niños', texto: 'planes con niños este fin de semana' }]);
+           { etiqueta: 'Con niños', texto: 'planes con niños este fin de semana' },
+           { etiqueta: 'Crear un viaje', texto: 'quiero planear un viaje' }]);
+  }
+  // Creador de viajes v30: frases de viaje, pasos guiados y ajustes.
+  const respuestaViaje = respuestaViajeGoyGo(datos, texto, memoriaNueva, { hoy });
+  if (respuestaViaje) {
+    memoriaNueva.viaje = respuestaViaje.viaje;
+    if (respuestaViaje.consulta) memoriaNueva.consulta = respuestaViaje.consulta;
+    return responder(respuestaViaje.tipo, respuestaViaje.mensaje,
+      respuestaViaje.resultados || [], respuestaViaje.chips || [],
+      respuestaViaje.consulta || memoriaNueva.consulta,
+      { viaje: respuestaViaje.viaje, paso: respuestaViaje.paso,
+        itinerario: respuestaViaje.itinerario, progreso: respuestaViaje.progreso || null,
+        paramsEscapada: respuestaViaje.paramsEscapada,
+        urlPerfectDay: respuestaViaje.urlPerfectDay });
   }
   if (nueva.seguimiento === 'perfectday' && memoriaNueva.consulta) {
     return responder('perfectday', '¡Va! Te llevo esto a tu Perfect Day ya con tu fecha, tu zona y lo que te latió.',
@@ -813,30 +1519,44 @@ export function responderGoyGo(datos, texto, memoria = crearMemoriaGoyGo(), opci
 }
 /* Fin de responderGoyGo (v29) */
 
-/* Inicio de urlPerfectDayAsistente */
+/* Inicio de urlPerfectDayAsistente (v30) */
 /* Enlace relativo a perfectday/ prellenado con fecha real (ISO),
    zona con coordenadas, interés, compañía, presupuesto, amenidades
-   e ids mostrados. Rutas relativas: Laragon, GitHub y Vercel. */
+   e ids mostrados. v30 suma el viaje: dias, preferencias, destino y
+   flexible. Rutas relativas: Laragon, GitHub y Vercel. */
 export function urlPerfectDayAsistente(consulta, resultados, base = 'perfectday/') {
+  const viaje = consulta?.viaje || null;
   const params = new URLSearchParams();
-  params.set('desde', 'asistente');
-  if (consulta?.rango?.[0]) params.set('fecha', consulta.rango[0]);
+  params.set('desde', viaje ? 'goygo-viaje' : 'asistente');
+  if (viaje?.inicio || consulta?.rango?.[0]) params.set('fecha', viaje?.inicio || consulta.rango[0]);
   else if (consulta?.fecha) params.set('fecha', consulta.fecha);
-  if (consulta?.rango?.[1] && consulta.rango[1] !== consulta.rango[0]) params.set('hasta', consulta.rango[1]);
+  const hasta = viaje?.fin || consulta?.rango?.[1];
+  if (hasta && hasta !== params.get('fecha')) params.set('hasta', hasta);
+  const dias = viaje?.dias || consulta?.dias;
+  if (dias) params.set('dias', String(dias));
+  const preferencias = viaje?.preferencias || consulta?.preferencias;
+  if (preferencias?.length) params.set('preferencias', preferencias.join(','));
+  const destino = viaje?.destino || consulta?.destino;
+  if (destino) params.set('destino', destino.clave || destino.etiqueta);
+  if (viaje?.flexible || consulta?.flexible) params.set('flexible', '1');
   if (consulta?.categoria) params.set('interes', consulta.categoria);
   if (consulta?.con) params.set('con', consulta.con);
   else if (consulta?.familia) params.set('con', 'familia');
   if (consulta?.presupuesto) params.set('presupuesto', consulta.presupuesto);
   else if (consulta?.gratis) params.set('presupuesto', 'gratis');
-  if (consulta?.ciudad) params.set('ciudad', consulta.ciudad);
-  if (consulta?.zona) {
-    params.set('zona', consulta.zona.etiqueta);
-    params.set('lat', String(consulta.zona.lat));
-    params.set('lng', String(consulta.zona.lng));
+  if (consulta?.ciudad || destino?.ciudad) params.set('ciudad', consulta?.ciudad || destino.ciudad);
+  const zonaUrl = consulta?.zona || destino;
+  if (zonaUrl) {
+    params.set('zona', zonaUrl.etiqueta);
+    params.set('lat', String(zonaUrl.lat));
+    params.set('lng', String(zonaUrl.lng));
   }
   if (consulta?.cerca) params.set('cerca', '1');
   if (consulta?.amenidades?.length) params.set('amenidades', consulta.amenidades.join(','));
-  const ids = (resultados || []).map((r) => r.item?.id).filter(Boolean).slice(0, 8);
+  const idsViaje = (viaje?.itinerario?.dias || []).flatMap((dia) =>
+    (dia.actividades || []).map((a) => a.item?.id).filter(Boolean));
+  const ids = [...(resultados || []).map((r) => r.item?.id).filter(Boolean), ...idsViaje]
+    .filter((id, indice, todos) => todos.indexOf(id) === indice).slice(0, 8);
   if (ids.length) params.set('ids', ids.join(','));
   return `${base}?${params.toString()}`;
 }
@@ -845,7 +1565,6 @@ export function urlPerfectDayAsistente(consulta, resultados, base = 'perfectday/
 /* ---------- Interfaz: burbuja + panel conversacional ---------- */
 let contextoAsistente = null;
 let asistenteIniciado = false;
-let planEnCurso = null;
 let memoriaConversacion = crearMemoriaGoyGo();
 let ultimaConsultaGoyGo = null;
 let ultimosResultadosGoyGo = [];
@@ -909,15 +1628,15 @@ function mensajeUsuarioAsistente(texto) {
 /* Fin de mensajeUsuarioAsistente */
 
 /* Inicio de botonesAsistente */
-function botonesAsistente(botones) {
+function botonesAsistente(botones, claseExtra = '') {
   const { mensajes } = elementosAsistente();
   if (!mensajes || !botones.length) return;
   const fila = document.createElement('div');
-  fila.className = 'asistente-chips';
+  fila.className = 'asistente-chips' + (claseExtra ? ` ${claseExtra}` : '');
   for (const boton of botones) {
     const el = document.createElement('button');
     el.type = 'button';
-    el.className = 'asistente-chip' + (boton.destacado ? ' destacado' : '');
+    el.className = 'asistente-chip' + (boton.destacado ? ' destacado' : '') + (boton.clase ? ` ${boton.clase}` : '');
     el.innerHTML = `${boton.icono ? `<span class="ms" aria-hidden="true">${escaparHtmlAsistente(boton.icono)}</span>` : ''}${escaparHtmlAsistente(boton.etiqueta)}`;
     el.addEventListener('click', () => boton.accion());
     fila.appendChild(el);
@@ -929,93 +1648,198 @@ function botonesAsistente(botones) {
 
 /* Inicio de chipsDeRespuestaGoyGo */
 /* Chips contextuales de la respuesta: cada uno sigue la conversación. */
-function chipsDeRespuestaGoyGo(chips) {
+function chipsDeRespuestaGoyGo(chips, esViaje = false) {
   botonesAsistente((chips || []).map((chip) => ({
     etiqueta: chip.etiqueta,
-    destacado: chip.texto === 'ármame el plan',
+    destacado: ['ármame el plan', 'generar itinerario', 'abrir itinerario completo',
+      'quiero planear un viaje'].includes(chip.texto),
     accion: () => { mensajeUsuarioAsistente(chip.etiqueta); responderConsultaAsistente(chip.texto); },
-  })));
+  })), esViaje ? 'asistente-chips-viaje' : '');
 }
 /* Fin de chipsDeRespuestaGoyGo */
 
-/* Inicio de flujoPlanearAsistente */
-/* Planear = una pregunta a la vez; al final entra a la misma
-   conversación (memoria + recomendaciones + Perfect Day). */
+/* Inicio de flujoPlanearAsistente (v30) */
+/* Crear un viaje = conversación guiada de responderGoyGo: destino,
+   cuándo, preferencias, compañía, presupuesto, resumen editable e
+   itinerario. Chips grandes o texto libre, lo que la persona quiera. */
 function flujoPlanearAsistente() {
-  mensajeUsuarioAsistente('Planear un viaje');
-  planEnCurso = { fecha: null, con: null, presupuesto: null };
-  mensajeBotAsistente('¡Va! ¿Cuándo quieres salir?');
-  const interes = (nombre, texto) => ({
-    etiqueta: nombre,
-    accion: () => {
-      mensajeUsuarioAsistente(nombre);
-      const hoy = new Date();
-      const consulta = interpretarConsulta(texto, hoy);
-      if (planEnCurso?.fecha) {
-        const fecha = detectarFechaGoyGo(planEnCurso.fecha, hoy);
-        if (fecha) { consulta.fecha = fecha.codigo; consulta.rango = fecha.rango; consulta.etiquetaFecha = fecha.etiqueta; }
-      }
-      consulta.con = planEnCurso?.con || consulta.con;
-      consulta.presupuesto = planEnCurso?.presupuesto || consulta.presupuesto;
-      if (consulta.presupuesto === 'gratis') consulta.gratis = true;
-      if (consulta.con === 'familia') consulta.familia = true;
-      consulta.intencion = 'planear';
-      planEnCurso = null;
-      memoriaConversacion.consulta = consulta;
-      memoriaConversacion.excluidos = [];
-      mostrarResultadosAsistente(consulta);
-    },
-  });
-  const preguntarInteres = () => {
-    mensajeBotAsistente('¿Qué te late más?');
-    botonesAsistente([
-      interes('Conciertos', 'conciertos'),
-      interes('Museos', 'museos'),
-      interes('Bazares', 'bazares'),
-      interes('Comer', 'comer'),
-      interes('Parques', 'parques'),
-      interes('De todo un poco', 'qué me recomiendas'),
-    ]);
-  };
-  const presupuesto = (etiqueta, valor) => ({
-    etiqueta,
-    accion: () => { mensajeUsuarioAsistente(etiqueta); planEnCurso.presupuesto = valor; preguntarInteres(); },
-  });
-  const preguntarPresupuesto = () => {
-    mensajeBotAsistente('¿Cuál es tu presupuesto por persona?');
-    botonesAsistente([
-      presupuesto('Gratis', 'gratis'),
-      presupuesto('Económico · hasta $300', '300'),
-      presupuesto('Moderado · hasta $700', '700'),
-      presupuesto('Premium · hasta $1,500', '1500'),
-      presupuesto('Sin límite', 'sin-limite'),
-    ]);
-  };
-  const conQuien = (etiqueta, valor) => ({
-    etiqueta,
-    accion: () => { mensajeUsuarioAsistente(etiqueta); planEnCurso.con = valor; preguntarPresupuesto(); },
-  });
-  const cuando = (etiqueta, fecha) => ({
-    etiqueta,
-    accion: () => {
-      mensajeUsuarioAsistente(etiqueta);
-      planEnCurso.fecha = fecha;
-      mensajeBotAsistente('¿Con quién vas?');
-      botonesAsistente([
-        conQuien('Solo yo', 'solo'),
-        conQuien('En pareja', 'pareja'),
-        conQuien('En familia', 'familia'),
-      ]);
-    },
-  });
-  botonesAsistente([
-    cuando('Hoy', 'hoy'),
-    cuando('Mañana', 'mañana'),
-    cuando('Fin de semana', 'este fin de semana'),
-    cuando('Próximos 7 días', 'próximos días'),
-  ]);
+  mensajeUsuarioAsistente('Crear un viaje');
+  responderConsultaAsistente('quiero planear un viaje');
 }
-/* Fin de flujoPlanearAsistente */
+/* Fin de flujoPlanearAsistente (v30) */
+
+/* Inicio de mensajeBotTextoGoyGo */
+/* Mensaje del bot con saltos de línea (resumen e itinerario). */
+function mensajeBotTextoGoyGo(texto) {
+  return mensajeBotAsistente(escaparHtmlAsistente(texto).replace(/\n/g, '<br>'));
+}
+/* Fin de mensajeBotTextoGoyGo */
+
+/* Inicio de progresoViajeGoyGo */
+function progresoViajeGoyGo(respuesta) {
+  const { mensajes } = elementosAsistente();
+  if (!mensajes || !respuesta.progreso) return;
+  const el = document.createElement('div');
+  el.className = 'asistente-viaje-progreso';
+  const porcentaje = Math.round(respuesta.progreso.actual / respuesta.progreso.total * 100);
+  el.innerHTML = `<span>Paso ${respuesta.progreso.actual} de ${respuesta.progreso.total} · ${escaparHtmlAsistente(respuesta.progreso.etiqueta)}</span>
+    <span class="asistente-viaje-barra"><i style="width:${porcentaje}%"></i></span>`;
+  mensajes.appendChild(el);
+  desplazarMensajesAsistente();
+}
+/* Fin de progresoViajeGoyGo */
+
+/* Inicio de selectorPreferenciasViajeGoyGo */
+/* Hasta 3 preferencias tocables con icono; Continuar manda la
+   selección a la misma conversación (también vale escribirlas). */
+function selectorPreferenciasViajeGoyGo(respuesta) {
+  const { mensajes } = elementosAsistente();
+  if (!mensajes) return;
+  const seleccionadas = new Set(respuesta.viaje?.preferencias || []);
+  const caja = document.createElement('div');
+  caja.className = 'asistente-viaje-preferencias';
+  const contador = document.createElement('small');
+  contador.className = 'asistente-viaje-contador';
+  const pintarContador = () => {
+    contador.textContent = seleccionadas.size
+      ? `${seleccionadas.size} de 3 elegidas` : 'Elige hasta 3, o sigue con de todo un poco';
+  };
+  for (const pref of PREFERENCIAS_VIAJE) {
+    const boton = document.createElement('button');
+    boton.type = 'button';
+    boton.className = 'asistente-chip asistente-chip-preferencia' +
+      (seleccionadas.has(pref.clave) ? ' seleccionada' : '');
+    boton.setAttribute('aria-pressed', seleccionadas.has(pref.clave) ? 'true' : 'false');
+    boton.innerHTML = `<span class="ms" aria-hidden="true">${escaparHtmlAsistente(pref.icono)}</span>${escaparHtmlAsistente(pref.etiqueta)}`;
+    boton.addEventListener('click', () => {
+      if (seleccionadas.has(pref.clave)) seleccionadas.delete(pref.clave);
+      else if (seleccionadas.size < 3) seleccionadas.add(pref.clave);
+      else return;
+      boton.classList.toggle('seleccionada', seleccionadas.has(pref.clave));
+      boton.setAttribute('aria-pressed', seleccionadas.has(pref.clave) ? 'true' : 'false');
+      pintarContador();
+    });
+    caja.appendChild(boton);
+  }
+  pintarContador();
+  mensajes.appendChild(caja);
+  mensajes.appendChild(contador);
+  botonesAsistente([{
+    etiqueta: 'Continuar', icono: 'arrow_forward', destacado: true,
+    accion: () => {
+      const claves = [...seleccionadas];
+      mensajeUsuarioAsistente(claves.length
+        ? claves.map((clave) => PREFERENCIAS_VIAJE.find((p) => p.clave === clave)?.etiqueta || clave).join(', ')
+        : 'De todo un poco');
+      responderConsultaAsistente(claves.length ? `preferencias ${claves.join(' ')}` : 'de todo un poco');
+    },
+  }], 'asistente-chips-viaje');
+  desplazarMensajesAsistente();
+}
+/* Fin de selectorPreferenciasViajeGoyGo */
+
+/* Inicio de resumenEditableViajeGoyGo */
+/* Cada dato del resumen es un botón: tocarlo cambia solo ese dato.
+   Abajo, Generar itinerario y el Perfect Day de siempre. */
+function resumenEditableViajeGoyGo(respuesta) {
+  const { mensajes } = elementosAsistente();
+  if (!mensajes || !respuesta.viaje) return;
+  const tarjeta = document.createElement('div');
+  tarjeta.className = 'asistente-viaje-resumen';
+  for (const linea of resumenViajeGoyGo(respuesta.viaje).lineas) {
+    const fila = document.createElement('button');
+    fila.type = 'button';
+    fila.className = 'asistente-viaje-fila';
+    fila.innerHTML = `<span class="asistente-viaje-fila-etiqueta">${escaparHtmlAsistente(linea.etiqueta)}</span>
+      <span class="asistente-viaje-fila-valor">${escaparHtmlAsistente(linea.valor)}</span>
+      <span class="ms" aria-hidden="true">edit</span>`;
+    fila.addEventListener('click', () => {
+      mensajeUsuarioAsistente(`Cambiar ${linea.etiqueta.toLowerCase()}`);
+      responderConsultaAsistente(`cambiar ${linea.clave === 'cuando' ? 'fechas' : linea.clave}`);
+    });
+    tarjeta.appendChild(fila);
+  }
+  mensajes.appendChild(tarjeta);
+  botonesAsistente([{
+    etiqueta: 'Generar itinerario', icono: 'route', destacado: true,
+    accion: () => { mensajeUsuarioAsistente('Generar itinerario'); responderConsultaAsistente('generar itinerario'); },
+  }], 'asistente-chips-viaje');
+  botonPerfectDayGoyGo(respuesta.consulta, respuesta.resultados || []);
+  desplazarMensajesAsistente();
+}
+/* Fin de resumenEditableViajeGoyGo */
+
+/* Inicio de itinerarioEnChatGoyGo */
+/* Resumen del itinerario por días en el chat: 2-3 actividades
+   reales por día, tocables, con hora publicada o sugerida. */
+function itinerarioEnChatGoyGo(respuesta) {
+  const { mensajes } = elementosAsistente();
+  if (!mensajes || !respuesta.itinerario) return;
+  const caja = document.createElement('div');
+  caja.className = 'asistente-viaje-itinerario';
+  respuesta.itinerario.dias.forEach((dia, indice) => {
+    const bloque = document.createElement('div');
+    bloque.className = 'asistente-viaje-dia';
+    bloque.innerHTML = `<b>Día ${indice + 1} · ${escaparHtmlAsistente(etiquetaDiaGoyGo(dia.fecha))}</b>`;
+    for (const actividad of dia.actividades || []) {
+      const fila = document.createElement('button');
+      fila.type = 'button';
+      fila.className = 'asistente-viaje-actividad';
+      const hora = actividad.horaPublicada
+        ? actividad.horaPublicada : `${actividad.horaSugerida} sugerida`;
+      const precio = actividad.precio === 0 ? 'Gratis'
+        : actividad.precio ? `$${actividad.precio} MXN` : '';
+      fila.innerHTML = `<span class="asistente-viaje-hora">${escaparHtmlAsistente(hora)}</span>
+        <span class="asistente-viaje-actividad-texto"><b>${escaparHtmlAsistente(actividad.item.name || actividad.item.title || '')}</b>
+        <small>${escaparHtmlAsistente([actividad.motivo, precio].filter(Boolean).join(' · '))}</small></span>
+        <span class="ms" aria-hidden="true">chevron_right</span>`;
+      fila.addEventListener('click', () => {
+        cerrarAsistente();
+        contextoAsistente?.abrirItem?.(actividad.item);
+      });
+      bloque.appendChild(fila);
+    }
+    caja.appendChild(bloque);
+  });
+  mensajes.appendChild(caja);
+  botonAbrirItinerarioGoyGo(respuesta);
+  botonPerfectDayGoyGo(respuesta.consulta, respuesta.resultados || []);
+  desplazarMensajesAsistente();
+}
+/* Fin de itinerarioEnChatGoyGo */
+
+/* Inicio de botonAbrirItinerarioGoyGo */
+/* Abrir completo: si la app ofrece abrirEscapadaGoyGo se le pasan
+   los params del viaje; si no, enlace a perfectday/ prellenado con
+   dias/preferencias/destino (urlPerfectDayAsistente v30). */
+function botonAbrirItinerarioGoyGo(respuesta) {
+  const { mensajes } = elementosAsistente();
+  if (!mensajes) return;
+  const acciones = document.createElement('div');
+  acciones.className = 'asistente-acciones';
+  if (typeof contextoAsistente?.abrirEscapadaGoyGo === 'function') {
+    const boton = document.createElement('button');
+    boton.type = 'button';
+    boton.className = 'asistente-plan-btn';
+    boton.innerHTML = '<span class="ms" aria-hidden="true">luggage</span>Abrir itinerario completo';
+    boton.addEventListener('click', () => {
+      cerrarAsistente();
+      contextoAsistente.abrirEscapadaGoyGo(respuesta.paramsEscapada || paramsEscapadaGoyGo(respuesta.viaje));
+    });
+    acciones.appendChild(boton);
+  } else {
+    const enlace = document.createElement('a');
+    enlace.className = 'asistente-plan-btn';
+    enlace.href = urlPerfectDayAsistente(respuesta.consulta, respuesta.resultados || [],
+      contextoAsistente?.basePerfectDay || 'perfectday/');
+    enlace.innerHTML = '<span class="ms" aria-hidden="true">luggage</span>Abrir itinerario completo';
+    acciones.appendChild(enlace);
+  }
+  mensajes.appendChild(acciones);
+  desplazarMensajesAsistente();
+}
+/* Fin de botonAbrirItinerarioGoyGo */
+
 
 /* Inicio de tarjetaResultadoAsistente */
 function tarjetaResultadoAsistente(resultado) {
@@ -1102,14 +1926,54 @@ function mostrarResultadosAsistente(consulta) {
 }
 /* Fin de mostrarResultadosAsistente */
 
-/* Inicio de responderConsultaAsistente (v29) */
+/* Inicio de responderConsultaAsistente (v30) */
 /* Toda frase entra a la conversación con memoria: nada de fallback
-   genérico ni muro de chips. */
+   genérico ni muro de chips. v30 pinta el viaje guiado: progreso,
+   preferencias tocables, resumen editable e itinerario por días. */
 function responderConsultaAsistente(texto) {
   const datos = contextoAsistente?.obtenerDatos?.() || {};
   const ubicacion = contextoAsistente?.obtenerUbicacion?.() || null;
   const respuesta = responderGoyGo(datos, texto, memoriaConversacion, { ubicacion });
   memoriaConversacion = respuesta.memoria;
+  if (respuesta.tipo?.startsWith('viaje-')) {
+    if (respuesta.tipo === 'viaje-abrir') {
+      mensajeBotTextoGoyGo(respuesta.mensaje);
+      if (typeof contextoAsistente?.abrirEscapadaGoyGo === 'function') {
+        cerrarAsistente();
+        contextoAsistente.abrirEscapadaGoyGo(respuesta.paramsEscapada);
+      } else {
+        botonAbrirItinerarioGoyGo(respuesta);
+        botonPerfectDayGoyGo(respuesta.consulta, respuesta.resultados || []);
+        chipsDeRespuestaGoyGo(respuesta.chips, true);
+      }
+      return;
+    }
+    progresoViajeGoyGo(respuesta);
+    mensajeBotTextoGoyGo(respuesta.tipo === 'viaje-itinerario'
+      ? respuesta.mensaje.split('\n').filter((linea) => !linea.startsWith('•') &&
+          !linea.startsWith('Día ')).join('\n')
+      : respuesta.tipo === 'viaje-resumen'
+        ? respuesta.mensaje.split('\n').filter((linea) =>
+            !/^(Destino|Cuándo|Preferencias|Compañía|Presupuesto):/.test(linea)).join('\n')
+        : respuesta.mensaje);
+    if (respuesta.tipo === 'viaje-pregunta' && respuesta.paso === 'preferencias') {
+      selectorPreferenciasViajeGoyGo(respuesta);
+      return;
+    }
+    if (respuesta.tipo === 'viaje-resumen') {
+      resumenEditableViajeGoyGo(respuesta);
+      return;
+    }
+    if (respuesta.tipo === 'viaje-itinerario') {
+      ultimaConsultaGoyGo = respuesta.consulta;
+      ultimosResultadosGoyGo = respuesta.resultados;
+      itinerarioEnChatGoyGo(respuesta);
+      chipsDeRespuestaGoyGo(respuesta.chips, true);
+      return;
+    }
+    chipsDeRespuestaGoyGo(respuesta.chips, true);
+    return;
+  }
   if (respuesta.tipo === 'ubicacion') {
     mensajeBotAsistente(escaparHtmlAsistente(respuesta.mensaje));
     cerrarAsistente();
@@ -1135,7 +1999,7 @@ function responderConsultaAsistente(texto) {
   }
   chipsDeRespuestaGoyGo(respuesta.chips);
 }
-/* Fin de responderConsultaAsistente (v29) */
+/* Fin de responderConsultaAsistente (v30) */
 
 /* Inicio de abrirAsistente */
 export function abrirAsistente() {
@@ -1151,7 +2015,7 @@ export function abrirAsistente() {
       { etiqueta: 'Qué hay hoy', icono: 'explore', destacado: true, accion: () => { mensajeUsuarioAsistente('Qué hay hoy'); responderConsultaAsistente('qué hay hoy'); } },
       { etiqueta: 'Este fin de semana', accion: () => { mensajeUsuarioAsistente('Este fin de semana'); responderConsultaAsistente('este fin de semana qué me recomiendas'); } },
       { etiqueta: 'Cerca de mí', accion: () => { mensajeUsuarioAsistente('Cerca de mí'); responderConsultaAsistente('qué hay cerca de mí'); } },
-      { etiqueta: 'Planear un viaje', icono: 'favorite', accion: () => flujoPlanearAsistente() },
+      { etiqueta: 'Crear un viaje', icono: 'luggage', accion: () => flujoPlanearAsistente() },
     ]);
   }
   desplazarMensajesAsistente();

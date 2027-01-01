@@ -190,9 +190,11 @@ export function to2dtodayStyle(base, temaFestivo = null) {
       case "boundary_3": paint(l, { "line-color": "#2A8C7C" }); break;
       /* Nombres de calles: negro sobre halo crema, visibles desde zoom 12. */
       case "highway-name-major": case "highway-name-minor": case "highway-name-path":
-        l.minzoom = 12;
+        // v30: nombres de calle con fundido por zoom, sin aparecer de golpe.
+        l.minzoom = 11.5;
         layout(l, { "text-font": ["Noto Sans Bold"], "text-size": 13.5 });
-        paint(l, { "text-color": "#18181B", "text-halo-color": "#FDFBF7", "text-halo-width": 1.5 });
+        paint(l, { "text-color": "#18181B", "text-halo-color": "#FDFBF7", "text-halo-width": 1.5,
+          "text-opacity": ["interpolate", ["linear"], ["zoom"], 11.5, 0, 13, 1] });
         break;
       case "label_city": case "label_city_capital":
         layout(l, { "text-font": ["Noto Sans Bold"] });
@@ -203,7 +205,8 @@ export function to2dtodayStyle(base, temaFestivo = null) {
         paint(l, { "text-color": "#1D6A5E", "text-halo-color": "#FDFBF7", "text-halo-width": 1.5 });
         break;
       case "label_town": case "label_village":
-        paint(l, { "text-color": "#52525B", "text-halo-color": "#FDFBF7" });
+        paint(l, { "text-color": "#52525B", "text-halo-color": "#FDFBF7",
+          "text-opacity": ["interpolate", ["linear"], ["zoom"], 8.5, 0, 10.5, 1] });
         break;
       /* POIs genéricos del mapa base apagados: los museos, talleres, arte
          y monumentos los pone 2DTODAY desde lugares.json, con su color. */

@@ -106,3 +106,40 @@ body.sidebar-open .asistente-panel{left:416px}
 /* Inicio de GoyGo conversacional (v29): motivo de cada recomendación */
 .asistente-resultado-motivo{color:var(--festive-primary,#145247)!important;font-weight:800!important}
 /* Fin de GoyGo conversacional (v29) */
+
+/* Inicio de GoyGo creador de viajes (v30) */
+/* Chips grandes del flujo guiado, progreso, preferencias tocables,
+   resumen editable e itinerario por días. Colores 2DTODAY. */
+.asistente-chips-viaje{gap:9px}
+.asistente-chips-viaje .asistente-chip{min-height:52px;padding:13px 18px;font-size:15px}
+.asistente-viaje-progreso{align-self:flex-start;width:min(100%,340px);display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:900;color:var(--festive-primary,#145247)}
+.asistente-viaje-barra{display:block;height:7px;border-radius:999px;background:#E6F2F0;overflow:hidden}
+.asistente-viaje-barra i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--festive-primary,#1D6A5E),var(--festive-secondary,#F5B027));transition:width .3s ease}
+.asistente-viaje-preferencias{display:flex;flex-wrap:wrap;gap:8px;align-self:flex-start;max-width:100%}
+.asistente-chip-preferencia{min-height:50px;padding:12px 15px;font-size:14px}
+.asistente-chip-preferencia.seleccionada{background:var(--festive-primary,#1D6A5E);border-color:transparent;color:#fff;box-shadow:0 8px 18px rgba(29,106,94,.30)}
+.asistente-viaje-contador{align-self:flex-start;font-size:12px;font-weight:800;color:var(--text-2,#52525B)}
+.asistente-viaje-resumen{display:flex;flex-direction:column;width:100%;border:1.5px solid var(--festive-primary,#1D6A5E);border-radius:20px;overflow:hidden;background:var(--surface,#FFFFFF);box-shadow:var(--shadow-1,0 2px 8px rgba(24,24,27,.08))}
+.asistente-viaje-fila{display:flex;align-items:center;gap:10px;width:100%;min-height:54px;padding:10px 14px;border:none;border-bottom:1px solid var(--outline,#E4E4E7);background:transparent;color:var(--text,#18181B);font:inherit;text-align:left;cursor:pointer}
+.asistente-viaje-fila:last-child{border-bottom:none}
+.asistente-viaje-fila:hover{background:#E6F2F0}
+.asistente-viaje-fila-etiqueta{flex:0 0 92px;font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.04em;color:var(--festive-primary,#145247)}
+.asistente-viaje-fila-valor{flex:1;min-width:0;font-size:14.5px;font-weight:800;line-height:1.3}
+.asistente-viaje-fila .ms{flex:0 0 auto;color:var(--festive-accent,#E91E63);font-size:19px}
+.asistente-viaje-itinerario{display:flex;flex-direction:column;gap:10px;width:100%}
+.asistente-viaje-dia{display:flex;flex-direction:column;gap:6px;padding:12px;border:1px solid var(--outline,#E4E4E7);border-radius:20px;background:var(--surface,#FFFFFF);box-shadow:var(--shadow-1,0 2px 8px rgba(24,24,27,.08))}
+.asistente-viaje-dia>b{font-size:14px;font-weight:900;color:var(--festive-primary,#145247)}
+.asistente-viaje-actividad{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:8px 10px;border:none;border-radius:14px;background:#FDFBF7;color:var(--text,#18181B);font:inherit;text-align:left;cursor:pointer}
+.asistente-viaje-actividad:hover{background:#E6F2F0}
+.asistente-viaje-hora{flex:0 0 74px;font-size:12px;font-weight:900;color:var(--festive-accent,#E91E63)}
+.asistente-viaje-actividad-texto{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.asistente-viaje-actividad-texto b{font-size:14px;font-weight:800;line-height:1.25}
+.asistente-viaje-actividad-texto small{font-size:12px;font-weight:600;color:var(--text-2,#52525B)}
+.asistente-viaje-actividad .ms{flex:0 0 auto;color:var(--text-3,#A1A1AA);font-size:20px}
+@media(max-width:767px){
+  .asistente-chips-viaje .asistente-chip{min-height:54px}
+  .asistente-viaje-fila-etiqueta{flex-basis:82px}
+  .asistente-viaje-hora{flex-basis:66px}
+}
+@media (prefers-reduced-motion:reduce){.asistente-viaje-barra i{transition:none}}
+/* Fin de GoyGo creador de viajes (v30) */

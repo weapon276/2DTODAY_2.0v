@@ -121,7 +121,7 @@ body .mi-dia-bar{bottom:calc(104px + env(safe-area-inset-bottom))}
 <nav class="top-nav" aria-label="Secciones de 2DTODAY"><a href="../hoy/">Hoy</a><a href="../fin-de-semana/">Fin de semana</a><a href="../conciertos/">Conciertos</a><a href="../bazares/">Bazares</a><a href="../perfectday/" class="nav-rosa active" aria-current="page">Perfect Day</a><a href="../gastronomia/">Gastronomía</a></nav></header>
 <!-- Fin de header imagen 1 -->
 <main>
-<section class="hero"><p class="eyebrow">💛 Para compartir y pasarla excelente</p><h1>Armar mi Perfect Day</h1><p>Responde 7 pasos cortos y te armamos varias combinaciones con eventos, lugares y carreras reales de 2DTODAY.</p>
+<section class="hero"><p class="eyebrow">💛 Para compartir y pasarla excelente</p><h1>Armar mi Perfect Day</h1><p>Responde 7 pasos cortos y te armamos tu itinerario por día, con mapa en vivo, actividades que puedes reordenar o cambiar y pestaña de gastos con precios publicados.</p>
 <div class="hero-actions"><button type="button" class="btn-sec" id="heroAsistente"><span class="ms" aria-hidden="true">chat</span> Preguntar a GoyGo</button><button type="button" class="btn-sec" id="heroMiDia"><span class="ms" aria-hidden="true">favorite</span> Ver mi día</button></div></section>
 
 
@@ -192,6 +192,11 @@ body .mi-dia-bar{bottom:calc(104px + env(safe-area-inset-bottom))}
 <h2>4. ¿Qué se te antoja?</h2><p class="sub">Elige uno o varios intereses. Cuanto más elijas, mejores rutas.</p>
 <div class="tastes" id="tasteOptions"></div>
 <button type="button" class="link" id="selectAllTastes">Seleccionar todo</button>
+<!-- Inicio de estilo de viaje v30: opcional, claves del motor de itinerarios -->
+<h3>¿Qué estilo de viaje buscas? <small>(opcional)</small></h3>
+<p class="sub">Fotografía, pausado, comida, aventura… suma a tus intereses sin bloquear el paso.</p>
+<div class="tastes" id="prefViajeOptions"></div>
+<!-- Fin de estilo de viaje v30 -->
 </section>
 <!-- Fin de paso 4 Intereses -->
 
@@ -210,7 +215,7 @@ body .mi-dia-bar{bottom:calc(104px + env(safe-area-inset-bottom))}
 <!-- Inicio de paso 6 Personalizar -->
 <section class="step" data-step="6">
 <h2>6. Personaliza tu día</h2><p class="sub">Cuántas actividades quieres y cuánto caminar entre paradas.</p>
-<h3>¿Cuántas actividades?</h3><div class="counter"><button type="button" data-counter="activities" data-delta="-1" aria-label="Una actividad menos">−</button><output id="activitiesOut">4</output><button type="button" data-counter="activities" data-delta="1" aria-label="Una actividad más">+</button></div>
+<h3>¿Cuántas actividades por día?</h3><p class="sub">Hasta 6, repartidas en mañana, mediodía, tarde y noche.</p><div class="counter"><button type="button" data-counter="activities" data-delta="-1" aria-label="Una actividad menos">−</button><output id="activitiesOut">4</output><button type="button" data-counter="activities" data-delta="1" aria-label="Una actividad más">+</button></div>
 <h3>¿Cuánto caminar?</h3>
 <div class="options grid3" id="walkOptions">
 <button type="button" data-value="poco" aria-pressed="false"><b>Poco</b><span>Transporte</span></button>
@@ -245,7 +250,7 @@ body .mi-dia-bar{bottom:calc(104px + env(safe-area-inset-bottom))}
 <!-- Fin de barra fija Continuar -->
 </form>
 
-<section id="results" hidden aria-live="polite"></section>
+<section id="results" hidden aria-live="polite" aria-label="Tu itinerario Perfect Day: plan, mapa en vivo y gastos"></section>
 
 <section id="mi-dia" class="panel" hidden aria-live="polite"></section>
 
